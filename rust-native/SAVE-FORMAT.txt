@@ -1,0 +1,22 @@
+0.22 SAVE17: appends16bytes after existingHunger24 and before worldFNV64checksum:magicBRKFOOD1(8),nativeXorshift32stateLEu32(4),HungerremainingLEf32(4),range0..30seconds. Versions1..16loadwithdefaulteffect0;byteexactvNbackup beforefirstwrite.0.21cannotopen17,usebackuptorollback. Existingvoxel/bag/container/economy/life/gridcodecspreserved.
+0.21 retains save16/world384x48x384 from0.20; no newformat migration. Back up data before testing;0.20can reopen16,0.19cannot.
+CURRENT0.20 SAVE16: world384x48x384; structure/tails same15. Accept96/192oldworlds,coordinate-copy oldvoxels,bytebackup oldfile beforewrite,fluidqueue indices converted from oldstride. Chestfacing0..3 now valid;paired54view uses2existing27slotstores, no destructive merge.0.19cannotread16.
+CURRENT0.19 SAVE15: BRKLIF01 variable chunk + u32length after Store, before Economy377/Grid62/Hunger24/FNV64. Drop38bytes,soil11,crop12; Life header25 +3u16counts+FNV64. Max128 each. Loader1..15,bytebackup before older-version firstwrite. See src/world_life.rs and scripts/v019_save.py; SAVE-V15.txt in release docs.
+HISTORICAL FORMAT NOTES FOLLOW:
+CURRENT0.18 SAVE14: same save13 orienteddoor semantics; economy BRKTRD01(109bytes) replaced by BRKTRD02(377bytes) immediately before GRID62/HUNGER24/FNV64. Header21 bytes: magic8/enabled1/dayu32/clockf32/scanf32.12records29 bytes: xp2/uses3/restocks1/window1/profession1/locked1/choice1/jobpresent1/coords6/cooldown4/work4/identity4; FNV64tail8. Jobcache rebuilt from blocks47..49, max128. Newblocks47..59/items64..87 use existing typed stack and block formats. Loader1..14; bytebackup before first write oldversion. See SAVE-V14.
+SAVE v12: đọc1..12, backup nguyênbyte save<=11 trước rewrite. Economy block BRKTRD01: magic8, enabled1, dayu32LE, clockf32LE,12trader records7byte(xpu16LE,3usesu8,restocksu8,windowu8), FNV64=109byte. Nằm sau containerStore+length và trướcgrid62/hunger24/checksumworld8. Codec validates exactlength/flags/finiteclock/usecaps/checksum. Loader cũ không đọc12; restore world.v11-backup.bin hoặc backup theo phiênbản nguồn đểrollback, giữ bảnbackup riêng trước copy. Không chuyển đổi saveBedrock.
+
+HISTORICAL PROTOCOL NOTES FOLLOW (older headers are not current release):
+CURRENT0.16 SAVEv11: BRKSTO01variablecontainerstore+u32length afterAIRbeforeGRID/HUNGER,positionkeyedchest/furnace/legacyoverflow;loader1..11,bytebackup<=10beforefirstwrite.See release-v016-docs/SAVE-V11.txt. Previousnotesbelow.
+CURRENT0.15 SAVEv10: BRKGRID1 adds62bytes afterAIRbeforeHUNGER,9x{id,count,wear}u16LE; loader1..10,bytebackup<=9beforefirstwrite. See release-v015-docs/SAVE-V10.txt. Previousnotesbelow.
+CURRENT0.14: SAVEv9 adds24byte BRKHUNG1 after BRKAIR01 and before FNV64; foodu32/saturation/exhaustion/timerf32. Loader1..9; <=8bytebackup before firstwrite. See release-v014-docs/SAVE-V9.txt. Older protocol notes below.
+BRKRST01 v8: giữ cấu trúc v7, thêm ý nghĩa hướng giường tại byte20 trong objectrecord96byte (furnace đã dùng byte này). facing0head+Z,1head-Z,2head+X,3head-X; bedfootkind18/headkind26.
+Prefix/header/blocks/metadata/actors/extra32objects + BRKFLOW1/BRKSLOT1/BRKAI001/BRKAIR01 + FNV64 như v7.
+Loader đọc1..8; lần đầu ghi lại save<=7 tạo backup nguyênbyte, không cắt bỏ world/item. Bedv7facing0 giữ+Z. Ngủ là transient, file luôn lưu vị trí đứng an toàn; mở lại không kẹt ngủ. Người đứng trên giường cũ ở0.52 có thể được nâng lên0.5625+epsilon để không chạm vào collider mới.
+Không dùng savev8 với binarycũ. Đây là định dạng riêng BrickRust, không phải Bedrock world format.
+
+0.19 / SAVE15: append BRKLIF01 variable-length chunk plus u32length immediately after Store and before Economy377/Grid62/Hunger24/FNV64. Life header25, dropcountu16+38byte records,soilcountu16+11byte,cropcountu16+12byte,FNV64. New readers1..15; byte-exact .vN-backup before first migration write. See src/world_life.rs and scripts/v019_save.py. Cap128drops/soils/crops. Farm metadata cross-checks blocks60/61; invalid state fails before overwrite.
+
+0.23 SAVE18: layout17 plus tool registry104..124. Loader migrates1..17with byte-exact versioned backups. Older runtimes reject18. New tool wear60/132/251/33/1562; legacy caps retained.
+
+0.24 SAVE19: layout18 unchanged; voxel62 distinguishes persistent player-placed leaves from natural/legacy6. ItemIDs unchanged; mining62 returns6. Loader1..18 retained, versioned byte-exact backup before firstnewsave; legacy6placedflag was neverrecorded. Leafqueue transient/reconciled incrementally; snapshots bounded1writer, explicitflush beforeworldswitch/quit.

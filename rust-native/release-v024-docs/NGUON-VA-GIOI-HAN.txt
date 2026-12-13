@@ -1,0 +1,14 @@
+NGUỒN / GIỚI HẠN
+- Dữ liệu tham chiếu: bộ cài Bedrock1.26.6501.0 trên D:, chỉ đọc. Không đọc tài khoản/token/world của Minecraft gốc.
+- Fog: plains_fog_setting.json từ layer vanilla_1.19.0 đã pinSHA; màu#44AFF5, khoảng60m và mốc chuyển5/30giây. Stack đang hoạt động chưa được kiểm bằng runtime gốc; chưa có fog theo mọi biome/hiệu ứng.
+- Lá: liên kết với gỗ qua tối đa4block theo Bedrock. Scheduler native giới hạn2leaf/tick, queue4096 và8cột reconcile/tick. Thời điểm/RNG/loot chưa phải bộ máy Bedrock đầy đủ; hiện có hạt lá và sapling subset.
+- Lá mới đặt dùng blockstate62 nội bộ, item trả về vẫn làLEAVES id6. Save19 có backup, không sửa voxel khi chỉ migration18→19.
+- Tầm tương tác block tay cầm5m; tầm mob tách riêng. 0.24 không thêm engine lava.
+- https://minecraft.wiki/w/Leaves
+- https://minecraft.wiki/w/Player
+- https://minecraft.wiki/w/Fog_definition
+- Metadata Mojang bổ sung vẫn pincommit15701fa9c13923f12662984c32c124327e40e3d3; chưa xác minh khớp tuyệt đối package đã cài.
+- Provenance toolchain trong Source/Provenance; nguyên bản commercial pixels/models chỉ có trong gói owner cá nhân.
+- Bộ kiểm ARM64: CortexA53,Stockglibc2.33,kernel6.1+syscallfilter cho giới hạn4.9; GLES dùngMesa softpipe. Máy thật0.24 NOT TESTED.
+
+Bản cài Windows hiện đã khác snapshot1.26.6501.0: các tệp thiếu/khác được liệt kê trong báo cáo. Gói giữ nguyên basepack/atlas0.23 đã pinSHA, không tuyên bố toàn bộ bản cài D hiện còn giống snapshot và không sửa/khôi phục tệp D. Các archive texture bổ sung thực dùng và JSONfog đều được kiểm lại.

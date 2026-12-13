@@ -1,0 +1,16 @@
+TEST GỘP 0.24
+1. Backup trước; mở world0.23, di chuyển/chế tạo ít nhất3phút để qua nhiều chu kỳ autosave45giây.
+   Thử cả đứng yên, mở crafting, đào/đặt liên tục; ghi nhận nếu còn khựng và thao tác đang làm.
+2. Trong lúc chơi, chỉnh block/túi đồ rồi thoát bằng menu. Mở lại: block, số lượng, độ bền, rương và furnace phải còn đúng.
+3. Chặt hết thân cây tự nhiên: gỗ còn lại không tự đổ; lá rời gỗ mục dần, có hạt lá. Lá mới đặt thủ công phải giữ lại, kể cả sau lưu–mở lại.
+   Ở world cũ, cờ lá đặt chưa từng được lưu; xem cảnh báo trong DOC-TRUOC-KHI-COPY.
+4. Lặn, nhìn ngang, ngước lên mặt nước rồi nổi lên. Thử đi qua ranh giới các ô nước khi đang lặn: fog không được tắt/bật như có khe khí.
+5. Phá cỏ không ra hạt: thông báo NO ITEM DROP, không được hiện CLEARED AIR. Nếu ra hạt: WHEAT SEEDS.
+6. Tầm đào controller5block: thử mục tiêu gần và ngoài tầm, cả Creative/Survival. Đánh mob vẫn dùng tầm riêng.
+7. Khối sáng trước tênLAMP nay làGLOWSTONE. Đây không phải lava và chưa có logic lava.
+8. Thử lại21công cụ/công thức từ0.23, giường/cửa đôi/chest54/furnace/villager, góc nhìn1/3, skin và âm thanh.
+9. Chơi20+phút ở nơi nhiều lá/nước; kiểm FPS và thoát an toàn về menuStock.
+
+Khi gửi log, giữ cả logs/runtime.log và runtime.previous.log. Log mới có SAVE_PROFILE, FRAME_STALL, PERFORMANCE_CONTEXT, AUTOSAVE_QUEUED/COMPLETE.
+FPS bình thường bị giới hạn30; thông số FPS trên fixture PC không đại diện PowerVR thật.
+Nếu lỗi ghi được báo, giữ nguyên world và backup, không tự sửa header/format save.

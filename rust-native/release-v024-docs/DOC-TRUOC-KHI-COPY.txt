@@ -1,0 +1,22 @@
+BRICKRUST 0.24 ALPHA — TRIMUI BRICK PRO TG4040 STOCK OS
+
+Gói này dành để test trên máy thật. Engine Rust ARM64 gốc của dự án; chưa đạt 1:1 Minecraft Bedrock.
+Trước khi cập nhật, sao lưu nguyên thư mục Apps/BrickRust, đặc biệt data/ và skin riêng.
+
+Cách cập nhật:
+- Chép đè bin/, launch.sh, config.json, icon.png và build-info.json.
+- Chép đè data/bedrock.brpack và data/expansion.brtex từ gói đầy đủ.
+- Giữ world*.bin, settings.cfg, input.cfg, skin.txt và skin tự thêm. Chỉ thêm skin mặc định còn thiếu, không đè skin đã chỉnh.
+- Mở Apps > BrickRust: /mnt/SDCARD/Apps/BrickRust/launch.sh.
+
+SAVE 19: có trạng thái lá người chơi đặt. Lần lưu đầu sẽ tạo backup theo phiên bản cũ trước khi đổi world.
+0.23 không đọc được save19. Nếu quay lại0.23, khôi phục đúng file world.v18-backup.bin / world-2.v18-backup.bin… tương ứng; tuyệt đối không đổi nhãn version của file19.
+
+Giới hạn lá cũ:0.23 không lưu cờ lá đặt. Lá có sẵn id6 được coi là tự nhiên, nên có thể mục nếu không nối với gỗ. Chỉ lá đặt từ0.24 có trạng thái giữ lại chắc chắn. Nên test cơ chế cây ở world mới hoặc bản sao lưu.
+
+Nguồn tạo khựng autosave đã được sửa bằng1snapshot/1writer nền. Lưu thủ công, chuyển world và thoát vẫn chờ ghi xong để bảo vệ dữ liệu.
+Gói đầy đủ OWNER-ONLY có tài nguyên trích xuất tại chỗ từ bản game hợp pháp của bạn: chỉ dùng cá nhân, không phân phối lại.
+Gói engine/source công khai không chứa texture/model thương mại, tài khoản, token, world người dùng hay guest OS.
+
+Thiết bị0.24/PowerVR/ALSA thật: NOT TESTED. ARM64 fixture không phải xác nhận máy thật hết giật.
+Checklist trên PC: Checklist/BEDROCK-CHECKLIST.html.

@@ -1,0 +1,42 @@
+0.22 nativeARM64 sameCortexA53/glibc2.33toolchain. scripts/build_v022_source_assets.py derives6foodprofiles and8sourceicons read-only; no newdependency.9sameELFgates75frames/25sourcechecks. Core256separateprocesses prevent cumulativefixture/allocator memory;initialguardlog preserved,noOOM. PowerVR/ALSA/Stock4.9physical0.22NOTTESTED.
+0.21: same nativeARM64/glibc2.33/CortexA53 toolchain as0.20. Core256+8broad sameELFfixtures; no newruntime dependency. Render-only performance/foliage update; physicalPowerVR0.21 NOTTESTED.
+CURRENT0.20: CortexA53nativeARM64/glibc2.33;save16/world384. Seven gategroups include27modular regression cases,9mainloop,112hand phases,containers/stress/wide/launcher. Exact acceptance in currentreports,physical0.20 NOTTESTED.
+CURRENT0.19: native Rust CortexA53/ARM64 glibc2.33. Build exclusively on E:. scripts/build_native.py;16sameELFruntime gates (15queue + stress) before scripts/package_v019.py. Exact current state: CHECKPOINT-v019-WORKING.json and reports/v019-validation-queue.json. PhysicalTG4040 NOTTESTED.
+HISTORICAL BUILD NOTES FOLLOW:
+CURRENT0.18: nativeRust ARM64 CortexA53/glibc2.33; source frozen before final sameELF core/launcher/96frame gates. Build and caches on E only. See reports/package-v018.json and release-v018-docs for actual acceptance.
+BrickRust0.9 consolidatednativebuild. Allgeneratedoutputs/caches/VMsonE.
+WindowsRust1.100.1,officialrust-lld,CortexA53erratum843419flag;Zig0.15.2
+CRTglibc2.33. NativeELF AArch64 LinuxGNU;StockSDL2/EGL/GLES2runtimefromdevice.
+python -B scripts/build_native.py
+python -B scripts/build_supervisor.py (onlyifsupervisorchanged)
+python -B scripts/build_fixture_keys.py / build_object_keys.py (fixtureonly)
+python -B scripts/audit_bedrock_fidelity.py (read-only installedD Bedrock)
+python -B scripts/build_bedrock_pack.py (PRIVATElocalresources,notreleaseZIP)
+python -B scripts/test_core.py
+python -B scripts/test_v09_held_light.py (14scenes/actualBplaceXremove/lightluminance)
+python -B scripts/test_v09_reference.py (privatepack+9models+camera/air+v5backup)
+python -B scripts/test_v09_play.py (privatepack60frames+save/reopen/supervisor)
+python -B scripts/test_objects_v08.py (nowtargetsSAVE6,lò10s,realv4backup)
+python -B scripts/test_appearance.py (v3migration/customskin/trade)
+python -B scripts/test_ui.py
+python -B scripts/test_feedback.py
+python -B scripts/test_launcher.py
+Inspect ALLfinalimages;write reports/visual-review-v09.json withfinalELF/framehashes.
+python -B scripts/package_v09.py (strictsameELFgates,ZIPCRC/SHAandprivateAppSHA)
+Compiler/std licenses:tools/provenance.json. NoMojangcode included inengine.
+BoundedpackBRKREF01 <=4MB;9models,<=64bones/model,<=18000vertices/model,
+checksum+length+finite/UV/bonebounds+cyclevalidation. Posecachedperbone,
+no pervertextrig. Base128KiB + importedRGBAatlas1MiB +64KiBwaterframes.
+Rendererbindsseparatetextures forterrain/importedrig/HUD andrestoresGLstate.
+Firstpersonarm stillnativecuboid usingselectedskin;thirdpersonusesimportedrig.
+Importers needPython3+Pillow onPC only, notdevice. Experimentalpacklayers
+excluded;numericvanillastack is candidate,notverifiedactiveBedrockengine stack.
+QEMUTCGAArch64/Stocklibs+Mesa software fixture,256/768MiB,finite45..420s.
+KernelDebian6.1+>=291ENOSYSfilter; notproofStock4.9/PowerVRhardware parity.
+Neverrun --fixture-* flags onuserdata;fixtureinputlibs mustNEVERship asruntime.
+PublicZIP omitsalloriginalresources;private/ready-to-copy-v09 is personalonly.
+PhysicalTG4040 FPS/RAM/gamepad/speaker/SD/Home/longplay:NOT TESTED.
+
+Helditems:handclassic4x12x4/slim3x12x4;itemsprite source16x16;blockheld0.34worldunit/sprite0.612. Nativepose notexactBedrockattachable. BagRcarrytool,L/Rblocks,Bplacementdisabledwhiletoolheld. Vertexshader4nearestplacedlight/furnace,staticlistcap2048;noocclusionshadows. Holdingtorch doesNOTaddworldlight. Objectrecordbyte20furnacefacing0..3,default0=+Z;21..31reservedzero.
+
+Firstpersonfrominstalledplayer.render_controllers:ordinaryitemshiderightArm/rightSleeve,emptyhandshowsboth. Nativeimportedemptyarmusesoriginalposition[13.5,-10,12]/16,rotation[95,-45,115]degrees;nativeviewoffset[.2,.2,-2]fittedbyprojection,notclaimedoriginalcamera. Sleevesinheritarmrotation(neverapplytwice). Facts/sourceSHAinresearch/bedrock-fidelity/first-person-contract.json.

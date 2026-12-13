@@ -1,0 +1,4 @@
+Rust standard library statically linked: MIT/Apache-2.0 plus bundled component notices, see licenses/. Compiler from official static.rust-lang.org archive, SHA pinned in build provenance.
+Target runtime SDL2 and glibc are provided by Trimui Stock OS. No SDL, EGL, GLES, firmware or proprietary Minecraft binaries/assets are redistributed by this package.
+Renderer, world storage, block colors, bitmap HUD and app icon are original prototype implementation. No code or assets were copied from Minecraft.
+LLVM rust-lld and Zig glibc2.33 CRT are build tools only. The launcher runs actual Rust AArch64 machine code, without JVM or emulation on the device.

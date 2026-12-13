@@ -1,0 +1,16 @@
+from pathlib import Path
+import json,hashlib,re
+R=Path(__file__).resolve().parents[1];elf=hashlib.sha256((R/'build/brickrust').read_bytes()).hexdigest()
+paths={'core':R/'reports/v023-core-arm64.json','modules':R/'reports/v023-legacy-modules-arm64.json','launcher':R/'reports/v023-launcher-arm64.json'}
+for n in ['tools','mainloop','production','containers','stress','wide','performance']:paths[n]=R/f'private/bedrock-v023/{n}-arm64/result.json'
+for n,p in paths.items():
+ j=json.loads(p.read_text());assert j['pass']and j['native_elf_sha256']==elf and j['oom_kill_samples']==['0','0'],n
+ assert all(j.get('checks',{}).values()),n
+version='0.23.0-ALPHA';P=R/'planning';features=json.loads((P/'BEDROCK-CHECKLIST.json').read_text(encoding='utf-8'));catalog=json.loads((P/'BEDROCK-CONTENT-CHECKLIST.json').read_text(encoding='utf-8'));features['summary']['native_baseline']=version;features['summary']['candidate_status']='TEN_NATIVE_GATES_PASS; physical NOT TESTED';features['summary']['physical_TG4040']='NOT TESTED';catalog['summary']=features['summary'].copy()
+for n,j in [('BEDROCK-CHECKLIST.json',features),('BEDROCK-CONTENT-CHECKLIST.json',catalog),('BEDROCK-CHECKLIST-SUMMARY.json',features['summary'])]:(P/n).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'BEDROCK-CHECKLIST.html';s=p.read_text(encoding='utf-8');a=s.index('const data=')+len('const data=');b=s.index(';const mode=',a);p.write_text(s[:a]+json.dumps(dict(summary=features['summary'],systems=features['features'],catalogue=catalog['entries']),ensure_ascii=False).replace('</','<\\/')+s[b:],encoding='utf-8')
+p=P/'PARITY-CURRENT.json';j=json.loads(p.read_text(encoding='utf-8'));j.update(baseline_release=version,native_elf_sha256=elf,candidate_release=None,current_native_release_evidence='CHECKPOINT-v023-READY.json',overall_progress_percent=None,physical_0_23='NOT TESTED');j['v023_native_additions']={'items':21,'recipes':21,'tools_total':25,'evidence':['reports/v023-core-arm64.json','reports/v023-tools-contract.json','private/bedrock-v023/tools-arm64/result.json'],'limits':json.loads((R/'reports/v023-tools-reference.json').read_text())['limitations']};(P/'PARITY-CURRENT.json').write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'BEDROCK-ROADMAP.json';j=json.loads(p.read_text(encoding='utf-8'));j.update(baseline_release=version,candidate_release=None);j['baseline'].update(native_item_count=109,recipe_count_in_source=67,visible_recipe_count=59,save_version=18,release_report='reports/package-v023.json',physical_0_23='NOT TESTED');j['current_native_evidence']='CHECKPOINT-v023-READY.json';p.write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'V023-BROAD-BUNDLE.json';j=json.loads(p.read_text());j['status']='TEN_NATIVE_GATES_PASS_HARDWARE_PENDING';p.write_text(json.dumps(j,indent=2))
+(R/'PROJECT_STATUS.txt').write_text('0.23 native validation PASS10sameELFgates; hardwareNOTTESTED. Checklist559systems/8199referenceIDs,166nativeauditedsubsets,fullBedrockparityfalse. Registry109items/67internal59visible recipes/25tools incl21new. Save18with17bytebackupmigration; world384x48x384. NativeCPUARM64CortexA53,Stockglibc2.33. AllbuildsE, sourceDunchanged; no0.23SDwrites. Package and finalaudit gates required before READY.\n')
+print('READY_METADATA_10_GATES_PASS',elf)

@@ -1,0 +1,23 @@
+from pathlib import Path
+import json,hashlib,re
+R=Path(__file__).resolve().parents[1];elf=hashlib.sha256((R/'build/brickrust').read_bytes()).hexdigest()
+paths={'async-save':R/'reports/v024-async-save-arm64.json','foliage':R/'reports/v024-foliage-arm64.json','core':R/'reports/v024-core-arm64.json','modules':R/'reports/v024-legacy-modules-arm64.json','launcher':R/'reports/v024-launcher-arm64.json'}
+for n in ['environment','save-mainloop','tools','mainloop','production','containers','stress','wide','performance']:paths[n]=R/f'private/bedrock-v024/{n}-arm64/result.json'
+for n,p in paths.items():
+ j=json.loads(p.read_text());assert j['pass']and j['native_elf_sha256']==elf and j['oom_kill_samples']==['0','0'],n
+ assert all(j.get('checks',{}).values()),n
+assert len(paths)==14
+version='0.24.0-ALPHA';P=R/'planning';features=json.loads((P/'BEDROCK-CHECKLIST.json').read_text(encoding='utf-8'));catalog=json.loads((P/'BEDROCK-CONTENT-CHECKLIST.json').read_text(encoding='utf-8'));features['summary']['native_baseline']=version;features['summary']['native_update_date']='2026-12-09';features['summary']['candidate_status']='FOURTEEN_NATIVE_GATES_PASS; physical NOT TESTED';features['summary']['physical_TG4040']='NOT TESTED';catalog['summary']=features['summary'].copy()
+features['summary']['reference_install_drift']='CurrentWindows1.26.7003.0; pinned1.26.6501.0resource snapshot retained'
+for row in features['features']:
+ if row['feature']in ['leaf decay','underwater fog','fluid save reopen','schema migration','frame pacing','long run memory stability']:
+  row.update(implementation='NATIVE_SUBSET',arm64_fixture='NATIVE_SUBSET_PASS',physical_TG4040='NOT TESTED');row['evidence']+=['CHECKPOINT-v024-READY.json','planning/V024-BROAD-BUNDLE.json'];row['evidence']=list(dict.fromkeys(row['evidence']))
+features['summary']['native_audited_subset_rows']=sum(row['implementation']=='NATIVE_SUBSET'for row in features['features'])
+catalog['summary']=features['summary'].copy()
+for n,j in [('BEDROCK-CHECKLIST.json',features),('BEDROCK-CONTENT-CHECKLIST.json',catalog),('BEDROCK-CHECKLIST-SUMMARY.json',features['summary'])]:(P/n).write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'BEDROCK-CHECKLIST.html';s=p.read_text(encoding='utf-8');a=s.index('const data=')+len('const data=');b=s.index(';const mode=',a);p.write_text(s[:a]+json.dumps(dict(summary=features['summary'],systems=features['features'],catalogue=catalog['entries']),ensure_ascii=False).replace('</','<\\/')+s[b:],encoding='utf-8')
+p=P/'PARITY-CURRENT.json';j=json.loads(p.read_text(encoding='utf-8'));j.update(baseline_release=version,native_elf_sha256=elf,candidate_release=None,current_native_release_evidence='CHECKPOINT-v024-READY.json',overall_progress_percent=None,physical_0_24='NOT TESTED');j['physical_0_23']='USER_LOG_VERIFIED exactELF45fb; TG4040PowerVRGE8300/#913, mostly30FPS withautosavestalls; notfullacceptance';j['v024_native_additions']={'new_item_count':0,'new_persistent_leaf_state':62,'save_version':19,'features':['boundedbackgroundautosave','waterfog/continuousvolume','leafdecay','range5','grassnodropmessage','Glowstonelabel'],'evidence':['reports/v024-async-save-arm64.json','reports/v024-foliage-arm64.json','private/bedrock-v024/environment-arm64/result.json'],'limits':['legacy6placedflagunknown','nativeleafRNG/timingsubset','plainsfogonly','physical0.24NOTTESTED']};(P/'PARITY-CURRENT.json').write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'BEDROCK-ROADMAP.json';j=json.loads(p.read_text(encoding='utf-8'));j.update(baseline_release=version,candidate_release=None,client_date='2026-12-09');j['baseline'].update(native_item_count=109,recipe_count_in_source=67,visible_recipe_count=59,save_version=19,release_report='reports/package-v024.json',physical_0_24='NOT TESTED');j['current_native_evidence']='CHECKPOINT-v024-READY.json';p.write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+p=P/'V024-BROAD-BUNDLE.json';j=json.loads(p.read_text());j['status']='FOURTEEN_NATIVE_GATES_PASS_HARDWARE_PENDING';p.write_text(json.dumps(j,indent=2))
+(R/'PROJECT_STATUS.txt').write_text('0.24 native validation PASS14sameELFgates; hardwareNOTTESTED. Checklist559systems/8199referenceIDs,nativeauditedsubsetsseechecklist,fullBedrockparityfalse. Registry109items/67internal59visible recipes/25toolvariants inheritedfrom0.23;0.24addsFPS/water/leaf/interactionfixes. Save19with18bytebackupmigration; world384x48x384. NativeCPUARM64CortexA53,Stockglibc2.33. AllbuildsE, currentDinstallchangedexternally;reference snapshotkept;noDwrites; no0.24SDwrites. Package and finalaudit gates required before READY.\n')
+print('READY_METADATA_14_GATES_PASS',elf)

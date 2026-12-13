@@ -1,0 +1,22 @@
+{
+  "version": "0.24.0-ALPHA",
+  "status": "FOURTEEN_NATIVE_GATES_PASS_HARDWARE_PENDING",
+  "save_version": 19,
+  "scope": [
+    "Bound1snapshot1backgroundautosavewriter+flushordering+newdiagnostics",
+    "Bedrockcontrollerblockrange5",
+    "Waterbackfaces+sourcepinnedplainsfog/transition",
+    "Naturalleafsupportdistance4+budget2/tick+queue4096+reconciliation",
+    "Placedleafblockstate62preservedinsave19",
+    "Grassnoitemdropmessage;Glowstonelabel"
+  ],
+  "limits": [
+    "Naturaldecaytiming andsaplinglootsubsetare native,notfullBedrockRNG/loot",
+    "Save18andolderdidnotrecordplacedleafbit: legacyid6treatednatural;newplaced62preserved",
+    "NoactualLAVAimplemented:10isGlowstone",
+    "Fogplainsprofileonly;noallbiome/NightVision/Conduit",
+    "Physical0.24NOTTESTED"
+  ],
+  "runtime_gates_planned": 14,
+  "no_SD_writes": true
+}

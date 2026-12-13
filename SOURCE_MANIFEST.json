@@ -1,0 +1,2605 @@
+{
+  "snapshot_date": "2026-12-13",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 277,
+      "sha256": "51ba36ce47eab50eaa2be554050754833a31186b0d5cf9feb880bea7347b295b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 786,
+      "sha256": "e0218f2f39cb333a6f9dfd5d5f305827871668cd2f0fe7367ae6bd4d97322d1c"
+    },
+    {
+      "path": "rust-native/BUILD.txt",
+      "bytes": 4318,
+      "sha256": "7a2c68ecb8e854bec38a17e8247dd13bbcd6a98a66acfe980f0cdea07c733f1e"
+    },
+    {
+      "path": "rust-native/Cargo.lock",
+      "bytes": 160,
+      "sha256": "28db6d5a754943f317ad9b7d4b77a5ac8a9f5459dc38e5ce64821f591cee95dd"
+    },
+    {
+      "path": "rust-native/Cargo.toml",
+      "bytes": 172,
+      "sha256": "815e2d529bb451cb50f6c0300b66be14c49bde9979983b37ce9712599927dd11"
+    },
+    {
+      "path": "rust-native/LICENSE",
+      "bytes": 1087,
+      "sha256": "fb3037717506c379b57cd98faf0cc625a34c3c69d024350dca73a10d7846fcbf"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/config.json",
+      "bytes": 230,
+      "sha256": "1f0e7fab740aaa97c46d675b30c70f6a3412dd457ab842ec63abd7fac8dd28a7"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/icon.png",
+      "bytes": 1145,
+      "sha256": "e3a1a37da22227b5d9e35314d1b8ea75c2407ba784ca3751c63746deb7bd8897"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/input.cfg",
+      "bytes": 250,
+      "sha256": "d42033082fa15c510d0a21608fbce63763dab71c3dcc3dc4a8b964bb4eb5f353"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/launch.sh",
+      "bytes": 1562,
+      "sha256": "470780321394157d04c9b1ceb51885d8bc3f348898889964a172d63e281daf86"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/LICENSE",
+      "bytes": 1087,
+      "sha256": "fb3037717506c379b57cd98faf0cc625a34c3c69d024350dca73a10d7846fcbf"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/licenses/glibc-LGPL-2.1.txt",
+      "bytes": 26419,
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/licenses/glibc-NOTICES.txt",
+      "bytes": 19665,
+      "sha256": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/licenses/SDL2-ZLIB.txt",
+      "bytes": 884,
+      "sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662"
+    },
+    {
+      "path": "rust-native/package/Apps/BrickRust/THIRD-PARTY.txt",
+      "bytes": 653,
+      "sha256": "73778c395393c537278223beaae90a4354ce4b2d1480ada9547357527078838d"
+    },
+    {
+      "path": "rust-native/planning/V024-BROAD-BUNDLE.json",
+      "bytes": 861,
+      "sha256": "df70b63691f50a82af6b196df52a7709c6164bd5b5d52c9a830f17c44157ade7"
+    },
+    {
+      "path": "rust-native/PROJECT_STATUS.txt",
+      "bytes": 513,
+      "sha256": "0af14d72f4763605b64ac11f90447b356c410b25043049e87badc8219f7f1b3a"
+    },
+    {
+      "path": "rust-native/release-v024-docs/DOC-TRUOC-KHI-COPY.txt",
+      "bytes": 1978,
+      "sha256": "de636e2dfff0d7071bb3066281a5ae26e7b1197704aa3040d7cdfc8a31a4ec5c"
+    },
+    {
+      "path": "rust-native/release-v024-docs/NGUON-VA-GIOI-HAN.txt",
+      "bytes": 1809,
+      "sha256": "97495a81672b3bc355560717f0b3106d1937f2dc2ca7da94f31ebbebb99771cb"
+    },
+    {
+      "path": "rust-native/release-v024-docs/TEST-MOT-LUOT.txt",
+      "bytes": 1877,
+      "sha256": "a6297116d359f1b935dcb4863c459fc270f9f96838497e9300920e8b97c85f3c"
+    },
+    {
+      "path": "rust-native/SAVE-FORMAT.txt",
+      "bytes": 4689,
+      "sha256": "3a69c2c18d35a4c0518b1967d4da39c32eeeaf25a18f151cefddc972648ea131"
+    },
+    {
+      "path": "rust-native/scripts/adopt_v021_completed_gates.py",
+      "bytes": 1763,
+      "sha256": "9f77116b2712c59c256151dc7a543604d4a778aa41a8221fc4734ea75f166d7f"
+    },
+    {
+      "path": "rust-native/scripts/audit_bedrock_fidelity.py",
+      "bytes": 14033,
+      "sha256": "bef5ae3d13a2dbe492dc352d7dda93c45c982e185765d53e34bfcdfa900f67b9"
+    },
+    {
+      "path": "rust-native/scripts/build.ps1",
+      "bytes": 478,
+      "sha256": "1db298ef26cf32fe6fdfcf451904e422771a1df5737c4afa497d0b2a4b7c0040"
+    },
+    {
+      "path": "rust-native/scripts/build_bedrock_checklist.py",
+      "bytes": 18665,
+      "sha256": "0b83d5a1e58a928f8c4170df847174329c70c57eadfc3a7db28f6c082aea60ab"
+    },
+    {
+      "path": "rust-native/scripts/build_bedrock_pack.py",
+      "bytes": 8679,
+      "sha256": "e124d86ca980abf31b4d8a2e38679645264d01421af7c38e7fd4a711315a81e4"
+    },
+    {
+      "path": "rust-native/scripts/build_bedrock_pack_v010.py",
+      "bytes": 9525,
+      "sha256": "9c8842aae93d41b4f5c188b180beebc0df6b87034a8919bcaf710c140845d0f4"
+    },
+    {
+      "path": "rust-native/scripts/build_bedrock_pack_v011.py",
+      "bytes": 10653,
+      "sha256": "4b9aa6b9c72c6b5d78515ad9b607ffd464a9722807007ee189ab9eb29287a9d5"
+    },
+    {
+      "path": "rust-native/scripts/build_bedrock_pack_v012.py",
+      "bytes": 10845,
+      "sha256": "9dd3cfaad30acc32a1e5cccdec3c4af7786694f10c7f467f9d20c03a9624b41d"
+    },
+    {
+      "path": "rust-native/scripts/build_fixture_keys.py",
+      "bytes": 459,
+      "sha256": "e0fe4d77c01ac3c204a6ce6aeef6370d9adeaecbfbc092f3d9684afcc36ab8c4"
+    },
+    {
+      "path": "rust-native/scripts/build_native.py",
+      "bytes": 3250,
+      "sha256": "7e905522fdc33b2e735a5bacd825af4c5fd0cfdcbce5f19a20bbe5f00e5818a1"
+    },
+    {
+      "path": "rust-native/scripts/build_object_keys.py",
+      "bytes": 526,
+      "sha256": "81ed93b48beb09d3f8afb5a7ad06ee8cbd22b01012ca39e0fd686d913711de1e"
+    },
+    {
+      "path": "rust-native/scripts/build_supervisor.py",
+      "bytes": 787,
+      "sha256": "9ac93d1d26ab6d2c6c51b430b704b3399157bdc3486ae0bd17efb9dc6f47b284"
+    },
+    {
+      "path": "rust-native/scripts/build_v018_expansion_assets.py",
+      "bytes": 3882,
+      "sha256": "145cbfe0123749b9ca69a56350ab7850af9760f7415b23c17b002ba548f53802"
+    },
+    {
+      "path": "rust-native/scripts/build_v019_expansion_assets.py",
+      "bytes": 4852,
+      "sha256": "8873f64597ac51c31984ca94083df58d865b6ebaa29d0a955fca5f2f5d34b22d"
+    },
+    {
+      "path": "rust-native/scripts/build_v020_expansion_assets.py",
+      "bytes": 5163,
+      "sha256": "661d0ae13bc02732a2e85b559f06c7ef76ec7d007829f15ba56ae0dfbfb8409a"
+    },
+    {
+      "path": "rust-native/scripts/build_v022_source_assets.py",
+      "bytes": 5172,
+      "sha256": "0c360884db261a7bc4b2e106befa8d5d93655560c4f9388d9f8faa1c4683bb2c"
+    },
+    {
+      "path": "rust-native/scripts/catalogue_bedrock.py",
+      "bytes": 8159,
+      "sha256": "fd813568631166506e4917d95c86b69a004182779acaf5ed79a91e332d3cbf86"
+    },
+    {
+      "path": "rust-native/scripts/elf_abi.py",
+      "bytes": 4082,
+      "sha256": "90ebe821f4578c3b3f5556b4e1f360ed8d02a5baa814fc0d70b7ae5f7801cacd"
+    },
+    {
+      "path": "rust-native/scripts/fetch_tools.py",
+      "bytes": 2635,
+      "sha256": "9e7f0a6c295abfa7854d9f9e9a0e37d0a2b087cfb156cae238ce0a88208f253c"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v014.py",
+      "bytes": 3358,
+      "sha256": "bd8d77e2c87d8eb2eb5836ebeaa85b168b4bbf1603abaf37f6ae4a86e39749f7"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v015.py",
+      "bytes": 3333,
+      "sha256": "6923a35e329ae997695fbcf24396213afd4ec8bd0445f88be4ec2903913ef53c"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v016.py",
+      "bytes": 3722,
+      "sha256": "6850f266744570ace45968c61978cd67ee5170c9c0afd4c070003ed60f95b3f0"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v017.py",
+      "bytes": 3884,
+      "sha256": "e4b7bc22dffef120179fb3d0f5d5c192c49aa7f0a115c9e0263744acca7a534d"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v018.py",
+      "bytes": 4339,
+      "sha256": "ccdd4ded9bf9b937e32077a7d9adc9b2d558be2a5c112213490cea6f18383588"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v019.py",
+      "bytes": 4211,
+      "sha256": "ce93abfa89f260d8a6ff1e7dd0ac316a0f1317c706da5d4a135b5c5386a067a8"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v020.py",
+      "bytes": 4211,
+      "sha256": "560765ad703560a054173960bfa6cc2e532ebf37ce0455227871a865e700d12c"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v021.py",
+      "bytes": 4211,
+      "sha256": "6d0788541be97ed5721345a98b7dc7799ac57c6989d70b843de934b5d2677d9e"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v022.py",
+      "bytes": 4117,
+      "sha256": "f738a80b2154c0d85e1a76857feed0aac8a9ddd77f44ab34edb8c9ce0648356a"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v023.py",
+      "bytes": 4125,
+      "sha256": "c8f7eedefce768e1ff9bc1adccfe44cfa373de59605139080f9e1a9a96931cd2"
+    },
+    {
+      "path": "rust-native/scripts/finalize_v024.py",
+      "bytes": 4085,
+      "sha256": "a8535abf3a1fb2d786ffbc629b9009a7afd7aa810629b66fb771673dd662094f"
+    },
+    {
+      "path": "rust-native/scripts/fixture_keys.c",
+      "bytes": 1156,
+      "sha256": "032d18371ea7d633848595d78b0ef4e6407cb3a4b92c4d852b6381597414b411"
+    },
+    {
+      "path": "rust-native/scripts/game_fixture_run.c",
+      "bytes": 3941,
+      "sha256": "c2142d0cd14486eb5d14eabcf06613614b39e544d0d728d7df67bf90ff0b81fc"
+    },
+    {
+      "path": "rust-native/scripts/import_skin.py",
+      "bytes": 4406,
+      "sha256": "d6c8960d1e94015e9d3468c8b12c6f20f30f4c54cd70ad48ff477690b541d928"
+    },
+    {
+      "path": "rust-native/scripts/import_v023_owner_assets.py",
+      "bytes": 1951,
+      "sha256": "63fc0f4a3729379fbfe80515f2cb92c967de0269f302fe0c3b92c32d871f1f77"
+    },
+    {
+      "path": "rust-native/scripts/import_v024_owner_assets.py",
+      "bytes": 1969,
+      "sha256": "9112a3dd5f19e72a87f633a7480b94744527f8877cfd6ec99ff38d1c9f262cb8"
+    },
+    {
+      "path": "rust-native/scripts/install_v013_sd.py",
+      "bytes": 4909,
+      "sha256": "87102a03d09b14fe709f07cc0171b3f66070e441b3e9a9e3ef23531e9daf8fe3"
+    },
+    {
+      "path": "rust-native/scripts/install_v014_sd.py",
+      "bytes": 5131,
+      "sha256": "80fcd92f39b96fabcfb8d3ae6259c0f961430b0994f26fdaea999c1ddf8a26db"
+    },
+    {
+      "path": "rust-native/scripts/install_v015_sd.py",
+      "bytes": 5317,
+      "sha256": "564311d4151dc498c658dda6da9af49286d109750b64df39955cb6f82538dc44"
+    },
+    {
+      "path": "rust-native/scripts/install_v016_sd.py",
+      "bytes": 5410,
+      "sha256": "7d6a2364039b4f14739393aad9337d4fbe3f5401dd5463d20d6b0c4ece8b6319"
+    },
+    {
+      "path": "rust-native/scripts/install_v018_sd.py",
+      "bytes": 5807,
+      "sha256": "35c9f4e84b2ca08a8b887468d5f20b668891b63ee7783962892337345c780d82"
+    },
+    {
+      "path": "rust-native/scripts/install_v019_sd.py",
+      "bytes": 5900,
+      "sha256": "b489decce65c86e57dfe13516ac714f98055e3b48e0afbfaccbbacbdc835a826"
+    },
+    {
+      "path": "rust-native/scripts/install_v020_sd.py",
+      "bytes": 6031,
+      "sha256": "b46267945f1530578db9653e0078092eeb121d6164d00a314e6288e92f67686a"
+    },
+    {
+      "path": "rust-native/scripts/install_v021_sd.py",
+      "bytes": 6108,
+      "sha256": "21570726deec9e8e918b6b2342cab894f525788c25624f2cdfe4a238e69eb355"
+    },
+    {
+      "path": "rust-native/scripts/integrate_v023_tools.py",
+      "bytes": 12426,
+      "sha256": "b1de2b04aa191700aa86bef55209c2875382c75bda29dcd22e05c4f4e617a03e"
+    },
+    {
+      "path": "rust-native/scripts/integrate_v024_async_save.py",
+      "bytes": 9518,
+      "sha256": "c593b332be8886237518f5945f713539471ee6f87c8ccc15c24d93d884b36ce4"
+    },
+    {
+      "path": "rust-native/scripts/integrate_v024_foliage_fog.py",
+      "bytes": 11730,
+      "sha256": "3cd1346d9a41001e026a95459ab5b4c30fcb81aa7a741a6964d57c86cc1ab5ec"
+    },
+    {
+      "path": "rust-native/scripts/kernel49_filter.h",
+      "bytes": 1071,
+      "sha256": "d54f38ab7c68d8317c4e3c3296f6350d75ed5b7169920bcb9a1e15202e8fdc31"
+    },
+    {
+      "path": "rust-native/scripts/link-arm64.cmd",
+      "bytes": 325,
+      "sha256": "733dd5e983847740ea71b0b94bb398ff7299603c1b256527de586af4b783243a"
+    },
+    {
+      "path": "rust-native/scripts/mcb_reference.py",
+      "bytes": 5284,
+      "sha256": "2622bb1d557d88d44abe4baa47a44456ef5259f76cb298398e1b7267cd7afe56"
+    },
+    {
+      "path": "rust-native/scripts/object_keys.c",
+      "bytes": 1987,
+      "sha256": "1cafc55ec9d397d5a3bbb0c822de079eed564d84b53e39d64ac895afcbd1904d"
+    },
+    {
+      "path": "rust-native/scripts/package.py",
+      "bytes": 16025,
+      "sha256": "9e0a56ae776473a4350bd5fb36b6d7a7d8c4292f342e2088f684c5a6b47ec351"
+    },
+    {
+      "path": "rust-native/scripts/package_v010.py",
+      "bytes": 10214,
+      "sha256": "0d2c4906b0a50b99946f454f43b76788bbcf0dd809ae8b30416ad3b116ee01e4"
+    },
+    {
+      "path": "rust-native/scripts/package_v011.py",
+      "bytes": 10465,
+      "sha256": "4cf53c48159357b00f1e7feaeefe5fd0b8c80f41ff600ae7828d1f28c892f019"
+    },
+    {
+      "path": "rust-native/scripts/package_v012.py",
+      "bytes": 10483,
+      "sha256": "27f75ccad7b08b27b25adc6c2e3a40c8d315008ffc6b9ed3a784237d37b8bfd4"
+    },
+    {
+      "path": "rust-native/scripts/package_v013.py",
+      "bytes": 10870,
+      "sha256": "af0c7c62b79af60778804f646aa211f2085cbb3b06270787f6cf916f2e786f9d"
+    },
+    {
+      "path": "rust-native/scripts/package_v014.py",
+      "bytes": 11098,
+      "sha256": "5df044f828ca1c43ae0822e42f5e17bbab64f5f2a5f56f3086224bbefe866dc5"
+    },
+    {
+      "path": "rust-native/scripts/package_v015.py",
+      "bytes": 11522,
+      "sha256": "35fe17c4a19b09f940b15dab64e48f1f7fa9880d21c7891f2a8ef09f9677e129"
+    },
+    {
+      "path": "rust-native/scripts/package_v016.py",
+      "bytes": 12188,
+      "sha256": "bd5a19f665b63c878eee150e77544b906f831f6daf1d7c84e9f8c35f376fb521"
+    },
+    {
+      "path": "rust-native/scripts/package_v017.py",
+      "bytes": 12372,
+      "sha256": "c1ae18160dbb1aa9c4c8f1de33419c0435691ebe24621903340b34e562350c49"
+    },
+    {
+      "path": "rust-native/scripts/package_v018.py",
+      "bytes": 14078,
+      "sha256": "34e562299895a702d241341890c84cb2d228613791bfbe10d2042cc330c32434"
+    },
+    {
+      "path": "rust-native/scripts/package_v019.py",
+      "bytes": 14659,
+      "sha256": "0b783fd76738c9d84490923b52b548bbb91a4da1bb9e7e85cb693d3b0a833913"
+    },
+    {
+      "path": "rust-native/scripts/package_v020.py",
+      "bytes": 7131,
+      "sha256": "644c3a2561446c41c7e3b50d33a70141816d4c6e7ae13abb5225676822a7c605"
+    },
+    {
+      "path": "rust-native/scripts/package_v021.py",
+      "bytes": 7242,
+      "sha256": "49daf82b02790b1ac25482c1afd525b2bad5a99b6e876d9a8c5342916584d817"
+    },
+    {
+      "path": "rust-native/scripts/package_v022.py",
+      "bytes": 7290,
+      "sha256": "4d3ccfed67801742713a5a88ed7da506ba921e86a8e3d1e232babb99017e2806"
+    },
+    {
+      "path": "rust-native/scripts/package_v023.py",
+      "bytes": 8220,
+      "sha256": "b18886126ecaf7381c5a42fafae45ac9717bc6437f7fcdcf64e9694ae5b91eb9"
+    },
+    {
+      "path": "rust-native/scripts/package_v024.py",
+      "bytes": 8531,
+      "sha256": "1df236ae12cdada2a86e8ae89c101f51426bc054670390a8e49909d3051d3d1e"
+    },
+    {
+      "path": "rust-native/scripts/package_v09.py",
+      "bytes": 11360,
+      "sha256": "caa8d12950a659439e3e0f87ea65303b87536c12dcd842b72302c219bd150ed1"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v018_professions.py",
+      "bytes": 5041,
+      "sha256": "308739214eb4a2802c11aac684d66e60f747f7a901cb95a23845d1ef5d6732f9"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v023_tests.py",
+      "bytes": 4290,
+      "sha256": "80a0e4fa8f52d1226e848275bae3b7dd197499bfe2d96d8d575e6bff31f3b2a0"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v023_visual_review.py",
+      "bytes": 1226,
+      "sha256": "f5c9e8c039a2fb16db92edd3a0c689a872e3147da2c67830c872b37eb43a7601"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v024_matrix.py",
+      "bytes": 6542,
+      "sha256": "1658884c80a82e37ec785cc79f27c997ab85e3925f18aecc587efb8248dccad1"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v024_package.py",
+      "bytes": 8688,
+      "sha256": "70273d5e3c5da4af9c7d4d1751929726829b65a61b9a68c7dfb56d2c213ca959"
+    },
+    {
+      "path": "rust-native/scripts/prepare_v024_visual_review.py",
+      "bytes": 1490,
+      "sha256": "421262e768d9477bdbdefaa964a662459a87a123ac976d68334b64999fcf264d"
+    },
+    {
+      "path": "rust-native/scripts/report_v024_physical_fps.py",
+      "bytes": 7076,
+      "sha256": "adeb08dcb119f9feaf585f180c38bf7a077ecffce329f4570cd5b56291d5f6f3"
+    },
+    {
+      "path": "rust-native/scripts/review_v09_frames.py",
+      "bytes": 1719,
+      "sha256": "2bef89d4bb9ba194dc8023fb60b6de37c1c25951844923b9ecb7ad5a6086360f"
+    },
+    {
+      "path": "rust-native/scripts/run_v019_validation.py",
+      "bytes": 1975,
+      "sha256": "1aa8116b1a4d7673de3ab14d9a30779f6e847a6c9fda82a51e701c1b9cad6de5"
+    },
+    {
+      "path": "rust-native/scripts/run_v020_validation.py",
+      "bytes": 1846,
+      "sha256": "44f03d52a486ee994b0c62d48102c7d6b0fb3f9895d16e020c740ab5cca4fb32"
+    },
+    {
+      "path": "rust-native/scripts/run_v021_validation.py",
+      "bytes": 1860,
+      "sha256": "c82fda064b62623e34067ec9c75f089925b556de1a62d56cff79f78cc9a06888"
+    },
+    {
+      "path": "rust-native/scripts/run_v022_validation.py",
+      "bytes": 1856,
+      "sha256": "d82bb3a4a8524003bf2d07fe74babd5c6009d74a2de0d71bcce55e3402edf44d"
+    },
+    {
+      "path": "rust-native/scripts/sync_v023_ready_metadata.py",
+      "bytes": 3324,
+      "sha256": "e70b1b74eee356282ea630521a26e25295962a7af731f77f9c750a160e227ca9"
+    },
+    {
+      "path": "rust-native/scripts/sync_v024_ready_metadata.py",
+      "bytes": 4717,
+      "sha256": "67294755c2a8399b1be16ef4e8a1f23cbc37d3668969e32f7b2a13fe8d60aea5"
+    },
+    {
+      "path": "rust-native/scripts/test_appearance.py",
+      "bytes": 10213,
+      "sha256": "56380ab3fd5be8131a37201842d6d578cebad08a3117099581d7368ee5d173ce"
+    },
+    {
+      "path": "rust-native/scripts/test_arm64.py",
+      "bytes": 9003,
+      "sha256": "e839bb41106bb16fb98b0d3d8b440df92cb235838aa5d056012c6c0b7b31f991"
+    },
+    {
+      "path": "rust-native/scripts/test_bedrock_fidelity.py",
+      "bytes": 4297,
+      "sha256": "fb29112a43d8ef1fea1511bba5fec689fcd83ec6e2dabec17cfa4bb5caa452ba"
+    },
+    {
+      "path": "rust-native/scripts/test_bedrock_skins_arm64.py",
+      "bytes": 4384,
+      "sha256": "efafcec2a427475063ca1c6a3bdc2eb5763559517087099525f254d9ce2c4d68"
+    },
+    {
+      "path": "rust-native/scripts/test_core.py",
+      "bytes": 3924,
+      "sha256": "6459338b836cc79afb1005fb141274feb1298cde1332e044b7bdf0490dc1f582"
+    },
+    {
+      "path": "rust-native/scripts/test_feedback.py",
+      "bytes": 8264,
+      "sha256": "3e1674b9d3c0e2605b3b38caee1d879c6e917075a5206ec5509e1431a32e3317"
+    },
+    {
+      "path": "rust-native/scripts/test_launcher.py",
+      "bytes": 2918,
+      "sha256": "7c6d80b8bef7506e10c17d21a9799de07dd64a530155961413eab8098b3f3340"
+    },
+    {
+      "path": "rust-native/scripts/test_objects_v08.py",
+      "bytes": 11960,
+      "sha256": "a84033447373699d04b8836fa083e79af95c14902644cb0794d4145a1fc7ba32"
+    },
+    {
+      "path": "rust-native/scripts/test_pose_v08.py",
+      "bytes": 6288,
+      "sha256": "ae188b84eca64129c8d5ac15935d3e5579f82acba8ee10fbcbbafec18ca9034a"
+    },
+    {
+      "path": "rust-native/scripts/test_reference_catalogue.py",
+      "bytes": 3022,
+      "sha256": "1cfc35fd30e3915c8ad3c107742a315ca12f75896b054cf0e99210bc5e8c68e9"
+    },
+    {
+      "path": "rust-native/scripts/test_ui.py",
+      "bytes": 14266,
+      "sha256": "5dae3baca5a6e8110aae571463274fd328c21ad17af1ea877af8d1bdfff35373"
+    },
+    {
+      "path": "rust-native/scripts/test_v010.py",
+      "bytes": 9773,
+      "sha256": "cdb64bcaf016b94285f6abba465e010494c89feb3412df1bcb1d5b8d97df9078"
+    },
+    {
+      "path": "rust-native/scripts/test_v011.py",
+      "bytes": 10419,
+      "sha256": "969609357b02d8afeb6d531f47dca00d652dc22c9d112f86680f20635276cc89"
+    },
+    {
+      "path": "rust-native/scripts/test_v012.py",
+      "bytes": 12949,
+      "sha256": "2e6f5be66a2b9c655b05f318547f202d9d0904f8e96e4d725e13c2e9b6694b46"
+    },
+    {
+      "path": "rust-native/scripts/test_v013_foundation.py",
+      "bytes": 13040,
+      "sha256": "94ba2c738a14beb9bff2905d1face64dd926dfc25c705103a11bc806d15f3b60"
+    },
+    {
+      "path": "rust-native/scripts/test_v013_inventory.py",
+      "bytes": 14245,
+      "sha256": "579edb7b651b4efa8e8aea4232b62625d7855c4c3971251041939abbf14172cb"
+    },
+    {
+      "path": "rust-native/scripts/test_v013_launcher.py",
+      "bytes": 2978,
+      "sha256": "e91b443dbdbe764b5972da405ec192fe1cbea3c0faa1931792b7cc952cf8e3f7"
+    },
+    {
+      "path": "rust-native/scripts/test_v014_core.py",
+      "bytes": 4609,
+      "sha256": "a72695a5016e53cb4fb7874b346bd778820662afd14931b2c4faa0345e0d9394"
+    },
+    {
+      "path": "rust-native/scripts/test_v014_launcher.py",
+      "bytes": 2978,
+      "sha256": "a876d7bff15c1f944aaabea6641fb3df6d9a0e57a20a840b06b4f0b01f0a418b"
+    },
+    {
+      "path": "rust-native/scripts/test_v014_logic.py",
+      "bytes": 16261,
+      "sha256": "4a62da7df187beed135ff72e0dcef30f912a3d726c615fe9eee1661ad89767a7"
+    },
+    {
+      "path": "rust-native/scripts/test_v015_core.py",
+      "bytes": 4912,
+      "sha256": "96d5e900236e61704fa1ef128596cea9ac0b81f9bb7b8aee0f6e0f3e2945001b"
+    },
+    {
+      "path": "rust-native/scripts/test_v015_launcher.py",
+      "bytes": 2978,
+      "sha256": "5384bf8d4c73aa3687cc5bd8b746559c2f430f68cba55cc2a03da6374b3344cb"
+    },
+    {
+      "path": "rust-native/scripts/test_v015_newlogic.py",
+      "bytes": 12889,
+      "sha256": "f3f783a19a1f38d00782e915bf7669417fac4d3a5e0dca385da06ade5703bac8"
+    },
+    {
+      "path": "rust-native/scripts/test_v015_reported.py",
+      "bytes": 11978,
+      "sha256": "41d997761f69a99c17e5f094948279c69787636c47806064c0c8fb6f51c817cd"
+    },
+    {
+      "path": "rust-native/scripts/test_v015_wide.py",
+      "bytes": 16642,
+      "sha256": "5739695cc3ab70bbc0bfd2337d0ebd1222adcaf74fc8fb00b34106aeb2d76818"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_actual_migration.py",
+      "bytes": 13905,
+      "sha256": "158f9a63f0c04468cf200e1d904883a69e25efa8eb2567260d087c8f826e190a"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_containers.py",
+      "bytes": 13903,
+      "sha256": "a3cf2624fb7a2f7fe84790ff2b64bcf90b86ed616fdb7fece1d1049288204cc3"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_core.py",
+      "bytes": 5231,
+      "sha256": "23550e43f7d45a68e987e269f317614f308de062280c3c0d612a0058a71fc29e"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_foundation.py",
+      "bytes": 5065,
+      "sha256": "a27e6a756406ff93e3bb5e8049c82b66848428d491b84baf8cf9a1a54f5e27d9"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_launcher.py",
+      "bytes": 2978,
+      "sha256": "933ff8655a9058ef5f325a913534f80c3c7b6f1900a61904205b9999e15d69f5"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_newlogic.py",
+      "bytes": 14160,
+      "sha256": "6a6e2db24dd75935763d1d415e201f7623ae89897543f7baabdaf86816a90cec"
+    },
+    {
+      "path": "rust-native/scripts/test_v016_wide.py",
+      "bytes": 16936,
+      "sha256": "ab6f30dfc977141913cd2f4adda80878ede1c51ee36bf211ae8bf15049225852"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_actual_migration.py",
+      "bytes": 14067,
+      "sha256": "182cd65107a7e49559be549f0d5d6ffb3c40655902c2418da9a46eb6ab00224b"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_containers.py",
+      "bytes": 14059,
+      "sha256": "5ee5a207a3adf0aebc222ff3538328e8ce7fc0008b8f14ce6f645578c28eece5"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_core.py",
+      "bytes": 5651,
+      "sha256": "7c061d6a807be1740478736944abeb681662112a8226d7803786d5d587dbaa30"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_economy.py",
+      "bytes": 10867,
+      "sha256": "6036af243b5ca1cdd67bba60249d22f19b0a458f459adc04047d06756d818427"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_launcher.py",
+      "bytes": 3009,
+      "sha256": "e100ccc8af26d554594c4299005c72907e04d238e0eaa0c0719d59f34f27d3e6"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_newlogic.py",
+      "bytes": 14165,
+      "sha256": "69d3b8bc519fe2c4340dd0dec732fa98c51eb252f0099166ec978f3c5f6968b9"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_visual.py",
+      "bytes": 9399,
+      "sha256": "e8357293f59d7af713781a1d93b51114ef555b11053d906de4c90faa3d762728"
+    },
+    {
+      "path": "rust-native/scripts/test_v017_wide.py",
+      "bytes": 17099,
+      "sha256": "5c47a3498cdf32f2a7092e8a50024e883ecacbe9180d86d9d86ed0e81a5e7e02"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_actual_migration.py",
+      "bytes": 14211,
+      "sha256": "a4cffb4910fc36fb3f6c237eb772137f68761794f35a0b55c93862e15b721759"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_containers.py",
+      "bytes": 14203,
+      "sha256": "e7250680657c76596b196a0e10287925b6dac37579a76152c8d5fbc22c01cc3e"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_content.py",
+      "bytes": 11844,
+      "sha256": "e8097c50c7f1f1e7fcc67f76afbd4758ff4ea506cb88dac294ce4679f0626af5"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_core.py",
+      "bytes": 6773,
+      "sha256": "42ae9c58dda86254c88108bd71fca0f0bd55b9dd375f1c2700d1a8da4addcee0"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_economy.py",
+      "bytes": 11012,
+      "sha256": "293f0a2d19ece43dc8431b1fea8ac733e4f71c4f33a8885a48086a210f321986"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_launcher.py",
+      "bytes": 3009,
+      "sha256": "386591c5b9b88a07f84bb595672e755d605f1cfdccbb13fd48f41e453fd90744"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_migration13.py",
+      "bytes": 10064,
+      "sha256": "89def49606707a491fb50dfbfe576f7880af35f0503229ecefa65b38d1565576"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_newhands.py",
+      "bytes": 9627,
+      "sha256": "1b7619c3dc817b6177407411bbbf35df0ab8cccf334157bfc7a84c89d68e937c"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_newlogic.py",
+      "bytes": 14309,
+      "sha256": "01cba1a2240b3e6914b414a78ed9e631a012b3ca8c8af98c68e78ed546902782"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_review.py",
+      "bytes": 9746,
+      "sha256": "3038bf7c4043920d3137e847c799e291ddf9528a719a9e7375bf5461836701bd"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_visual.py",
+      "bytes": 9543,
+      "sha256": "2c69e28e37676d5f638a323621dbeddd663c6842c34ea56b6bb4ba4beb147c17"
+    },
+    {
+      "path": "rust-native/scripts/test_v018_wide.py",
+      "bytes": 17243,
+      "sha256": "d432bb8f47d178a13fc4b8a24c038f728feeb1ce048748a1eac32b80807ff3d3"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_actual_migration.py",
+      "bytes": 14787,
+      "sha256": "fa25ecc811416f1610cb040756b1d87b617b562d018ff03076dd835d17535b21"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_containers.py",
+      "bytes": 14777,
+      "sha256": "82d637e85ad79b9a6479a6425b89df298361f339f0124de60ef5190a8c22f7eb"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_content.py",
+      "bytes": 12471,
+      "sha256": "1c0810f5f783177ceef5965063d3b456e9e73364346e551bd12634bdbcae6380"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_core.py",
+      "bytes": 7353,
+      "sha256": "8ac8f344e698b264afe79933289c0cff56f78f1313b1a733537ed0a459d8d077"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_economy.py",
+      "bytes": 11543,
+      "sha256": "522e2265030eb7fc87cf30862f42deb709dbbd3082014e37d94f77f26e32b674"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_hand_animation.py",
+      "bytes": 11084,
+      "sha256": "34e4a0478c9468cedc771a3ff686434ea57e2159f8d2a346fb067bc6c1bf8967"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_launcher.py",
+      "bytes": 3009,
+      "sha256": "22af61e780cab75734aacb8474abcc74585e232e6c972169b6aa1e3182667a07"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_life.py",
+      "bytes": 11696,
+      "sha256": "f2f9382595f5a8dcddbc154d041254913c67f8b5f44ce60a2c565dd2bfef52b4"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_migration13.py",
+      "bytes": 10640,
+      "sha256": "28be755ffabeb93884537f0accdadea461d665afe3be172079a83f322a6895cf"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_newhands.py",
+      "bytes": 10219,
+      "sha256": "9d9a8d064528011ba0347120c7b58a3d571a84f3b1e11207c86e6f8730c8ee13"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_newlogic.py",
+      "bytes": 14840,
+      "sha256": "b124ecc559cc9e59ad101a36b1b7d2be17e44b4f95f0394f5c21ee70d9b0e17f"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_review.py",
+      "bytes": 10277,
+      "sha256": "72742e8f5439112c0670da66e84ef0a49e850d14e367e70a885ac9f14608ddbd"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_stress.py",
+      "bytes": 10448,
+      "sha256": "52c8d70659c066554db7fb75dcd7821a69dc3db7f19365f518fb86727a0552ca"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_visual.py",
+      "bytes": 10074,
+      "sha256": "79ea081fa95dae7b96fa636410b7d998ec4581901dfed56270db0fd0682c3d31"
+    },
+    {
+      "path": "rust-native/scripts/test_v019_wide.py",
+      "bytes": 17774,
+      "sha256": "7581f1aa155074309962e246eed894879d15d40185250a21d8efaa8b1f3b08ac"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_containers.py",
+      "bytes": 14216,
+      "sha256": "1a4e990b69ab1f43a6ff68328f15b0302e5ddebba459f44b23566fce71b68659"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_core.py",
+      "bytes": 7462,
+      "sha256": "b1c5d971f8ee2b5a1120c544f709863d018975591e1e5fa6f372c841cd885f5f"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_hand_animation.py",
+      "bytes": 10950,
+      "sha256": "fa5a84d0ae3630fd9fbfca601d532e79db5d1df3d03eb33c7e66c8d2c58d73c1"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_launcher.py",
+      "bytes": 3009,
+      "sha256": "a74354c2b17fcfdb0063243e6feb31e1214e2ecb27dc109b63feeb5255cd30d1"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_mainloop.py",
+      "bytes": 10823,
+      "sha256": "5b22e38a0ef411b5e6e1999de8def5336e367ad21485a31066a0a7e3d63f775a"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_modules.py",
+      "bytes": 9809,
+      "sha256": "18387f31fa9274d77077d903e028ad0156b3aa0533c70c00f9bbe1522abcc03c"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_slice.py",
+      "bytes": 3664,
+      "sha256": "7c15e69238722b9091e77d23a2c7896cefe5db5c50c8a82478d4df234ac3bce9"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_stress.py",
+      "bytes": 10314,
+      "sha256": "94d82c927c48ded569b4e043ad0bc80ebf2bca22ba446e5b2e0ebdd2c323226b"
+    },
+    {
+      "path": "rust-native/scripts/test_v020_wide.py",
+      "bytes": 15865,
+      "sha256": "1ddce86f1af6eb0bacc2f7b530b7fee65f955c4886c66182386d38637d46c261"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_containers.py",
+      "bytes": 14216,
+      "sha256": "677b7e9a9674b1e51cfe335bfb05441d95ede1ea4bf16f1fd898c707bec93a53"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_device_world.py",
+      "bytes": 9783,
+      "sha256": "fdb0e87aad430601b768c2c824b089ce503783890de38a120c052861da0afad0"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_hand_animation.py",
+      "bytes": 10950,
+      "sha256": "9c8571731024035b25cdd1793e0706016bbb08241de9cabbec82f710149c4fd6"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_launcher.py",
+      "bytes": 3009,
+      "sha256": "ebab6be5a00be23c4d7298764b0fee2717f4500a0584c219458e47995eaf1afb"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_mainloop.py",
+      "bytes": 10823,
+      "sha256": "3c6b6dae9a10d5a0d5f0f13a2acc138622e0ca57b245aebff8393b7033ca1ada"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_modules.py",
+      "bytes": 9809,
+      "sha256": "37622355bf78d9fd8b3f79419aa49c238a290ee693effc86a91798a0e97aff27"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_performance.py",
+      "bytes": 9888,
+      "sha256": "380d499b349f2226515c362e3fb7db63be7d3b525c8d29fc14a85cbde14087d4"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_slice.py",
+      "bytes": 3810,
+      "sha256": "807232a1caf227966122c722c7cafe4db8c4c614301eabc1f35ecb9bb2c0632f"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_stress.py",
+      "bytes": 10314,
+      "sha256": "61b2e394a0a064411bfa75850f819bab106161ae131e77dabc943c509fb53912"
+    },
+    {
+      "path": "rust-native/scripts/test_v021_wide.py",
+      "bytes": 15865,
+      "sha256": "a469c4e3ba49e857f2d52b249b40d25ba4bfec845293f3ce46dd4af67b4a78ac"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_containers.py",
+      "bytes": 14329,
+      "sha256": "510631d20f2df346dc4dcc5a3c5896bc8e13caa69800d8e306621e3d7799c2c6"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_launcher.py",
+      "bytes": 3009,
+      "sha256": "0cf73eb910dedc4e6a363aee55865c3734a78f4b0a29a25aca8f3b459610216c"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_mainloop.py",
+      "bytes": 10930,
+      "sha256": "2b21b5b66318c914504adebbb03e23eddf943ea8b0a3fbf782be75234d0d56bd"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_modules.py",
+      "bytes": 9895,
+      "sha256": "b47def887da5cc619776f0e693e9148aab835a38dc333eaac3d4ee3ba4da6250"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_performance.py",
+      "bytes": 10358,
+      "sha256": "96e44bba1e5db7f7962005fa66779a72df899114f50a470809825701bdf58fa3"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_production.py",
+      "bytes": 11620,
+      "sha256": "9659a4c083930f3470f28b6f5b1e7a8678f287f651b02964ae70961d064df7cc"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_slice.py",
+      "bytes": 3821,
+      "sha256": "eb8145e9f820f0607c6ae1dfb472bb6893e71d55acbabe3390a9ac5c64e71a6e"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_stress.py",
+      "bytes": 10424,
+      "sha256": "6ccbf80c52f12b08918ed6e972885e7bebb3a16b1c9a1df0ad649cb743e9b2de"
+    },
+    {
+      "path": "rust-native/scripts/test_v022_wide.py",
+      "bytes": 16189,
+      "sha256": "607b97613687557d2558efbf760abf0ae9e9db4d5ccdf6b555dbc0038f7bfa2f"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_containers.py",
+      "bytes": 14509,
+      "sha256": "09d258a22f8c1f016988bcae4c11258f3446f8efa68c0da347a33deb13aa7909"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_launcher.py",
+      "bytes": 3189,
+      "sha256": "c6c173473dcd094c7eddb03733767d5752d1eccde3cb95b73a9bb9283f606c4e"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_mainloop.py",
+      "bytes": 11110,
+      "sha256": "fb7dec2205428e280c61f67dbb745215bedc8de0bf6f14ad5b754aa8e336a124"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_modules.py",
+      "bytes": 10075,
+      "sha256": "70e1051ace52365b45abd25aa17a9b3429094f3b237227f312aa0816adbf9ca6"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_performance.py",
+      "bytes": 10538,
+      "sha256": "58645b6ae648571179c9bd059a8f344c6a930e9eb17155d3b9bf86fb6a413b5d"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_production.py",
+      "bytes": 11800,
+      "sha256": "2ea38efca96f80ef4f4b93ddc6f2e0c2c130cb4fe7f50e47afa23b09be08157b"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_slice.py",
+      "bytes": 4650,
+      "sha256": "a6e3f5a3b3ec2112be59473ce7c80ca2b70c631e706471ac6224b28d02c0498f"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_stress.py",
+      "bytes": 10604,
+      "sha256": "a523d9392cd4ef3c704f565441a7113bafb533c12d97e449d51e5063b450c35b"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_tools.py",
+      "bytes": 12101,
+      "sha256": "cc3d7c810018b854a052316714e894721fc63a87b2f7baa94dde457590d163e1"
+    },
+    {
+      "path": "rust-native/scripts/test_v023_wide.py",
+      "bytes": 16369,
+      "sha256": "5fcc190916bfa1df594e7d9884a7ebbeae3750987279dc3fcd02e1209bac44b0"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_async_save.py",
+      "bytes": 4343,
+      "sha256": "433c7d638fa579a15073c77e4e3d1d3211422bc7f2e35164ecd0273c37761b08"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_containers.py",
+      "bytes": 14509,
+      "sha256": "f651a82209480eb30063682fc961e2e7b6645d0370b9a19bdda29380c9a06653"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_environment.py",
+      "bytes": 10817,
+      "sha256": "2aa707841ab47da427ffd3347456024a4e86a2f02c7094f34cee200e7b6ea557"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_foliage.py",
+      "bytes": 4337,
+      "sha256": "d512cc4dd9c9095670fbf3138232a6661265712a89d87b3201109ac2af9b7228"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_launcher.py",
+      "bytes": 3189,
+      "sha256": "75feca1fb61f63194b67328fce03242106d943d5bfdb78624d38d59718d7b682"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_mainloop.py",
+      "bytes": 11110,
+      "sha256": "ffe2fc77e07f06c04ab292fb7161d042bade311e531b21b541feb916dcc167f6"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_modules.py",
+      "bytes": 10075,
+      "sha256": "f5f50377ca1455105a7b41425440e039892e4ff3350881e8a0fd936ef10c9fe1"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_performance.py",
+      "bytes": 10688,
+      "sha256": "87af96f252b63de80d3114f0376731183ce784c44de035155e90af4dc8e7d1e9"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_production.py",
+      "bytes": 11800,
+      "sha256": "37644e6f24516ed80d35123cf4f39b6dec5cc82b27134204792e4243d397163e"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_save_mainloop.py",
+      "bytes": 10034,
+      "sha256": "331fd7d040347a284db036d7eb44c4efebd671486c8129a10cec9dda703d5cfe"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_slice.py",
+      "bytes": 4650,
+      "sha256": "7041dd782f2cc4e4c4e88696e32a81d64082602b6a0aeaff34157cbf82224e17"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_stress.py",
+      "bytes": 10604,
+      "sha256": "58b96dea6e34c79537ed0e282627909ca07d5981ee1175094d1de663b52c3a07"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_tools.py",
+      "bytes": 12101,
+      "sha256": "8a104ef2ce3afcc1ec6b8312a9caadf8402e84fb3a9804b52550aa1a8427df30"
+    },
+    {
+      "path": "rust-native/scripts/test_v024_wide.py",
+      "bytes": 16369,
+      "sha256": "3da16e7c9102bbec9256762e731e9e6dde52229526f084005b1e8c489ec8b493"
+    },
+    {
+      "path": "rust-native/scripts/test_v09_held_light.py",
+      "bytes": 6625,
+      "sha256": "9e264caed4daadd0abd287d9974639a0dbb697fcd0fb193e05df51734d65312f"
+    },
+    {
+      "path": "rust-native/scripts/test_v09_play.py",
+      "bytes": 9468,
+      "sha256": "83395a874423adb3c27c9128ab114e3cc6952d6ec8d919908e9053ad6b5ae306"
+    },
+    {
+      "path": "rust-native/scripts/test_v09_reference.py",
+      "bytes": 5843,
+      "sha256": "1120febeefa597eb1b67075f4c06f56d2a8b209a94055dae93cefcc3610627da"
+    },
+    {
+      "path": "rust-native/scripts/v010_test_appearance.py",
+      "bytes": 10385,
+      "sha256": "c52737a78a2714fc7517fccbe488a20aed361e76eec9168d9be1471cf6b0dc82"
+    },
+    {
+      "path": "rust-native/scripts/v010_test_feedback.py",
+      "bytes": 8434,
+      "sha256": "c671080c7c96b94ab254c6f54c73191c046b07507659aa8008082143d032aec0"
+    },
+    {
+      "path": "rust-native/scripts/v010_test_objects_v08.py",
+      "bytes": 12151,
+      "sha256": "7cc01dcb08343f281c49ad7de6f7e94d6f86be33ee312c2fad817dc7c4da522d"
+    },
+    {
+      "path": "rust-native/scripts/v010_test_ui.py",
+      "bytes": 14496,
+      "sha256": "9fff4cd9abd9fe88bcf803bb9864e4f94c8d229af07b12ef02d33fdb9008d8f7"
+    },
+    {
+      "path": "rust-native/scripts/v012_test_objects.py",
+      "bytes": 12161,
+      "sha256": "ec6628c868be3e3168847400f1829554a4d58278109f89f96eb8b02178936f8c"
+    },
+    {
+      "path": "rust-native/scripts/v013_test_objects.py",
+      "bytes": 12087,
+      "sha256": "3a6f27bc6e44a8f55d557ecd6dca93a2adfa402d0060b2ed38728d6d05a46b9b"
+    },
+    {
+      "path": "rust-native/scripts/v014_test_objects.py",
+      "bytes": 12088,
+      "sha256": "27e15184128fb14754ff9d3a211811a962ace953c6edc96cfef6d29641a9494d"
+    },
+    {
+      "path": "rust-native/scripts/v015_test_objects.py",
+      "bytes": 12092,
+      "sha256": "cc00cea80c1933d4f34efb2b5f621ba05af8ee5b395db2204bdfd24c6d63d4b7"
+    },
+    {
+      "path": "rust-native/scripts/v016_test_objects.py",
+      "bytes": 12092,
+      "sha256": "127172f8f9155a1d7cca3e6c1057180b624f334204a6e191a7be09da6c313f05"
+    },
+    {
+      "path": "rust-native/scripts/v017_test_objects.py",
+      "bytes": 12166,
+      "sha256": "d75b3bb3a04d87b0ca5ed926d21875a496f0332fd492b26654b373fcec0fd8bb"
+    },
+    {
+      "path": "rust-native/scripts/v018_test_objects.py",
+      "bytes": 12166,
+      "sha256": "59469c887f80ea7a6b6e1de6675b35f1fb11c455c08d62a7a8799b03616d54b8"
+    },
+    {
+      "path": "rust-native/scripts/v019_save.py",
+      "bytes": 2210,
+      "sha256": "5b5a308276f4700532bafb3ee4f177870d5fe570c558c167bb400f91b978e9c2"
+    },
+    {
+      "path": "rust-native/scripts/v019_test_objects.py",
+      "bytes": 12166,
+      "sha256": "683d2b5c267a83b7e60af99eb861310fe41d20d33de58dc8abe50b33eb9f9d2e"
+    },
+    {
+      "path": "rust-native/scripts/v020_save.py",
+      "bytes": 2210,
+      "sha256": "847ad24098bb76ffc69a5fa1f992e8a7d2bfdba9e4fa4e00f1394ac4a0b7e5c7"
+    },
+    {
+      "path": "rust-native/scripts/v021_save.py",
+      "bytes": 2210,
+      "sha256": "847ad24098bb76ffc69a5fa1f992e8a7d2bfdba9e4fa4e00f1394ac4a0b7e5c7"
+    },
+    {
+      "path": "rust-native/scripts/v022_save.py",
+      "bytes": 2315,
+      "sha256": "d7bf565be0c2e306bdb1c60e969e266f53780b1c452ca078f400d61c79309de3"
+    },
+    {
+      "path": "rust-native/scripts/v023_save.py",
+      "bytes": 2315,
+      "sha256": "792c6611e09930527129e2ac770aff862efc946cb41ddfced961c67ea5a2a7c9"
+    },
+    {
+      "path": "rust-native/scripts/v024_save.py",
+      "bytes": 2315,
+      "sha256": "39a8a3e16f7f0f713961d9aef78b836a830a935b11f6d8d460291332f122df7c"
+    },
+    {
+      "path": "rust-native/scripts/verify_v010_item_atlas.py",
+      "bytes": 2039,
+      "sha256": "59c83ef91af4c0885a3424be4fd51f25f68f491ee7e91211f46b68c031b38f6c"
+    },
+    {
+      "path": "rust-native/scripts/verify_v011_item_atlas.py",
+      "bytes": 2055,
+      "sha256": "a11f033404af8b837bce1aed41f922b0c43468d7372fe713c717325714a6a21b"
+    },
+    {
+      "path": "rust-native/scripts/verify_v011_source_contract.py",
+      "bytes": 3019,
+      "sha256": "02c10533d5e732257b6f93870d9e4d62be7064b2946a96de8e3e04a4b426f1a1"
+    },
+    {
+      "path": "rust-native/scripts/verify_v012_item_atlas.py",
+      "bytes": 2055,
+      "sha256": "2fb57e046ee4fdd8d0a3a6bf0ddaf698609b8ff35d161311d5fd2db4f20a1291"
+    },
+    {
+      "path": "rust-native/scripts/verify_v012_source_contract.py",
+      "bytes": 3844,
+      "sha256": "b40afb36d2d20c4093367a26c8c1a474f104ede10603160c45aae7c49979716d"
+    },
+    {
+      "path": "rust-native/scripts/verify_v013_source_contract.py",
+      "bytes": 3812,
+      "sha256": "2a3174529933baba8743b5c62e46105386ba51e45e8c90e293e746d71cf6109c"
+    },
+    {
+      "path": "rust-native/scripts/verify_v013_source_integrity.py",
+      "bytes": 1191,
+      "sha256": "c9b92f02ea9ea4e0d7c86f2b516be6548594d7f18e176362f410fb5593cdf220"
+    },
+    {
+      "path": "rust-native/scripts/verify_v014_source_integrity.py",
+      "bytes": 1191,
+      "sha256": "2a49e34e74962d7827a130967308dda37a2a91e39cdbf195a8a09d0572215145"
+    },
+    {
+      "path": "rust-native/scripts/verify_v015_source_integrity.py",
+      "bytes": 1191,
+      "sha256": "ceb0f8e440040e3ec48ad64f0ce90408fe9f60357d2a1c510a875dd1f736a0a4"
+    },
+    {
+      "path": "rust-native/scripts/verify_v016_source_contract.py",
+      "bytes": 3812,
+      "sha256": "5c23d32450d4478a949815fe6fa5cac14a64a794163c27486709b8aca78e8509"
+    },
+    {
+      "path": "rust-native/scripts/verify_v016_source_integrity.py",
+      "bytes": 1191,
+      "sha256": "af47bc359b90ba98fc364f5d127f1ea5d2f55a1672ceb2d1fe8133d54bd9a55b"
+    },
+    {
+      "path": "rust-native/scripts/verify_v017_source_contract.py",
+      "bytes": 3844,
+      "sha256": "850ed856aedd0c25a975ddde9de0bb7669cabe321d126298b13b85c9fcb1db4c"
+    },
+    {
+      "path": "rust-native/scripts/verify_v017_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "071b1daec4e54e6e697bca196f2a7c2e9c0b6479386bd663affe906ba9748a0c"
+    },
+    {
+      "path": "rust-native/scripts/verify_v018_expansion_integrity.py",
+      "bytes": 679,
+      "sha256": "7db379dc96b4eeb3ebaf53a72d66b8e47a4b068b8ae5ac0b469245a60e814339"
+    },
+    {
+      "path": "rust-native/scripts/verify_v018_recipe_reference.py",
+      "bytes": 3108,
+      "sha256": "9e04fb10f9e75c79ddda6a0d2225bbbd3a46023e10408fe659d6ad06059e2213"
+    },
+    {
+      "path": "rust-native/scripts/verify_v018_source_contract.py",
+      "bytes": 3844,
+      "sha256": "83eb5212fcd43f264a8c82f5f3942c1225a111a065bcd06f2750b9d23c6765ef"
+    },
+    {
+      "path": "rust-native/scripts/verify_v018_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "8dd423bc201ca60f7d35e2850e75ea769caf231e4e1b3ae9e6813c81589693f0"
+    },
+    {
+      "path": "rust-native/scripts/verify_v019_recipe_reference.py",
+      "bytes": 3108,
+      "sha256": "2e2d83583f8c9f2a73ca17bb1ac6abec1abd353a1c9a366e5f8ffce91a7d4636"
+    },
+    {
+      "path": "rust-native/scripts/verify_v019_source_contract.py",
+      "bytes": 3844,
+      "sha256": "82ce8654fbc5622834a0f2509b9fb89d795c8e9064ea9f5c67659b3eae9fed20"
+    },
+    {
+      "path": "rust-native/scripts/verify_v019_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "396f892aa2781c34be4b7019a0c3d0037d563b1c9b05e4dd7d7edce761df4688"
+    },
+    {
+      "path": "rust-native/scripts/verify_v020_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "b2a5dcdf0ddf2b7c9c127128b39cc7d62f3c20302edc91ec0b18e7b62b92a658"
+    },
+    {
+      "path": "rust-native/scripts/verify_v021_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "9f0fa1cf923a3af87ec8ae709e1049c699c4cb7382aec0e68a5e430efe7e2be5"
+    },
+    {
+      "path": "rust-native/scripts/verify_v022_production_contract.py",
+      "bytes": 3104,
+      "sha256": "318103c59a0cef66feb41faa643b40a5ac38f5213b5fbf24c1044e3e5b089da0"
+    },
+    {
+      "path": "rust-native/scripts/verify_v022_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "ce18e293482c83e6ea599e135cab6f4b7f65173e4c0a535ae6818691deea5f9e"
+    },
+    {
+      "path": "rust-native/scripts/verify_v023_fixture_inputs.py",
+      "bytes": 1778,
+      "sha256": "6b659f2c282f63af89b44d84db2c4c91f71beb487f9eb999b6d1a211bcba02ef"
+    },
+    {
+      "path": "rust-native/scripts/verify_v023_production_contract.py",
+      "bytes": 3104,
+      "sha256": "b19626f3101cc75e3f9d68f37244e94f39eecf29361ce32dc1d77b91b6c0da43"
+    },
+    {
+      "path": "rust-native/scripts/verify_v023_source_integrity.py",
+      "bytes": 1208,
+      "sha256": "203c850cbd677a169a401d665687d0b4249f7eb7e8e0fd7346276f40c83ba5e1"
+    },
+    {
+      "path": "rust-native/scripts/verify_v024_fixture_inputs.py",
+      "bytes": 1801,
+      "sha256": "2e169388fe16f029fd47e80030b862af14828565ac9a598b88a8f86e4847392d"
+    },
+    {
+      "path": "rust-native/scripts/verify_v024_production_contract.py",
+      "bytes": 3104,
+      "sha256": "7ea8aa632bf5ff2c2e90010c1ac6ef39cfe1203e843efc40137e41ea68c3db01"
+    },
+    {
+      "path": "rust-native/scripts/verify_v024_source_integrity.py",
+      "bytes": 2440,
+      "sha256": "b091e083cdff7e73aa9d713a5cc686af29e65c288a0841250068eddf0bdd86a6"
+    },
+    {
+      "path": "rust-native/scripts/zip_owner_v021.py",
+      "bytes": 1521,
+      "sha256": "a29f0a91b8fc22f25bc8a283ddef5723fb4d71811af20a3f8c75341a70df5cbc"
+    },
+    {
+      "path": "rust-native/scripts/zip_owner_v022.py",
+      "bytes": 1521,
+      "sha256": "803ded2fd30572003ea0fcd9efeb1d446ef435690ef3db2ea69eddc7b3fdaded"
+    },
+    {
+      "path": "rust-native/scripts/zip_owner_v023.py",
+      "bytes": 1521,
+      "sha256": "d1ac3b90f54e5eece75beb30b250a8661ef3833b7a9ad9bf9e5539190c04cbdb"
+    },
+    {
+      "path": "rust-native/scripts/zip_owner_v024.py",
+      "bytes": 1521,
+      "sha256": "c09fa0efe0b4c4250f75975f90998d9679f983b972d9e26991b9e5cc4f76ad20"
+    },
+    {
+      "path": "rust-native/src/actors.rs",
+      "bytes": 36248,
+      "sha256": "a2bcc10a76bbc00fd61461fc528cb161053da1a63e33cbc68b3b980e586a2a4a"
+    },
+    {
+      "path": "rust-native/src/assets.rs",
+      "bytes": 21310,
+      "sha256": "6d1d5901ffac8a3ce6f6dd2622be44c0c81631f993034820dedc8c33f9d045fd"
+    },
+    {
+      "path": "rust-native/src/audio.rs",
+      "bytes": 10643,
+      "sha256": "030f2e27b2febfb5af4768993898c4ce72eb8271f32069636930b5ac65aed55f"
+    },
+    {
+      "path": "rust-native/src/background_save.rs",
+      "bytes": 7947,
+      "sha256": "fab5bd5700a2befc3fd3120bedc6deb48fde2cb2a2ef16b90126436ce4c63357"
+    },
+    {
+      "path": "rust-native/src/bag.rs",
+      "bytes": 16864,
+      "sha256": "ff8592017e7e6b6487c7e034098b92b98dcc829a588708e006622e106c06a34b"
+    },
+    {
+      "path": "rust-native/src/chest_pair.rs",
+      "bytes": 5265,
+      "sha256": "3413912c4a1b8e720226f5ed0d6d36be6f57725508f4d898fefb5795a4021114"
+    },
+    {
+      "path": "rust-native/src/container_world.rs",
+      "bytes": 21549,
+      "sha256": "1d9a9ee68f9acf81572d8d681b2fec72e48e190323c99ee265530d00686e398c"
+    },
+    {
+      "path": "rust-native/src/containers.rs",
+      "bytes": 16501,
+      "sha256": "34112e32d573096b33a7271e5c63c17e8e0da25b19b3b785d1a0d01f2810c555"
+    },
+    {
+      "path": "rust-native/src/content.rs",
+      "bytes": 14338,
+      "sha256": "40d4096138cd21ea864e343ff4d0c67dad1f11c0601f39c80de56dcd92d601f1"
+    },
+    {
+      "path": "rust-native/src/crafting_grid.rs",
+      "bytes": 13998,
+      "sha256": "d4e4af494fba1fc4b0babad80e8c108111b87377632a79b0ad0cf2a9a84db80a"
+    },
+    {
+      "path": "rust-native/src/door_model.rs",
+      "bytes": 8779,
+      "sha256": "be1fae82aebdb6e46e426b34d60fb131ac6be4d4d6930b291253b3dbcf6435d4"
+    },
+    {
+      "path": "rust-native/src/expansion.rs",
+      "bytes": 12448,
+      "sha256": "12a7f8d604ea14aee1a2f55cbd0e8a55304f6d0d573ae17770b8cff8f2c12cbc"
+    },
+    {
+      "path": "rust-native/src/farm_texture_data.rs",
+      "bytes": 233,
+      "sha256": "e2e67d4df9c4cd0b01d6a21c6b9d2f3d903abf377c6afa66baa038d167ee02c5"
+    },
+    {
+      "path": "rust-native/src/farming.rs",
+      "bytes": 23634,
+      "sha256": "4292adf262b969972d8840688fb11dcd25372473106d2ab6d3c142606754eebf"
+    },
+    {
+      "path": "rust-native/src/foliage.rs",
+      "bytes": 9532,
+      "sha256": "e15b06a4060f31e51b8420317efea5a6396e0e3cc76c9200bbfc913dd55759a5"
+    },
+    {
+      "path": "rust-native/src/game.rs",
+      "bytes": 18331,
+      "sha256": "bafab138fa6d08348535b8d4440688e8fcd9297108f541e4316f270aafda0c88"
+    },
+    {
+      "path": "rust-native/src/graphics.rs",
+      "bytes": 142746,
+      "sha256": "a5bd7c4e66839da3308288a99d47f7112571ce85e7f465b4a345fee6a620f162"
+    },
+    {
+      "path": "rust-native/src/hand_animation.rs",
+      "bytes": 6735,
+      "sha256": "546742ebf82fe1099e1ce3c96bd4807678c5d8a274ad60c2b8f08e2eeabcd3ae"
+    },
+    {
+      "path": "rust-native/src/held.rs",
+      "bytes": 2332,
+      "sha256": "127e4b72321ae7d407acc7ea24fe202621ba5f2f2367716ff708986556bd15f5"
+    },
+    {
+      "path": "rust-native/src/input.rs",
+      "bytes": 3678,
+      "sha256": "eb5fd619f120742e43c96e7966ce93259d155abbcda1134cf3a9f488ac699d6e"
+    },
+    {
+      "path": "rust-native/src/inventory_v013.rs",
+      "bytes": 7115,
+      "sha256": "2a450f49654d1df266e4ac93c22f2426a8510986879817fb28ac21ab93c433a6"
+    },
+    {
+      "path": "rust-native/src/lifestyle.rs",
+      "bytes": 15413,
+      "sha256": "62af579039b0d29ee170a384bbfbf45bc0ecfe2a82bc147d420c3f15ef019d6b"
+    },
+    {
+      "path": "rust-native/src/main.rs",
+      "bytes": 100232,
+      "sha256": "8f9ed728447c66b6c09694167ca0766f98bfa32559b8d48307c0b05b273b38af"
+    },
+    {
+      "path": "rust-native/src/mobs.rs",
+      "bytes": 9018,
+      "sha256": "c4f9f0e3f8d8da57e773da72e25a463ed260c16eb87ac7b9f7b8434282dcada2"
+    },
+    {
+      "path": "rust-native/src/navigation.rs",
+      "bytes": 6618,
+      "sha256": "ddb52a7bce49a46d15e384bdba39f3b2b9706491a0c2781b36529f442ca44bc4"
+    },
+    {
+      "path": "rust-native/src/objects.rs",
+      "bytes": 28294,
+      "sha256": "ef873e10e85693621a770f7ac04894fdc34f056c91498593e75caa43847c093c"
+    },
+    {
+      "path": "rust-native/src/platform.rs",
+      "bytes": 7988,
+      "sha256": "92f1917fa9991eda0489915c0045e47be7949e3e5bff5ddc49745ce8c3d765fe"
+    },
+    {
+      "path": "rust-native/src/production.rs",
+      "bytes": 18519,
+      "sha256": "1450365a3c80c5e380208c141e6b6f34c6f8fa530e55e1e76c38a9661ad02d87"
+    },
+    {
+      "path": "rust-native/src/production_food_data.rs",
+      "bytes": 225,
+      "sha256": "976b1c1602517fa6f1fdbcc4e4a9718caffe537601f9007e9fd00d9ea21af335"
+    },
+    {
+      "path": "rust-native/src/registry.rs",
+      "bytes": 20809,
+      "sha256": "d6432fefde1092c5f43c5f1c8c40f1abbd73143726de17293e0348466c4d84a2"
+    },
+    {
+      "path": "rust-native/src/render_policy.rs",
+      "bytes": 3469,
+      "sha256": "a3bf5f61e99160b570098700d11f9c8a491dddd15d878207eff72243789a2b07"
+    },
+    {
+      "path": "rust-native/src/reported_v015.rs",
+      "bytes": 3343,
+      "sha256": "afc1557d4015978cc7e089fd06e1467ba8dfed7b45647e34dc287c2d759264a6"
+    },
+    {
+      "path": "rust-native/src/settings.rs",
+      "bytes": 4935,
+      "sha256": "f0cf67e9ad7707595cd992ea2209c401dccf492a54e566f09da1053a2ae9e492"
+    },
+    {
+      "path": "rust-native/src/skin.rs",
+      "bytes": 10435,
+      "sha256": "65d45a13d81ec24cc4fb33d9f7ff8e41ccf1d323f1d5959ea2cfe1442aaef46d"
+    },
+    {
+      "path": "rust-native/src/storage.rs",
+      "bytes": 2437,
+      "sha256": "c08b43320c1776381a53b893f865c42894859d79593e09ccd3ec09021dd5874b"
+    },
+    {
+      "path": "rust-native/src/supervisor.c",
+      "bytes": 2487,
+      "sha256": "61c07822bdaaebee7016459a3611d4bbf4d5241facf7080562d74152525e9408"
+    },
+    {
+      "path": "rust-native/src/survival.rs",
+      "bytes": 13108,
+      "sha256": "e157752bc1630231b8f955a7007b0e4a8c8b997ff08ab12ab8b49d91299cd753"
+    },
+    {
+      "path": "rust-native/src/tools.rs",
+      "bytes": 31720,
+      "sha256": "3b12a5493e12bcde708e028cee00d9a602542e2f469b110815509b06c3175b5f"
+    },
+    {
+      "path": "rust-native/src/trading.rs",
+      "bytes": 26734,
+      "sha256": "50ade12cccfd566d416a53f842348f8430117504373ace482f820234f67f4272"
+    },
+    {
+      "path": "rust-native/src/v010.rs",
+      "bytes": 12201,
+      "sha256": "3d65c84b8b104cc5a862dba875cfa9420d6f964c0f5e17e1706e39e0e44bc46e"
+    },
+    {
+      "path": "rust-native/src/v020.rs",
+      "bytes": 9431,
+      "sha256": "7e6bdb3f2e80cfa4d61da4b4f54c71aaa2ed20b73246595111c9adeb39ab7189"
+    },
+    {
+      "path": "rust-native/src/water.rs",
+      "bytes": 18406,
+      "sha256": "3448127a5d5dc7b969165c4ac41ea38b7153f57457a9725f5038329939f04f35"
+    },
+    {
+      "path": "rust-native/src/world.rs",
+      "bytes": 44897,
+      "sha256": "a7f39a9c828ce776e2248ac1096ee261a353afbc47fad9d1bc33a31501807d82"
+    },
+    {
+      "path": "rust-native/src/world_life.rs",
+      "bytes": 27548,
+      "sha256": "c23272c4f3622d850ff858f57e279b96f52b8c92d4f9fb33ee7fff8c58a797da"
+    },
+    {
+      "path": "work/aot-build/attach_r25_monitor.py",
+      "bytes": 407,
+      "sha256": "7045ca0b3bc52d53cb070bbfdd293c7b2b0680025ce59f24d7e09e2ba9adc9f0"
+    },
+    {
+      "path": "work/aot-build/audit_bootstrap.py",
+      "bytes": 2381,
+      "sha256": "7d63b9df0bb07a9794ebc7e203c2ecd4274cb2c16acd38adc5f407a94f91a665"
+    },
+    {
+      "path": "work/aot-build/audit_r28_inputs.py",
+      "bytes": 1912,
+      "sha256": "2a1f5c941c3b33ca0e93c8945de50dac2c75c3743c0ebe24da2e9a5b6c439f98"
+    },
+    {
+      "path": "work/aot-build/audit_r9.py",
+      "bytes": 1298,
+      "sha256": "8efcfccd9becfd0bfa55abde6945be0e1d7ea681979f05c097b193215ae5a564"
+    },
+    {
+      "path": "work/aot-build/build_capture.py",
+      "bytes": 1309,
+      "sha256": "fdd0162263c8618d8ad320f64feac5b630f14f1b58ed4cba759063b70a4e46bb"
+    },
+    {
+      "path": "work/aot-build/build_diagnostics_agent.py",
+      "bytes": 3143,
+      "sha256": "d25d221abb5cb306c9c58a0d418e258ec135ee0087fe1f0619c84883bebb42c9"
+    },
+    {
+      "path": "work/aot-build/build_disk.py",
+      "bytes": 10630,
+      "sha256": "c0dc04b9315215f805634289e295eb826be40294b748a80a94b2c9bd8f163c24"
+    },
+    {
+      "path": "work/aot-build/build_durable-before-controller-attach.py",
+      "bytes": 9322,
+      "sha256": "9a10ce63aaefe9111499f7f741ca4a7787d17c43ef95d845a0377462e9fdb5fd"
+    },
+    {
+      "path": "work/aot-build/build_durable.py",
+      "bytes": 11092,
+      "sha256": "be68296b145e717ef87394646a408da2ac915d1365c85b77e86a56f33f92abba"
+    },
+    {
+      "path": "work/aot-build/build_fixture_run.py",
+      "bytes": 678,
+      "sha256": "869368727d14cc726a44a28a9849842c5e705f6cd57b8c57e92fd0e41ec9aea0"
+    },
+    {
+      "path": "work/aot-build/build_guest.py",
+      "bytes": 9701,
+      "sha256": "4475894b404f572d99c1f2d104af2f036a708c30a1220587fa4d0624dc233add"
+    },
+    {
+      "path": "work/aot-build/build_launcher.py",
+      "bytes": 1236,
+      "sha256": "42ef7f779653ff5683eb09ae72e95bc4bd5503211749440f785afa4b0b9380bd"
+    },
+    {
+      "path": "work/aot-build/build_r10.py",
+      "bytes": 87,
+      "sha256": "bb04307ea99cf7f598874b22906e6b0f7365e65093ca9c2ac755e33bca725922"
+    },
+    {
+      "path": "work/aot-build/build_r11.py",
+      "bytes": 87,
+      "sha256": "a13451a8e6a4bcfe6eb41217103d16980374f77a7e7e5cc799c5cca77080f897"
+    },
+    {
+      "path": "work/aot-build/build_r12.py",
+      "bytes": 87,
+      "sha256": "97d7a03e9ba3a2d16a5092ddbfca282344039dbc9c04cb4db5166f36020b001f"
+    },
+    {
+      "path": "work/aot-build/build_r13.py",
+      "bytes": 87,
+      "sha256": "669d6994349048c54a96ec4a196baaf4e0eda113555878108ac9e175e29af89a"
+    },
+    {
+      "path": "work/aot-build/build_r14.py",
+      "bytes": 87,
+      "sha256": "baafa3d2e944e3ce88fa21d8aa20cd218e3eda620052a4c93aa26cf539c636da"
+    },
+    {
+      "path": "work/aot-build/build_r15.py",
+      "bytes": 87,
+      "sha256": "4d6d902c08aa914e4a415433a78214f457f938c19808e20ae169115f5bd93294"
+    },
+    {
+      "path": "work/aot-build/build_r16.py",
+      "bytes": 87,
+      "sha256": "945a257d0cdf8ef453e67abb5072eee95a4bb2dd85db97c378783f0c670bca0c"
+    },
+    {
+      "path": "work/aot-build/build_r17.py",
+      "bytes": 87,
+      "sha256": "6adb36164bb082c2898360462b07b8eef48d2892407195c527098127ce0f3b89"
+    },
+    {
+      "path": "work/aot-build/build_r18.py",
+      "bytes": 87,
+      "sha256": "e14898abbeaa563ee2e80782ffb6dc0ea9c39851d588ea8cde487a93e3eebd7f"
+    },
+    {
+      "path": "work/aot-build/build_r19.py",
+      "bytes": 87,
+      "sha256": "dffa8c7dfa0cc87bd15b35707647edf2ffa62e8431b705d9990f8988e2755d48"
+    },
+    {
+      "path": "work/aot-build/build_r20.py",
+      "bytes": 87,
+      "sha256": "8cf33eabf7ff8fbc130ed519921dd4b1e5ace177137180bf9904a3662cf94a59"
+    },
+    {
+      "path": "work/aot-build/build_r21.py",
+      "bytes": 87,
+      "sha256": "409999ea24d28cba0767b32d7b9c799249566e0ab977dc6047846f3da4c74901"
+    },
+    {
+      "path": "work/aot-build/build_r22.py",
+      "bytes": 87,
+      "sha256": "31564ddcf4620f154a8fc34acecf94e4ef825ded08a47c333a9462526a1fddf2"
+    },
+    {
+      "path": "work/aot-build/build_r23.py",
+      "bytes": 87,
+      "sha256": "199267a53e9d16926fa57661e0024b0f6acf5c0f3fc4e49f2e8e9c8818759f53"
+    },
+    {
+      "path": "work/aot-build/build_r24.py",
+      "bytes": 87,
+      "sha256": "d840eec999e6fbbe0e12e19a4066935bc5037a74a5f500d829521194dacc5c1e"
+    },
+    {
+      "path": "work/aot-build/build_r25.py",
+      "bytes": 87,
+      "sha256": "222c69fd4b46d44b7ac39b0800bbbd33b4c501dd1090b3e5ecec8e774475864f"
+    },
+    {
+      "path": "work/aot-build/build_r26.py",
+      "bytes": 183,
+      "sha256": "dac03dacb9eb5203eb8e3821c541b4561e421101d6a32b659d30e59989ae447e"
+    },
+    {
+      "path": "work/aot-build/build_r27.py",
+      "bytes": 183,
+      "sha256": "bac3530ba706aa9e90ca349cb894c69c4567a2f1ee1884e32a9766bde75c2fb3"
+    },
+    {
+      "path": "work/aot-build/build_r28.py",
+      "bytes": 183,
+      "sha256": "85080ea6486d3e7deb24f05c6982b9c93b21fc74eb4e0e726e026b24b2b724ba"
+    },
+    {
+      "path": "work/aot-build/build_r3.py",
+      "bytes": 86,
+      "sha256": "55714912f7f30afcea0722c4042609f6d83ad69182cdc57e1e016cf68178d0ca"
+    },
+    {
+      "path": "work/aot-build/build_r4.py",
+      "bytes": 86,
+      "sha256": "e61cabb57fd8ae64602fde7e7e99ae453e9ff4573d34daf0d0fbcf44bb15afc6"
+    },
+    {
+      "path": "work/aot-build/build_r5.py",
+      "bytes": 86,
+      "sha256": "023f91c83a36db8216e5425ddf8f3110671babe85071143a766d18f1b39a3823"
+    },
+    {
+      "path": "work/aot-build/build_r6.py",
+      "bytes": 86,
+      "sha256": "3b7dac6bb76994207174caa1e0dafd082053f2513d124cd42cdad2fdfc91703c"
+    },
+    {
+      "path": "work/aot-build/build_r7.py",
+      "bytes": 86,
+      "sha256": "b82064da6fd77012617365a061c62f0a2f8141a19f98b3cbf15a6d6ba2ecdf06"
+    },
+    {
+      "path": "work/aot-build/build_r8.py",
+      "bytes": 86,
+      "sha256": "e3f258e8b5e7974ee9f88a5f2f63934aaa36f21e59904d56c88a990d45a57da5"
+    },
+    {
+      "path": "work/aot-build/build_r9.py",
+      "bytes": 86,
+      "sha256": "0741bfe51face5abdb832363b1c6ff6ce4b93b072cf7db3cb1683abf8c476146"
+    },
+    {
+      "path": "work/aot-build/build_spawn_agent.py",
+      "bytes": 2197,
+      "sha256": "6e2eb029cfaaab44bf54369ae2ac199f0ad795b0a83b4c5770d962cddd6841f1"
+    },
+    {
+      "path": "work/aot-build/durable_vm.py",
+      "bytes": 3434,
+      "sha256": "5fae660c15f4950bccd57e8af18a7a45a35de16fed5bc2af830c192db14b57ee"
+    },
+    {
+      "path": "work/aot-build/elf_abi.py",
+      "bytes": 4082,
+      "sha256": "90ebe821f4578c3b3f5556b4e1f360ed8d02a5baa814fc0d70b7ae5f7801cacd"
+    },
+    {
+      "path": "work/aot-build/existing_vm_process.py",
+      "bytes": 1899,
+      "sha256": "ba2bfa882df5a4593c79dd728e3d99b925f15c4fa84513d1a34da2238159e259"
+    },
+    {
+      "path": "work/aot-build/fetch_gnu23.py",
+      "bytes": 1661,
+      "sha256": "5ac059746a268444f19243c37cf11ca7481f6b788d8bc6085dc4bf6e47630c8d"
+    },
+    {
+      "path": "work/aot-build/fetch_log4j.py",
+      "bytes": 1108,
+      "sha256": "006b41264dd480c5059d60c5f37b213aa58f5684cb42486394cf6266dafc23cb"
+    },
+    {
+      "path": "work/aot-build/fixture_nbt.py",
+      "bytes": 2224,
+      "sha256": "49d0e3c668c287e9d7bbe0e77bd6c8a43e36d00851e1e01c2f35a859db2cc9fa"
+    },
+    {
+      "path": "work/aot-build/gnu_compiler.py",
+      "bytes": 1594,
+      "sha256": "44c92537bde7e69e960e928fd70f06fdd81b28285480e119faa1fed8895c16a3"
+    },
+    {
+      "path": "work/aot-build/guard/src/brick_run.c",
+      "bytes": 18365,
+      "sha256": "b21232df344ca3430111c8e6d5ca89220f8bfc79e94e9b29cb67cfd23a8a7b13"
+    },
+    {
+      "path": "work/aot-build/guard/src/guard_fixture.c",
+      "bytes": 9390,
+      "sha256": "5d63aa1480dea0f9ea74b9e39eaed4498be9a774dfb5326290c57a3dc965ddff"
+    },
+    {
+      "path": "work/aot-build/integration-src/io/github/headlesshq/headlessmc/java/launcher/ProcessBuilderImpl.java",
+      "bytes": 803,
+      "sha256": "03da0d41ef74f22fbba8dd0cff427fdf6bfcc7c9d0da06a0379b2477e5c785bc"
+    },
+    {
+      "path": "work/aot-build/integration-src/NativeExecFixture.java",
+      "bytes": 310,
+      "sha256": "dc876d72adbc3ffc574b102a204d8931a336f88a82da194cf11fc8801f64a0ce"
+    },
+    {
+      "path": "work/aot-build/launcher-src/brick/launch/AotCommand.java",
+      "bytes": 5086,
+      "sha256": "d9426b0e2bcb6100b03a14957ccc74ac1b8b2f3e87267267b0ce651dbd4b0f08"
+    },
+    {
+      "path": "work/aot-build/launcher-src/brick/launch/ExecAgent.java",
+      "bytes": 2843,
+      "sha256": "002adc872b7616db74ed40404fff8fe747f8b6a6e53711a196de559ad48b598b"
+    },
+    {
+      "path": "work/aot-build/launcher-src/brick/launch/ExecBridge.java",
+      "bytes": 3602,
+      "sha256": "62d75fc3e2a22234c841bc84de3f9e6dff2237c882d4c4f6a97d470ddfbf502b"
+    },
+    {
+      "path": "work/aot-build/launcher-src/brick/launch/NativeLaunchContractTest.java",
+      "bytes": 3411,
+      "sha256": "39b5aae365e6447eabbfc910b9f7ec4fe51c9fcb42ae8208be6719a48f03f3a5"
+    },
+    {
+      "path": "work/aot-build/package_aot.py",
+      "bytes": 23581,
+      "sha256": "7587142c50084668b827d0a04bd89fb3686c153c914a2651a8045bb59eb7fb79"
+    },
+    {
+      "path": "work/aot-build/prepare_beans_policy.py",
+      "bytes": 2841,
+      "sha256": "815a9f148ad5984f31b1022adf23f2c013238018c76bb1b40666ba7aa0c4ccec"
+    },
+    {
+      "path": "work/aot-build/prepare_icu_fixture.py",
+      "bytes": 4457,
+      "sha256": "8fdfbb821538c2220a8701aef95cda4ce6da7d295241a696c7d5d66bddb5bb6a"
+    },
+    {
+      "path": "work/aot-build/prepare_native_disk.py",
+      "bytes": 6434,
+      "sha256": "fefa32c283a965da09ec0245ae0afb0371799ce9c43b799f605782cc39a93cb2"
+    },
+    {
+      "path": "work/aot-build/prepare_sd_fixture.py",
+      "bytes": 6878,
+      "sha256": "aa9300c4a3ecd5c5e8e8c4f3df37f198708bc1c9a06b9e4f09f0db447fb06e1a"
+    },
+    {
+      "path": "work/aot-build/prepare_spawn_budget.py",
+      "bytes": 6911,
+      "sha256": "9006a5781b0bc21e09aff81f909a29f2fc2d44c5ccf96864206bd46898968147"
+    },
+    {
+      "path": "work/aot-build/probe_compacting23.py",
+      "bytes": 6643,
+      "sha256": "6e43828ac8861220d33a8d60298f7f16cdce5a1357be1a384d6721fa90ba3711"
+    },
+    {
+      "path": "work/aot-build/probe_compacting23_gnu.py",
+      "bytes": 7116,
+      "sha256": "7e31064a9f4b0d85c6c4458adc1a09d5f259616988a05fbcf8fb7a6562936264"
+    },
+    {
+      "path": "work/aot-build/probe_compacting23_gnu2.py",
+      "bytes": 7062,
+      "sha256": "77309ed6df6ce21b27609edea565fc0df324caec1ef1427ba9c1bfca1fb05a11"
+    },
+    {
+      "path": "work/aot-build/probe_compacting23_retry.py",
+      "bytes": 6798,
+      "sha256": "d3cd63366eb1d91b5979d97dd63aa18959a190e8801de54aa669604c34d10390"
+    },
+    {
+      "path": "work/aot-build/probe_gnu23.py",
+      "bytes": 3875,
+      "sha256": "b1abd3525ac883d92ee4909db76ab40d4acdaa32216f010a94a73ae3da2e6542"
+    },
+    {
+      "path": "work/aot-build/probe_host_accel.py",
+      "bytes": 2256,
+      "sha256": "983e8c9698f086d75b7b0b607c125aa0fb1ae172dbe3c35a11617a64e7443eb9"
+    },
+    {
+      "path": "work/aot-build/prune_completed_checkpoints.py",
+      "bytes": 1620,
+      "sha256": "ccea3e08d41b2cf6d76efb5a5abacf290839db222f9fe45e2fbf7c7593c4fb27"
+    },
+    {
+      "path": "work/aot-build/prune_finished_vm_cache.py",
+      "bytes": 1459,
+      "sha256": "7c45d169a2e964f660c549cde0abeb0e9c432e50563bb403b1b8a1d2f18ab69d"
+    },
+    {
+      "path": "work/aot-build/prune_old_failed_vm_cache.py",
+      "bytes": 2055,
+      "sha256": "10e110cae62a98ffa8439835e54971ae139bc73b53a98c421df66d30d9d4f8eb"
+    },
+    {
+      "path": "work/aot-build/quota_safe_stop.py",
+      "bytes": 1230,
+      "sha256": "01ebb55fe8a1ca054ac16a7b46072b9ddb8b8b88e9bf4151236ed9442fa95979"
+    },
+    {
+      "path": "work/aot-build/record_current_r4.py",
+      "bytes": 4683,
+      "sha256": "c9f4ea9f6dd8aa8d8e10afe4791545675651da5ff8b66f0175039202bfc01f96"
+    },
+    {
+      "path": "work/aot-build/recover_fixture.py",
+      "bytes": 2387,
+      "sha256": "271ed367bd9b0457fdcdd8439caf48e6c5e11a0bec0f85e81697b3ab814754cc"
+    },
+    {
+      "path": "work/aot-build/renew_session_safety.py",
+      "bytes": 623,
+      "sha256": "c2a3fe91ead0d4933646830545abfb80010b3470727276b94b92c6b8da862a41"
+    },
+    {
+      "path": "work/aot-build/run_background.py",
+      "bytes": 2642,
+      "sha256": "bec5f7629466b01f3713b30073a5aae566db8129a27deb663088c1da5e957307"
+    },
+    {
+      "path": "work/aot-build/show_build_progress.py",
+      "bytes": 1035,
+      "sha256": "33553d3d090076fa802bdf8b1521985856016b959dc886d5a8cedbf6a2a6de54"
+    },
+    {
+      "path": "work/aot-build/src/AotGraphics.java",
+      "bytes": 369,
+      "sha256": "bab0ba64778b9e80ff428416240b496fa47c39a6695dd7ca26d3e48a7cb1d3e6"
+    },
+    {
+      "path": "work/aot-build/src/AudioSmoke.java",
+      "bytes": 1173,
+      "sha256": "5cf203e2793364586f6ae0881fe12c0c5e8f5d24f9f2f7e281f554dd294483b8"
+    },
+    {
+      "path": "work/aot-build/src/AuthlibJsonContract.java",
+      "bytes": 1565,
+      "sha256": "284f62d66b26ed313a15a2440995ac312c94c2480730dc622ef7afcbb95800a0"
+    },
+    {
+      "path": "work/aot-build/src/BakedQuadAudit.java",
+      "bytes": 2654,
+      "sha256": "c9cb4ddcf8e31bfa6bc046c028ad040e52b8bb33ba7c6b4e46ff091dace690f6"
+    },
+    {
+      "path": "work/aot-build/src/BootstrapHostMeasure.java",
+      "bytes": 2370,
+      "sha256": "8046b77047dcf17de413a07697cde047a0c7002644a51ab1ad6df2309ad048f4"
+    },
+    {
+      "path": "work/aot-build/src/BootstrapNativeContract.java",
+      "bytes": 2085,
+      "sha256": "6f90b535daf7ca48c4c70af69412ef7b86f2c686f876d0b0760650cb066255ec"
+    },
+    {
+      "path": "work/aot-build/src/BootstrapStdoutAccess.java",
+      "bytes": 396,
+      "sha256": "71e69c4e2491bc960bbc4c5fe576cd2390e175b33dfa3e7461b8a08045840e01"
+    },
+    {
+      "path": "work/aot-build/src/BrickNativeMain.java",
+      "bytes": 3664,
+      "sha256": "8aaba87403237e021261d65645f3414c8369f1592c7691f7c3557ecb07a4840e"
+    },
+    {
+      "path": "work/aot-build/src/BuilderDiagnosticsAgent.java",
+      "bytes": 2110,
+      "sha256": "7167c7d6fe4d2a9c6187ca627b97be206899bfe645953ec7aed2addb4022317c"
+    },
+    {
+      "path": "work/aot-build/src/capture_fixture.c",
+      "bytes": 4662,
+      "sha256": "5876cecf03f08ad265f0888c6de84ed5df7484c500a2cc75940291dd9b33c3ea"
+    },
+    {
+      "path": "work/aot-build/src/capture_input_contract.c",
+      "bytes": 2236,
+      "sha256": "6f1b5c132f406999e109a08dbfc86cd2e36107c3251e76b93d825bd3a7601da8"
+    },
+    {
+      "path": "work/aot-build/src/dfu-only/BrickNativeMain.java",
+      "bytes": 3344,
+      "sha256": "b11c1f0d3cd081da4a32a11d619dc20c2d8c07d1972eb15e8691574ba3aaaf89"
+    },
+    {
+      "path": "work/aot-build/src/DfuInitAudit.java",
+      "bytes": 3928,
+      "sha256": "ac820438e0596f5bd0de24bffe5d992c30158763634d6c2a88e0e5d9d989952b"
+    },
+    {
+      "path": "work/aot-build/src/DfuLazyPatch.java",
+      "bytes": 4979,
+      "sha256": "9f022141108ba7b9fa0a68c9bdfe0342e6a9febf083a22b48473c2441f63c7c9"
+    },
+    {
+      "path": "work/aot-build/src/DfuMigrationContractTest.java",
+      "bytes": 3108,
+      "sha256": "967560c6f14b0708bf8f235834ef6f537081e008aacea64d363c04b48d63d37c"
+    },
+    {
+      "path": "work/aot-build/src/DfuOnlyBuildFeature.java",
+      "bytes": 471,
+      "sha256": "ce9b9172613d934a2e39731d36ed6b3c387c6be0970998fcabbc000e8e00a3af"
+    },
+    {
+      "path": "work/aot-build/src/DfuRandomAccess.java",
+      "bytes": 430,
+      "sha256": "3d2f2442106a924c01c9160521d3a9eaa7d80af303f551d2218abeb7178fb49a"
+    },
+    {
+      "path": "work/aot-build/src/EmbeddedResourceContract.java",
+      "bytes": 1945,
+      "sha256": "e44a4a96c7a2074a6235637a784dda62c345e553e27349807be272e8bb4d001f"
+    },
+    {
+      "path": "work/aot-build/src/game_fixture_run.c",
+      "bytes": 3941,
+      "sha256": "c2142d0cd14486eb5d14eabcf06613614b39e544d0d728d7df67bf90ff0b81fc"
+    },
+    {
+      "path": "work/aot-build/src/GraphicsSmoke.java",
+      "bytes": 3039,
+      "sha256": "4f52ac1c2ae1377567f2b0eb10dea332ff395bfbe21c99cdc7f288aaa2a673d0"
+    },
+    {
+      "path": "work/aot-build/src/HelloAot.java",
+      "bytes": 401,
+      "sha256": "8cd73aae892215b8f36a1277a37c84792064e60b52b48b269701ad88f4be7d20"
+    },
+    {
+      "path": "work/aot-build/src/InitHierarchyAudit.java",
+      "bytes": 3012,
+      "sha256": "bfc7b7e9bf49171faa2576c5040458d3ac771f82350e5218c2a2c326ca68b7aa"
+    },
+    {
+      "path": "work/aot-build/src/ItemRandomAccess.java",
+      "bytes": 373,
+      "sha256": "8b7c13b0a10dcddd86a124bf18220d83286317ba6a3fbaee93c2e319a1e1f267"
+    },
+    {
+      "path": "work/aot-build/src/kernel49_actor.c",
+      "bytes": 598,
+      "sha256": "5bd57d3c509f59510ff4d614d4b72970a4488de268f86316706fdaf86bf2c559"
+    },
+    {
+      "path": "work/aot-build/src/kernel49_filter.h",
+      "bytes": 1071,
+      "sha256": "d54f38ab7c68d8317c4e3c3296f6350d75ed5b7169920bcb9a1e15202e8fdc31"
+    },
+    {
+      "path": "work/aot-build/src/load_modules.c",
+      "bytes": 484,
+      "sha256": "672cceac7da712034cfd58a6e78a7133d2ae1d869da1ee23674c4fd59faf22df"
+    },
+    {
+      "path": "work/aot-build/src/Log4jUpgradeSmoke.java",
+      "bytes": 1255,
+      "sha256": "c8e27bd2fe9a030793b29d0e349801165f582b481541df6efe788f5b3787087e"
+    },
+    {
+      "path": "work/aot-build/src/MathRuntimeRandomAccess.java",
+      "bytes": 434,
+      "sha256": "a65e1de890a125aa924a81777bd12a62ffbadb9c8ef9b855a7b631e830ffc297"
+    },
+    {
+      "path": "work/aot-build/src/MinecraftDfuContractTest.java",
+      "bytes": 3310,
+      "sha256": "28849fcf74d5ebe7407fdd160af92637151e27190ea5f8c9b37cc671d9a2eeb3"
+    },
+    {
+      "path": "work/aot-build/src/NativeBootstrapFeature.java",
+      "bytes": 463,
+      "sha256": "441312028e189171f754aca4f2867ef079fbc6380a892c06b06816f7b85cb84b"
+    },
+    {
+      "path": "work/aot-build/src/NativeNettyContract.java",
+      "bytes": 4521,
+      "sha256": "8fe1141c027afacadc8750fde9d7bd264a8811c9947c83345281593f89b91a30"
+    },
+    {
+      "path": "work/aot-build/src/NativeResourceContractTest.java",
+      "bytes": 2680,
+      "sha256": "a296811690d0b84058ac459d243e0c4b0ad265a30a83b9dfff09da00717f2bcb"
+    },
+    {
+      "path": "work/aot-build/src/NativeResourceFsProbe.java",
+      "bytes": 1428,
+      "sha256": "74fd3a0bbfecb0cbc7a96aa22202ec7e4864dbf3c624da28a2613da6eab0167f"
+    },
+    {
+      "path": "work/aot-build/src/NbtFactoryAudit.java",
+      "bytes": 2591,
+      "sha256": "c4872c8e6f9effa7096a0a1dae6ac07072879782949b51dbe1afb183cff5f3e5"
+    },
+    {
+      "path": "work/aot-build/src/NettyPoolBudgetContract.java",
+      "bytes": 1225,
+      "sha256": "1aec61c5c7136e509bc2355ccbfba6acffdc9c364c50f0d3348444cd806a0c01"
+    },
+    {
+      "path": "work/aot-build/src/NettyReflectionAudit.java",
+      "bytes": 2533,
+      "sha256": "e9c35794fcc8c5ceca674b526bd8083e628dd012e67aab9be0a0987731c2f136"
+    },
+    {
+      "path": "work/aot-build/src/PreparedBootstrap.java",
+      "bytes": 678,
+      "sha256": "727e0ff8d7c9117839dff7a7c6022af8810a3c65db2f9288d1d645b8eae62511"
+    },
+    {
+      "path": "work/aot-build/src/PreparedBootstrapHostContract.java",
+      "bytes": 751,
+      "sha256": "79fe6ae457ea24f23c1a20e2f28530569056d3856c57f44d2e05c8f67531d984"
+    },
+    {
+      "path": "work/aot-build/src/PreparedDfu.java",
+      "bytes": 1367,
+      "sha256": "a2dbcdadcacc28bcdfcc93a7c777f724c3bd161d37995be795cc98ea91a8a917"
+    },
+    {
+      "path": "work/aot-build/src/PreparedDfuHostContract.java",
+      "bytes": 1025,
+      "sha256": "38f15573c735f6533e423522e8331fe0edf7c666f10e6d1668816b1682c944c3"
+    },
+    {
+      "path": "work/aot-build/src/PreparedDfuNativeContract.java",
+      "bytes": 1380,
+      "sha256": "9e7cd0b54e92eec938c834e31724de27ed2b68312c17acf203dec2ab464f08de"
+    },
+    {
+      "path": "work/aot-build/src/QuadApiHostProbe.java",
+      "bytes": 775,
+      "sha256": "778d7db4559869e7f23273d639531ebf16ea2611c1d0db17d04975bfcf20bcfd"
+    },
+    {
+      "path": "work/aot-build/src/RegistryContract.java",
+      "bytes": 1256,
+      "sha256": "d281e3210d396a5267e1b28f92e579d292b6ce58ec30d9e075890fc5344940fb"
+    },
+    {
+      "path": "work/aot-build/src/ResourceAdapterHostContract.java",
+      "bytes": 531,
+      "sha256": "65ecaee90cf9505e0df8c39cb9e012894ffe7f03e5df9d4077b897dc18cdefa0"
+    },
+    {
+      "path": "work/aot-build/src/run_native_probe.c",
+      "bytes": 816,
+      "sha256": "9c4731679f356d243e507a876b616e99a97a379470a987e840ac85b544c9bc9d"
+    },
+    {
+      "path": "work/aot-build/src/RuntimeBootstrapContract.java",
+      "bytes": 2236,
+      "sha256": "27fc2c77b5b222a38039340efcbdf7cf4e1d5001fe7706c1a1cdfb9f084b5b57"
+    },
+    {
+      "path": "work/aot-build/src/SpawnAgentHostContract.java",
+      "bytes": 721,
+      "sha256": "6a81c93b2b803db82e75bf9ef3d88f3e261f780023ccb1e85867013776915026"
+    },
+    {
+      "path": "work/aot-build/src/SpawnTicketAudit.java",
+      "bytes": 1556,
+      "sha256": "a13e94b6373d4328446ea70ab1144a4bda434e47280110752bda3f4f92903b97"
+    },
+    {
+      "path": "work/aot-build/src/SpawnTransformAgent.java",
+      "bytes": 3337,
+      "sha256": "f84a2c13360b0b224529772de6afd32d02c2efbf1ccdea2e916fca2d14276ed6"
+    },
+    {
+      "path": "work/aot-build/src/TargetBakedQuad.java",
+      "bytes": 655,
+      "sha256": "591919f9997724765e8b003f00d223a82ee5ebeddc5bffb0c95dd8fb0a095522"
+    },
+    {
+      "path": "work/aot-build/src/TargetBootstrapStdout.java",
+      "bytes": 247,
+      "sha256": "003447a85211ff028ee11f80b49eab219f5de27f776c8881a6981b05b735fc54"
+    },
+    {
+      "path": "work/aot-build/src/TargetDataFixers.java",
+      "bytes": 402,
+      "sha256": "ac141f3b7f8336f4e8a223223f74dfcd9f15608b316d5055cb13a32ec63d2372"
+    },
+    {
+      "path": "work/aot-build/src/TargetDfuRandom.java",
+      "bytes": 340,
+      "sha256": "f5d5fd7ca0cba93e32d032d88ab27e61f709ef635407bd4fda55224bea80dede"
+    },
+    {
+      "path": "work/aot-build/src/TargetItemRandom.java",
+      "bytes": 230,
+      "sha256": "6056cdc4d1d837de54facede8c8df2d753d19d4c4d88a3d395f8663f92412897"
+    },
+    {
+      "path": "work/aot-build/src/TargetMathRandom.java",
+      "bytes": 349,
+      "sha256": "7d160f6fff7a671cc66c035395cb9e007e5dfc9f28647ef541804c7db152df98"
+    },
+    {
+      "path": "work/aot-build/src/VertexDataInterner.java",
+      "bytes": 1885,
+      "sha256": "698c9aedcc621458e820e6cacc3d4f021391d6ab089e7d37e81c2d8187aa7f68"
+    },
+    {
+      "path": "work/aot-build/src/VertexInternerHostContract.java",
+      "bytes": 1938,
+      "sha256": "4ac56cf7b8d6bf09981963def7181aaf1fa98e09ff9b7710cb53a8b9152d6cf7"
+    },
+    {
+      "path": "work/aot-build/stage_app.py",
+      "bytes": 4120,
+      "sha256": "8a03c9618271e8884c66feb5de3e084b32850d7ea616c50c79a5836fa82632ee"
+    },
+    {
+      "path": "work/aot-build/stage_minecraft.py",
+      "bytes": 2925,
+      "sha256": "a6c9ef1415e37cd452ac0f81299ebe824e7b29d680491bf8aca98942e919a723"
+    },
+    {
+      "path": "work/aot-build/stage_notices.py",
+      "bytes": 2100,
+      "sha256": "eb6c14b1ceda05437e0cc45b899927b168e57d657a2f4ede1a3ab23e2087650e"
+    },
+    {
+      "path": "work/aot-build/stage_r10.py",
+      "bytes": 2598,
+      "sha256": "b060e468c67e7803afb0efcd0c9d370a74f1c81b0efb6bd1d05fc8577e767305"
+    },
+    {
+      "path": "work/aot-build/stage_r11.py",
+      "bytes": 4539,
+      "sha256": "84c9d101988d56e96a5a08edf28ef2fce24e15a1ba40357c4c70bac95c1653df"
+    },
+    {
+      "path": "work/aot-build/stage_r12.py",
+      "bytes": 1640,
+      "sha256": "b69b502677ab1b3f9e9cc0f23cdb37017833ee2453c277c14a8b989a072cb463"
+    },
+    {
+      "path": "work/aot-build/stage_r13.py",
+      "bytes": 2018,
+      "sha256": "2076dc125f8b1a59f09f691a66e948f73a2c3cd5259ff627dde54ada0c7b646f"
+    },
+    {
+      "path": "work/aot-build/stage_r14.py",
+      "bytes": 2332,
+      "sha256": "2786f02f65d16cf7e2e889e691d98d52961761a97363ae75995b95ab0f5f93d2"
+    },
+    {
+      "path": "work/aot-build/stage_r15.py",
+      "bytes": 2596,
+      "sha256": "b21a6e9f4dc92e28820ae10e781d75a7ee9742ef499bc5d80fb0df99c57674c7"
+    },
+    {
+      "path": "work/aot-build/stage_r16.py",
+      "bytes": 2522,
+      "sha256": "b017d1ee8ecb20e36948266cd78b9191e97701b616fa38ea73451dd6a7518abd"
+    },
+    {
+      "path": "work/aot-build/stage_r17.py",
+      "bytes": 2020,
+      "sha256": "f09d052829e1d20eb933aef1a39def6d2474d246bc1b7f6d9c1a16360b06fe8a"
+    },
+    {
+      "path": "work/aot-build/stage_r18.py",
+      "bytes": 2060,
+      "sha256": "ca42574e924a887734960d48d84b08802a497475da49e1be1be9a3cabbbd9df4"
+    },
+    {
+      "path": "work/aot-build/stage_r19.py",
+      "bytes": 3647,
+      "sha256": "8bb567c10f22402352d73ebaa7fffef1d50563144a60eed540efcab059eef014"
+    },
+    {
+      "path": "work/aot-build/stage_r20.py",
+      "bytes": 2360,
+      "sha256": "f99b7eefaf36e3fa8329313c118bf851d60706b2488c8cd82f7c82b1a2044d3e"
+    },
+    {
+      "path": "work/aot-build/stage_r21.py",
+      "bytes": 3545,
+      "sha256": "aa5707e631c3eb02f5f9efead67702aa36a100f8c49e89a4cbe33b42241588b4"
+    },
+    {
+      "path": "work/aot-build/stage_r22.py",
+      "bytes": 2382,
+      "sha256": "15b59e194b3f9c4ba50f20b23157bf67a62055e6112dc596dad169af8e4d3aba"
+    },
+    {
+      "path": "work/aot-build/stage_r23.py",
+      "bytes": 2562,
+      "sha256": "5ba50a549491ff88fe751436900aa600ee95f6d49c99d3cd59e02861f91bdc55"
+    },
+    {
+      "path": "work/aot-build/stage_r24.py",
+      "bytes": 2018,
+      "sha256": "4c9aed4df20ee0ef5e291c200097eebd413ea159de54cd366036a517b2331e5b"
+    },
+    {
+      "path": "work/aot-build/stage_r25.py",
+      "bytes": 3317,
+      "sha256": "e7160bc63e0c23ab4bae31a97c574edf5251301fc5098cf1a675b5c92497f151"
+    },
+    {
+      "path": "work/aot-build/stage_r26.py",
+      "bytes": 2570,
+      "sha256": "a1875686fd96b987fe03a79fdd3d9f8c02ad6d616daa596b0687c3a0b6fd2027"
+    },
+    {
+      "path": "work/aot-build/stage_r27.py",
+      "bytes": 1335,
+      "sha256": "3161fe3ef3cbea151e33a8b0217aa78553f2653370f5201ce753349a5533f82c"
+    },
+    {
+      "path": "work/aot-build/stage_r28.py",
+      "bytes": 1912,
+      "sha256": "3679872e1b00df3c4a50cf3a48415f202ffeb61f502e47a712698b778f238f42"
+    },
+    {
+      "path": "work/aot-build/stage_r3.py",
+      "bytes": 8649,
+      "sha256": "74dadbf6904655c4cdc50c60893475b6418251bf3b1e79a781c37ac86419930b"
+    },
+    {
+      "path": "work/aot-build/stage_r4.py",
+      "bytes": 6908,
+      "sha256": "eb287909eabe0676e8edb8b2b813503ca9a5392de40c1af1a2def9be601eb224"
+    },
+    {
+      "path": "work/aot-build/stage_r5.py",
+      "bytes": 13162,
+      "sha256": "442712347fac6da3aac19951667092641cd03b97540e73243f7c44f24c141fac"
+    },
+    {
+      "path": "work/aot-build/stage_r6.py",
+      "bytes": 91,
+      "sha256": "2bff21996e3ad0f1058aabe7b7eb158ba61e4f4862b099337bc917f7cbfe1a08"
+    },
+    {
+      "path": "work/aot-build/stage_r7.py",
+      "bytes": 3172,
+      "sha256": "057ce940b0947ee21e7164566b431305461b39ee592b4895d07bed83248712a7"
+    },
+    {
+      "path": "work/aot-build/stage_r8.py",
+      "bytes": 377,
+      "sha256": "d6f9d9997346320e3b2689d7e57647f556eb7d9cc745ac1a89c2e64be7ae1aea"
+    },
+    {
+      "path": "work/aot-build/stage_r9.py",
+      "bytes": 1456,
+      "sha256": "08339dfc71a1d42e164f6378b3fbccd253dcbc79e70dcbbdc2417b5bf3496f9c"
+    },
+    {
+      "path": "work/aot-build/stop_failed_revision.py",
+      "bytes": 1097,
+      "sha256": "996265e4ccdb0518d312c0fdc0385fd4a4b9339c2d4ee43d4a026c7bab3df003"
+    },
+    {
+      "path": "work/aot-build/stop_known_invalid_build.py",
+      "bytes": 1788,
+      "sha256": "79d3df2179185a1cee5c3f7ae7e778318310745d0739becacb453764f2d8990d"
+    },
+    {
+      "path": "work/aot-build/test_app_launch.py",
+      "bytes": 5646,
+      "sha256": "b28e58bcd19768f7df4a74054f79ce6020c089c05047c955a74ddd16599c1649"
+    },
+    {
+      "path": "work/aot-build/test_authlib_json.py",
+      "bytes": 2215,
+      "sha256": "a4622426bf84fa391ff23fc4e8f499122a0c91644adbf1ed6a7a47ab68534aeb"
+    },
+    {
+      "path": "work/aot-build/test_bootstrap_host.py",
+      "bytes": 2337,
+      "sha256": "b4e20398266828ec8622b57ed3482bfc633a222c4d6472ff49428492fe9c3448"
+    },
+    {
+      "path": "work/aot-build/test_capture.py",
+      "bytes": 5646,
+      "sha256": "db1937aa690dd32fddaec08753046b34a9694b3a90ec73c26afb7b99dd876e8d"
+    },
+    {
+      "path": "work/aot-build/test_dfu_lazy.py",
+      "bytes": 4816,
+      "sha256": "d882c79a458cfb2d239a0130b2a209a530534078c14655fe099013f898ec0f3c"
+    },
+    {
+      "path": "work/aot-build/test_disk_transport.py",
+      "bytes": 4066,
+      "sha256": "dee08419e6f93754c6abd8e7111ba47115e05665c781db72a62605b20fc891a8"
+    },
+    {
+      "path": "work/aot-build/test_fixture_guard_ownership.py",
+      "bytes": 2282,
+      "sha256": "49e035c58226ba27a9819cb2766b464ef5630d0a0b539547de3073e72e35b58e"
+    },
+    {
+      "path": "work/aot-build/test_fixture_nbt.py",
+      "bytes": 819,
+      "sha256": "6919479eee792fa80da257d3c2a7845fb71a411e471d816c2073e88e94d95934"
+    },
+    {
+      "path": "work/aot-build/test_fixture_runner.py",
+      "bytes": 2143,
+      "sha256": "92a455036b976a41fd526d6fcb70d4305ec87faaccf69d23e0dddeace5706ca3"
+    },
+    {
+      "path": "work/aot-build/test_kernel49.py",
+      "bytes": 2624,
+      "sha256": "be0f4229984fc5a579db6bb2adc5cbaad6f887d0110f0b9129a6911b81c78b0b"
+    },
+    {
+      "path": "work/aot-build/test_minecraft.py",
+      "bytes": 30668,
+      "sha256": "c7f91123599c049657a948a66505f7e16c00b8f30f272e01aba4eb228a510e57"
+    },
+    {
+      "path": "work/aot-build/test_native.py",
+      "bytes": 4467,
+      "sha256": "69510b38b9b43eaafe68c3deeac82275bc901ffe70d905976d1f1ec176e1088d"
+    },
+    {
+      "path": "work/aot-build/test_native_exec.py",
+      "bytes": 4665,
+      "sha256": "1c374c038e3b0962c4803c8b83f4d78bdcf23e366adac40a242ab6c588ade6e5"
+    },
+    {
+      "path": "work/aot-build/test_native_exec_guard.py",
+      "bytes": 5238,
+      "sha256": "cbe67a8892b90cbb89f1b82ecec4886111a438aa9699f18660c3a939e9e2ac99"
+    },
+    {
+      "path": "work/aot-build/test_prepared_dfu.py",
+      "bytes": 2089,
+      "sha256": "1dcd8f960b7935d51ce2f768daf25fe2824e7ea5974d30107e38841f22a8dc0e"
+    },
+    {
+      "path": "work/aot-build/test_r10_160_world.py",
+      "bytes": 386,
+      "sha256": "d21e9847a030cdddbde1d19c8a806d69711806957a95f0e5a8efc5780794e0ca"
+    },
+    {
+      "path": "work/aot-build/test_r10_gc_world.py",
+      "bytes": 378,
+      "sha256": "92ad1f61af208f03a1affb18391a1772c41e65aea67885dd7f6e98eab4d283ee"
+    },
+    {
+      "path": "work/aot-build/test_r10_small_world.py",
+      "bytes": 387,
+      "sha256": "e1a29e8e323f864888f72dd86cc0acb74c3945439de9be295c4538775910d81e"
+    },
+    {
+      "path": "work/aot-build/test_r26_diagnostic_world.py",
+      "bytes": 688,
+      "sha256": "245644515dd2de38410afcc5720da9862c15fa06af3fb97f859eb8c3f8f6b672"
+    },
+    {
+      "path": "work/aot-build/test_r26_h160_world.py",
+      "bytes": 676,
+      "sha256": "fbdfef7ef67c8a61e69e89fa1420a4d5e34c6e54d164319c430cbbc891bd7e75"
+    },
+    {
+      "path": "work/aot-build/test_r26_h176y8_world.py",
+      "bytes": 680,
+      "sha256": "ad7eea9562f00c603bc1f2eb1bc67c63bf6853b9ed0ca704eea8e4fe3aeb4e1f"
+    },
+    {
+      "path": "work/aot-build/test_r27_h176_wait90.py",
+      "bytes": 735,
+      "sha256": "8b039f9ec9912ed955dab857d9b6d26a6dbc435242cebcf8eb319d83733d79ef"
+    },
+    {
+      "path": "work/aot-build/test_r27_h176y8_world.py",
+      "bytes": 680,
+      "sha256": "14cfb8a0fb44be24bc48d67c200b72ffb2cb1e09a6788befad4bf6e8d34e969c"
+    },
+    {
+      "path": "work/aot-build/test_r27_h192y8_sep_world.py",
+      "bytes": 407,
+      "sha256": "26da3a4dc7350b25363a2d1fa4f2bd3820e9760f40e9d54b03d433bf93ead03c"
+    },
+    {
+      "path": "work/aot-build/test_r9_menu.py",
+      "bytes": 336,
+      "sha256": "da63643991a2e433fd27b29be33b7a3fb41eafa827a728d72ce8a6d2896e75f0"
+    },
+    {
+      "path": "work/aot-build/test_resource_fs_native.py",
+      "bytes": 3322,
+      "sha256": "609394613d27237fadb2c3c16f529564bdd35321bcbc2ade0c681abfcc7d1094"
+    },
+    {
+      "path": "work/aot-build/test_spawn_reference.py",
+      "bytes": 367,
+      "sha256": "c3c22273185f2e7810fe5baae85bb00fc63406af9288ee485732af709b415328"
+    },
+    {
+      "path": "work/aot-build/test_vm_checkpoint.py",
+      "bytes": 3562,
+      "sha256": "22a844a869649157500e4957f08d510c633470acb8bfd9eb81be7171f86007e3"
+    },
+    {
+      "path": "work/aot-build/test_world_script_syntax.py",
+      "bytes": 2984,
+      "sha256": "74db60742210063f5b0e7ee0bf9fbe6191a8b00d19dadc22bfee3e5f93cfce92"
+    },
+    {
+      "path": "work/aot-build/update_r5_checkpoint.py",
+      "bytes": 23155,
+      "sha256": "25287c670e64b4568763c67ddce7ecbc1241a9e2902e20f7a4fac98a163d9c7a"
+    },
+    {
+      "path": "work/aot-build/wait_world_r4.py",
+      "bytes": 2622,
+      "sha256": "dd75d0ac946bb320ffe6330044c9c0e481610f513ed5adf338453168b487ae42"
+    },
+    {
+      "path": "work/fetch_rust_native_tools.py",
+      "bytes": 2180,
+      "sha256": "55616c4cccd3962698a645873138f6bb44bbaaf769484311738fdd87f00272eb"
+    },
+    {
+      "path": "work/src/arm_fixture.py",
+      "bytes": 6630,
+      "sha256": "750eca8c9bfa9033223c4ed4fb7a3c50eaf5182f042656a02b0a240b3597a09a"
+    },
+    {
+      "path": "work/src/init.c",
+      "bytes": 280,
+      "sha256": "ae9804cefbf4d49af09f215b9b485102288a71d99e7749620ae25bdd1916b477"
+    },
+    {
+      "path": "work/src/NativeSmoke.java",
+      "bytes": 749,
+      "sha256": "5bb367e096a485f1c8464cba2fd655e33c5abb762e21cb91092aa108834ef538"
+    },
+    {
+      "path": "work/src/RuntimeSmoke.java",
+      "bytes": 472,
+      "sha256": "47a8c917ebc58f0b271b4e6a25da5ef48c37ebff06912c3264aba1d089e9cc72"
+    }
+  ]
+}
