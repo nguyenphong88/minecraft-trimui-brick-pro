@@ -1,7 +1,17 @@
 {
-  "version": "0.38.0-ALPHA",
-  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
-  "save_version": 32,
+  "version": "0.39.0-ALPHA",
+  "native_elf_sha256": "963c0b21f0d0d315a4a0470bac44602a2816366b7868d9ee278f43fe16c31ce6",
+  "save_version": 33,
+  "enchanting_table": true,
+  "bookshelf_power_max": 15,
+  "enchantments": [
+    "sharpness",
+    "efficiency",
+    "protection",
+    "unbreaking"
+  ],
+  "enchantment_record": "BRKENC01",
+  "disenchant_xp_refund": true,
   "anvil_station": true,
   "lava_bucket": true,
   "water_lava_reactions": [
@@ -77,7 +87,7 @@
   "river_hares": 5,
   "cave_beetles": 6,
   "professions": 6,
-  "catalogue_items": 216,
+  "catalogue_items": 217,
   "mod_blocks": 4,
   "mod_items_including_blocks": 8,
   "mod_recipes": 8,
@@ -91,10 +101,10 @@
   "full_Bedrock_parity": false,
   "art": "Original built-in art. Local optional sidecars not included.",
   "status": "READY_FOR_DEVICE_TEST",
-  "report": "reports/v038-final-audit.json",
-  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.38.0-ALPHA.zip",
-  "sha256": "b09e647c6167ab255ffdc683486bd7ff949a35731bcb8e6f2e1926fd3d6a3f49",
+  "report": "reports/v039-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.39.0-ALPHA.zip",
+  "sha256": "3017db147adfe0f58b332547993e7740376fc02a1d62e5e56c400329e8afa94a",
   "checks": 11,
-  "captured_frames": 16,
+  "captured_frames": 18,
   "sd_writes": false
 }

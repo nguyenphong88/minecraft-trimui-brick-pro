@@ -219,6 +219,7 @@ impl Renderer {
         crate::addons::paint(&mut pixels);
         crate::gates::paint(&mut pixels);
         crate::forge::paint(&mut pixels);
+        crate::enchant::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -480,6 +481,8 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if id == 123 {
+                                        if face == 2 { 395 } else { 394 }
                                     } else if id == 122 {
                                         if face == 2 { 393 } else { 392 }
                                     } else if (115..=121).contains(&id) {
@@ -1178,7 +1181,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.38 W{} {} FPS {}",
+                "BRICKRUST 0.39 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1510,6 +1513,10 @@ impl Renderer {
             }
         }
         if ui.menu == Menu::None && (!w.bag.enabled || w.bag.active().count > 0) {
+            let enc = crate::enchant::active_enchant(w);
+            if enc.is_some() {
+                self.text(140., 306., &enc.label(), [0.84, 0.56, 1.0], 1.15);
+            }
             self.text(
                 140.,
                 321.,
@@ -1540,6 +1547,7 @@ impl Renderer {
                     121 if w.bag.active().id == 32 => "B SCOOP LAVA",
                     121 => "LAVA",
                     122 => "B USE ANVIL",
+                    123 => "B USE ENCHANT TABLE",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -2206,6 +2214,63 @@ impl Renderer {
                         1.0,
                     );
                 }
+            }
+            Menu::Enchant => {
+                self.rect(50., 64., 412., 254., [0.08, 0.06, 0.14]);
+                self.text(68., 80., "ENCHANT TABLE   A APPLY   B BACK", [1.; 3], 1.2);
+                let power = crate::enchant::nearest_table(w)
+                    .map(|p| crate::enchant::bookshelf_power(w, p))
+                    .unwrap_or(0);
+                let held = w.bag.active();
+                let enc = crate::enchant::active_enchant(w);
+                let held_str = if held.count == 0 {
+                    "EMPTY HAND".to_owned()
+                } else if enc.is_some() {
+                    format!("{} - {}", crate::bag::name(held.id), enc.label())
+                } else {
+                    crate::bag::name(held.id).to_owned()
+                };
+                self.text(
+                    68.,
+                    102.,
+                    &format!("BOOKSHELVES {} / 15   XP {}", power, w.gear.xp),
+                    [0.72, 0.92, 1.0],
+                    1.05,
+                );
+                self.text(
+                    68.,
+                    120.,
+                    &format!("ITEM: {}", held_str),
+                    [0.92, 0.72, 1.0],
+                    1.0,
+                );
+                let kind_lbl = match crate::enchant::primary_kind(held.id) {
+                    Some(crate::enchant::SHARPNESS) => "SHARPNESS",
+                    Some(crate::enchant::EFFICIENCY) => "EFFICIENCY",
+                    Some(crate::enchant::PROTECTION) => "PROTECTION",
+                    Some(crate::enchant::UNBREAKING) => "UNBREAKING",
+                    _ => "SELECT TOOL OR ARMOR",
+                };
+                let rows = [
+                    format!("1. {} I   - 1 XP + 1 GEM   SHELF 0+", kind_lbl),
+                    format!("2. {} II  - 3 XP + 2 GEM   SHELF 5+", kind_lbl),
+                    format!("3. {} III - 5 XP + 3 GEM   SHELF 12+", kind_lbl),
+                    "4. DISENCHANT ITEM - REFUND XP".to_owned(),
+                ];
+                for (i, line) in rows.iter().enumerate() {
+                    let y = 148. + i as f32 * 34.;
+                    if i == ui.cursor {
+                        self.rect(64., y - 5., 384., 26., [0.28, 0.16, 0.40]);
+                    }
+                    self.text(72., y, line, [0.96, 0.95, 1.0], 1.02);
+                }
+                self.text(
+                    68.,
+                    290.,
+                    "X APPLY UNBREAKING   RING 5X5 BOOKSHELVES BOOST POWER",
+                    [0.78, 0.84, 0.94],
+                    0.92,
+                );
             }
             Menu::Anvil => {
                 self.rect(55., 72., 402., 238., [0.07, 0.09, 0.13]);
@@ -3354,6 +3419,7 @@ impl Renderer {
         crate::addons::paint(&mut pixels);
         crate::gates::paint(&mut pixels);
         crate::forge::paint(&mut pixels);
+        crate::enchant::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3475,7 +3541,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.38   /   FORGE", gold, 1.35);
+        self.text(26., 60., "0.39   /   ENCHANT", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();
@@ -3795,13 +3861,33 @@ impl Renderer {
             self.text(
                 287.,
                 137.,
-                &format!("ARM {}   XP {}", w.gear.armor(), w.gear.xp),
+                &format!(
+                    "ARM {}   XP {}",
+                    w.gear.armor().saturating_add(crate::enchant::armor_bonus(w)),
+                    w.gear.xp
+                ),
                 ink,
                 1.1,
             );
         }
+        let focused_enc = if focus < 36 && current.count > 0 {
+            w.enchants.slots[focus]
+        } else if (36..41).contains(&focus) && current.count > 0 {
+            w.enchants.worn[focus - 36]
+        } else {
+            crate::enchant::Enchant::default()
+        };
         let name = if current.count > 0 {
-            format!("{} X{}", crate::bag::name(current.id), current.count)
+            if focused_enc.is_some() {
+                format!(
+                    "{} X{}  {}",
+                    crate::bag::name(current.id),
+                    current.count,
+                    focused_enc.label()
+                )
+            } else {
+                format!("{} X{}", crate::bag::name(current.id), current.count)
+            }
         } else if focus == 50 {
             "RESULT".into()
         } else if focus >= 41 {

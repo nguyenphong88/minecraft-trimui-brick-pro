@@ -7,7 +7,7 @@ pub const X: i32 = 512;
 pub const Y: i32 = 48;
 pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 32;
+pub const SAVE_VERSION: u32 = 33;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]
@@ -49,6 +49,7 @@ pub struct World {
     pub loaded_version: u32,
     pub expanded_legacy: bool,
     pub tags: crate::hatch::Tags,
+    pub enchants: crate::enchant::Enchants,
     pub actors: Vec<crate::actors::Actor>,
     pub objects: Vec<crate::objects::Object>,
 }
@@ -205,6 +206,7 @@ impl World {
             loaded_version: SAVE_VERSION,
             expanded_legacy: false,
             tags: Default::default(),
+            enchants: Default::default(),
             actors: Vec::new(),
             objects: Vec::new(),
         }
@@ -607,6 +609,7 @@ impl World {
         data.extend_from_slice(&self.food_state.encode().map_err(io::Error::other)?);
         data.extend_from_slice(&self.gear.encode().map_err(io::Error::other)?);
         crate::hatch::encode(&self.tags, &mut data)?;
+        self.enchants.encode(&mut data)?;
         crate::rift::encode(self, &mut data)?;
         let encode_us = save_at.elapsed().as_micros();
         let hash_at = std::time::Instant::now();
@@ -805,6 +808,11 @@ impl World {
         {
             return Err(invalid());
         }
+        let (enchants, end) = if version >= 33 {
+            crate::enchant::Enchants::decode(&data, end)?
+        } else {
+            (Default::default(), end)
+        };
         let (tags, end) = if version >= 31 {
             crate::hatch::decode(&data, end)?
         } else {
@@ -928,8 +936,10 @@ impl World {
                         if version < 5 {
                             13
                         } else {
-                            if version >= 32 {
+                            if version >= 33 {
                                 crate::content::MAX_BLOCK
+                            } else if version == 32 {
+                                122
                             } else if version >= 29 {
                                 121
                             } else if version >= 26 {
@@ -1026,6 +1036,7 @@ impl World {
             loaded_version: version,
             expanded_legacy,
             tags,
+            enchants,
             actors: Vec::new(),
             objects: Vec::new(),
         };

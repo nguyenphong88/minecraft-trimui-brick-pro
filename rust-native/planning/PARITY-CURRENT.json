@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.38.0-ALPHA",
-  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
+  "baseline_release": "0.39.0-ALPHA",
+  "native_elf_sha256": "963c0b21f0d0d315a4a0470bac44602a2816366b7868d9ee278f43fe16c31ce6",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -385,6 +385,19 @@
       "SAVE-003": "Save v32 preserves Anvil block, Lava Bucket, Obsidian, furnace remainder, XP, and creates byte-exact v31 backup."
     },
     "evidence": "reports/v038-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v039": {
+    "changes": {
+      "CRAFT-017": "Disenchant option in Enchanting Table removes item enchantment and refunds 1-3 XP.",
+      "CRAFT-021": "Enchanting Table (block 123 / item 232) crafted from 4 Obsidian + 2 Diamonds + 1 Book; applies Tier I-III enchantments.",
+      "CRAFT-022": "Bookshelf ring power (5x5, radius 2, y/y+1, air-gap obstruction check, max 15) unlocks Tier II (5+) and Tier III (12+).",
+      "COMBAT-020": "Sharpness I-III adds melee damage; Protection I-III adds worn armor defense; Unbreaking I-III reduces wear deterministically.",
+      "INVENTORY-020": "Glowing enchantment labels render on Hotbar, Inventory panel, and Enchanting Table menu.",
+      "INVENTORY-027": "Per-slot nested enchantment metadata (42 slots, BRKENC01) transfers on armor equip/unequip, dimension travel, and save v33.",
+      "SAVE-003": "Save v33 persists BRKENC01 enchantments and creates automatic byte-exact v32 backup."
+    },
+    "evidence": "reports/v039-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

@@ -1,0 +1,118 @@
+{
+  "version": "0.39.0-ALPHA",
+  "native_elf_sha256": "963c0b21f0d0d315a4a0470bac44602a2816366b7868d9ee278f43fe16c31ce6",
+  "save_version": 33,
+  "enchanting_table": true,
+  "bookshelf_power_max": 15,
+  "enchantments": [
+    "sharpness",
+    "efficiency",
+    "protection",
+    "unbreaking"
+  ],
+  "enchantment_record": "BRKENC01",
+  "disenchant_xp_refund": true,
+  "anvil_station": true,
+  "lava_bucket": true,
+  "water_lava_reactions": [
+    "obsidian",
+    "stone",
+    "cobblestone"
+  ],
+  "lava_furnace_fuel_ticks": 20000,
+  "critical_hits": true,
+  "combat_knockback": true,
+  "survival_name_tag": true,
+  "spawn_eggs": [
+    "pig",
+    "sheep",
+    "chicken",
+    "cow"
+  ],
+  "name_tag": true,
+  "nether_scale": 8,
+  "nether_anchor": 256,
+  "max_portal_pairs": 128,
+  "end_boss": "Emberwing",
+  "boss_hp": 126,
+  "boss_xp": 120,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Village",
+    "Market",
+    "River Wilds",
+    "Sunmeadow",
+    "Gate Camp"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Overworld",
+    "Nether",
+    "The End",
+    "The Sift"
+  ],
+  "districts": [
+    "Ember",
+    "Frost",
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 217,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v039-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.39.0-ALPHA.zip",
+  "sha256": "3017db147adfe0f58b332547993e7740376fc02a1d62e5e56c400329e8afa94a",
+  "checks": 11,
+  "captured_frames": 18,
+  "sd_writes": false,
+  "features": [
+    "Enchanting Table (block 123 / item 232) crafted from 4 Obsidian + 2 Diamonds + 1 Book; 3D obsidian/cloth/floating-book geometry",
+    "Bookshelf power ring (5x5, radius 2, y/y+1, air-gap check, max 15 shelves) unlocking Enchant Tiers I/II/III",
+    "Persisted nested item enchantments (BRKENC01, 42 slots, save v33 with automatic byte-exact v32 backup): Sharpness, Efficiency, Protection, Unbreaking I-III + Disenchant XP refund",
+    "Glowing enchantment tooltips on Hotbar, Inventory panel, and Enchanting Table menu",
+    "Inherits 0.38 Anvil, Lava Bucket & Obsidian reactions, Critical Hits & Knockback, Survival Name Tag, 4 dimensions, Emberwing boss"
+  ],
+  "physical_performance": "NOT TESTED"
+}

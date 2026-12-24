@@ -1,0 +1,23 @@
+BrickRust 0.39.0 ALPHA - Huong dan cap nhat va thu nghiem (Trimui Brick Pro TG4040)
+
+1. SAO LUU TRUOC KHI CAP NHAT
+   Sao luu nguyen thu muc Apps/BrickRust/data/ tren the SD truoc khi chep ban moi.
+   Ban 0.39 nang dinh dang save len v33 (bo sung ban ghi BRKENC01 luu phu phep 42 o)
+   va tu dong tao ban sao .v32-backup.bin nguyen byte khi mo va luu lai save v32 cu.
+
+2. DIEM MOI TRONG 0.39.0 ALPHA (ENCHANT)
+   - Ban phu phep (Enchanting Table - block 123, che tao bang 4 Obsidian + 2 Diamond + 1 Book tai Workbench):
+     * Dat Ke sach (Bookshelf, block 50) thanh vong 5x5 cach 2 o (co khe trong o giua, toi da 15 ke)
+       de tang suc manh phu phep (Bac I: 0+ ke, Bac II: 5+ ke, Bac III: 12+ ke).
+     * Bam B vao Ban phu phep mo giao dien ENCHANT TABLE: chon Bac I/II/III (ton XP + Diamond),
+       bam X de gan Unbreaking, hoac chon muc 4 de Go phu phep (Disenchant) hoan lai XP.
+   - 4 Loai phu phep co hieu luc thuc te va luu xuyen chieu khong gian:
+     * SHARPNESS I-III (Kiem): tang +1/+2/+3 sat thuong can chien.
+     * EFFICIENCY I-III (Cup/Riu/Xeng): tang toc do dao 1.3x/1.6x/2.0x.
+     * PROTECTION I-III (Giap): cong them diem giap bao ve (truyen theo khi mac/thao giap).
+     * UNBREAKING I-III (Cong cu/Giap/Khien/Cung): tiet kiem do ben 25%/40%/55%.
+   - Tooltip phu phep: hien thi nhan mau tim tren Hotbar, tui do (Inventory) va menu Ban phu phep.
+
+3. GIOI HAN HIEN TAI
+   - May that TG4040: NOT TESTED (moi kiem thu qua fixture QEMU Cortex-A53 ARM64).
+   - Khong kem file skin/texture ca nhan trong ZIP; giu nguyen thu muc data/ khi nang cap.

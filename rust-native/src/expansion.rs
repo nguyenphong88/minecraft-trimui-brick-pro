@@ -34,6 +34,9 @@ pub fn name(id: u16) -> Option<&'static str> {
     if id == 230 {
         return Some("LAVA BUCKET");
     }
+    if id == 232 {
+        return Some("ENCHANT TABLE");
+    }
     if id == 231 {
         return Some("ANVIL");
     }
@@ -171,7 +174,7 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
-    if (222..=231).contains(&id) {
+    if (222..=232).contains(&id) {
         return Some([((id - 222) * 16) as f32, 400.]);
     }
     if (214..=221).contains(&id) {

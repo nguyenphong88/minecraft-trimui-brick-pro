@@ -12,6 +12,7 @@ mod crafting_grid;
 mod crossroads;
 mod delta;
 mod door_model;
+mod enchant;
 mod expansion;
 mod farm_texture_data;
 mod farming;
@@ -128,6 +129,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         hatch::test(&Path::new(&path).join("eggs"))?;
         greenway::test(&Path::new(&path).join("village"))?;
         forge::test(&Path::new(&path).join("forge"))?;
+        enchant::test(&Path::new(&path).join("enchant"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -362,7 +364,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.38.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.39.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -961,6 +963,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if forge_scene.is_some() {
         w = forge::demo();
     }
+    let enchant_scene = value(&args, "--fixture-enchant");
+    if enchant_scene.is_some() {
+        w = enchant::demo();
+    }
     let start_position = w.player;
     unsafe {
         if SDL_Init(0x20 | 0x200 | 0x1) != 0 {
@@ -1053,6 +1059,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 "chest" => Menu::Chest,
                 "furnace" => Menu::Furnace,
                 "anvil" => Menu::Anvil,
+                "enchant" => Menu::Enchant,
                 _ => Menu::None,
             };
         }
@@ -1076,6 +1083,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if forge_scene.as_deref() == Some("lava") {
             w.bag.hotbar = 1;
             w.sync_bag();
+        }
+        if enchant_scene.as_deref() == Some("menu") {
+            menu = Menu::Enchant;
+            cursor = 2;
         }
         if let Some(name) = value(&args, "--fixture-v017-trade") {
             cursor = match name.as_str() {
@@ -1897,6 +1908,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         Menu::Skins => skins.entries.len(),
                         Menu::Trade => 3,
                         Menu::Anvil => 3,
+                        Menu::Enchant => 4,
                         Menu::Emotes => 4,
                         Menu::Worlds => 11,
                         Menu::Atlas => highlands::STOPS.len(),
@@ -2156,6 +2168,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         Ok(()) => sound.play(Sound::Click),
                         Err(e) => notify(&mut toast, &mut toast_at, e),
                     }
+                } else if edge[1] && menu == Menu::Enchant && cursor < 3 {
+                    if let Some(table) = enchant::nearest_table(&w) {
+                        match enchant::apply(&mut w, table, (cursor + 1) as u8, true) {
+                            Ok(msg) => {
+                                notify(&mut toast, &mut toast_at, msg);
+                                sound.play(Sound::Craft);
+                                println!("ENCHANT_UNBREAKING {}", msg);
+                            }
+                            Err(msg) => {
+                                notify(&mut toast, &mut toast_at, msg);
+                                sound.play(Sound::Denied);
+                            }
+                        }
+                    } else {
+                        notify(&mut toast, &mut toast_at, "STAND NEAR ENCHANT TABLE");
+                        sound.play(Sound::Denied);
+                    }
                 } else if edge[1] && matches!(menu, Menu::Chest | Menu::Furnace) {
                     let before = w.clone();
                     let result = if menu == Menu::Chest {
@@ -2310,6 +2339,28 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                     sound.play(Sound::Click);
                                 }
                                 Err(msg) => notify(&mut toast, &mut toast_at, msg),
+                            }
+                        }
+                        Menu::Enchant => {
+                            let res = if cursor < 3 {
+                                if let Some(table) = enchant::nearest_table(&w) {
+                                    enchant::apply(&mut w, table, (cursor + 1) as u8, false)
+                                } else {
+                                    Err("STAND NEAR ENCHANT TABLE")
+                                }
+                            } else {
+                                enchant::disenchant(&mut w)
+                            };
+                            match res {
+                                Ok(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Craft);
+                                    println!("ENCHANT_ACTION {}", msg);
+                                }
+                                Err(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Denied);
+                                }
                             }
                         }
                         Menu::Anvil => match cursor {
@@ -3160,6 +3211,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                     _ => "SHEPHERD JOBSITE",
                                 },
                             );
+                        }
+                    }
+                    if !consumed && w.get(p[0], p[1], p[2]) == enchant::ENCHANT_BLOCK && keys[2] {
+                        consumed = true;
+                        if edge[2] {
+                            menu = Menu::Enchant;
+                            cursor = 0;
+                            sound.play(Sound::Click);
+                            println!("ENCHANT_OPENED");
                         }
                     }
                     if !consumed && w.get(p[0], p[1], p[2]) == forge::ANVIL_BLOCK && keys[2] {

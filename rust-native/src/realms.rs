@@ -192,6 +192,7 @@ pub fn generate(slot: u8) -> World {
 }
 pub fn carry(source: &World, target: &mut World) {
     target.gear = source.gear.travel();
+    target.enchants = source.enchants.clone();
     target.bag = source.bag.clone();
     target.grid = source.grid.clone();
     target.inventory = source.inventory;
@@ -207,7 +208,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -225,7 +226,7 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         return Err("CREATURE IN WAY");
     }
     let id = (active.id
-        - if active.id == 231 {
+        - if active.id == 232 || active.id == 231 {
             109
         } else if active.id == 224 {
             105

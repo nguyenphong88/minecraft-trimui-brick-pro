@@ -355,7 +355,7 @@ impl World {
         } else if self.creative {
             100
         } else if let Some(t) = tool {
-            t.damage
+            t.damage.saturating_add(crate::enchant::melee_bonus(self))
         } else if self.tools[2] > 0 {
             3
         } else {

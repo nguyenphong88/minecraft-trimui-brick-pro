@@ -129,18 +129,20 @@ impl World {
         if i < 36 {
             let pos = slot(self.bag.slots[i].id).ok_or("SELECT ARMOR OR SHIELD")?;
             std::mem::swap(&mut self.bag.slots[i], &mut self.gear.worn[pos]);
+            std::mem::swap(&mut self.enchants.slots[i], &mut self.enchants.worn[pos]);
         } else {
             let s = self.gear.worn.get_mut(i - 36).ok_or("INVALID GEAR SLOT")?;
             if s.count == 0 {
                 return Err("EMPTY GEAR SLOT");
             }
-            let free = self
+            let free_idx = self
                 .bag
                 .slots
-                .iter_mut()
-                .find(|s| s.count == 0)
+                .iter()
+                .position(|s| s.count == 0)
                 .ok_or("BAG FULL")?;
-            std::mem::swap(free, s);
+            std::mem::swap(&mut self.bag.slots[free_idx], s);
+            std::mem::swap(&mut self.enchants.slots[free_idx], &mut self.enchants.worn[i - 36]);
         }
         self.gear.reset_action();
         self.sync_bag();
@@ -179,15 +181,30 @@ impl World {
             && d > 0.001
             && dx * self.player[3].sin() - dz * self.player[3].cos() >= 0.26 * d
         {
-            spend(&mut self.gear.worn[4], amount as u16);
+            if !self.enchants.should_skip_wear(self.enchants.worn[4]) {
+                spend(&mut self.gear.worn[4], amount as u16);
+                if self.gear.worn[4].count == 0 {
+                    self.enchants.worn[4] = crate::enchant::Enchant::default();
+                }
+            }
             self.gear.parry = 0.23;
             self.gear.guard = self.gear.worn[4].count > 0;
             return false;
         }
-        let damage = (((amount as u16) * (25 - self.gear.armor() as u16) + 12) / 25).max(1) as u8;
-        for item in &mut self.gear.worn[..4] {
-            if item.count > 0 {
-                spend(item, (amount as u16 / 4).max(1));
+        let total_armor = self
+            .gear
+            .armor()
+            .saturating_add(crate::enchant::armor_bonus(self))
+            .min(22);
+        let damage = (((amount as u16) * (25 - total_armor as u16) + 12) / 25).max(1) as u8;
+        for idx in 0..4 {
+            if self.gear.worn[idx].count > 0
+                && !self.enchants.should_skip_wear(self.enchants.worn[idx])
+            {
+                spend(&mut self.gear.worn[idx], (amount as u16 / 4).max(1));
+                if self.gear.worn[idx].count == 0 {
+                    self.enchants.worn[idx] = crate::enchant::Enchant::default();
+                }
             }
         }
         self.health = self.health.saturating_sub(damage);

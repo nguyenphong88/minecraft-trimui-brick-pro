@@ -242,10 +242,16 @@ pub fn spend_slot(w: &mut World, n: u16) {
     if w.creative || active(w).is_none() {
         return;
     }
-    let s = &mut w.bag.slots[w.bag.hotbar as usize];
+    let idx = w.bag.hotbar as usize;
+    let enc = w.enchants.slots[idx];
+    if w.enchants.should_skip_wear(enc) {
+        return;
+    }
+    let s = &mut w.bag.slots[idx];
     s.wear = s.wear.saturating_sub(n);
     if s.wear == 0 {
-        *s = Stack::default()
+        *s = Stack::default();
+        w.enchants.slots[idx] = crate::enchant::Enchant::default();
     }
     w.dirty = true;
 }
@@ -267,6 +273,7 @@ pub fn mining(t: &Tool, id: u8) -> Result<f32, &'static str> {
         55 => (5., Kind::Pick, 0),
         56 => (50., Kind::Pick, 3),
         122 => (5., Kind::Pick, 0),
+        123 => (5., Kind::Pick, 0),
         17 => (3.5, Kind::Pick, 0),
         5 | 65 => (2., Kind::Axe, 0),
         8 | 9 | 16 | 47..=50 => (2.5, Kind::Axe, 0),

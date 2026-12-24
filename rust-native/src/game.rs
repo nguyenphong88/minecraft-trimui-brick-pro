@@ -21,6 +21,7 @@ pub enum Menu {
     Chest,
     Furnace,
     Anvil,
+    Enchant,
     Sleep,
 }
 pub struct UiState<'a> {
@@ -169,7 +170,8 @@ impl World {
             return Ok(0.14);
         }
         if let Some(t) = crate::tools::active(self) {
-            return crate::tools::mining(t, id);
+            let base = crate::tools::mining(t, id)?;
+            return Ok(crate::enchant::mining_time(self, base));
         }
         if matches!(id, 53..=56 | 63 | 64 | 67 | 69 | 70 | 72..=78|85|93|94) {
             return Err("EQUIP A SUITABLE PICK");
@@ -247,6 +249,7 @@ impl World {
             111..=114 => id + 103,
             119 | 120 => 224,
             122 => 231,
+            123 => 232,
             45 | 46 => 38,
             1 => 2,
             3 => 12,
@@ -574,7 +577,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

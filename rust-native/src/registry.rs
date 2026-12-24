@@ -12,7 +12,7 @@ pub struct ItemDef {
     pub stack_limit: u16,
     pub max_wear: u16,
 }
-pub const BLOCK_KEYS: [&str; 123] = [
+pub const BLOCK_KEYS: [&str; 124] = [
     "brickrust:air",
     "brickrust:grass",
     "brickrust:dirt",
@@ -136,8 +136,9 @@ pub const BLOCK_KEYS: [&str; 123] = [
     "brickrust:eye_frame",
     "brickrust:lava",
     "brickrust:anvil",
+    "brickrust:enchanting_table",
 ];
-pub const ITEMS: [ItemDef; 216] = [
+pub const ITEMS: [ItemDef; 217] = [
     ItemDef {
         id: ItemId(1),
         key: "brickrust:grass",
@@ -1431,6 +1432,12 @@ pub const ITEMS: [ItemDef; 216] = [
     ItemDef {
         id: ItemId(231),
         key: "brickrust:anvil",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(232),
+        key: "brickrust:enchanting_table",
         stack_limit: 64,
         max_wear: 0,
     },
