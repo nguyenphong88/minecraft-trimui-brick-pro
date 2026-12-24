@@ -6,7 +6,7 @@ mkdir -p "$APP/logs" "$APP/data" || exit 1
 LOG="$APP/logs/runtime.log"
 if [ -f "$LOG" ]; then mv -f "$LOG" "$APP/logs/runtime.previous.log"; fi
 exec >>"$LOG" 2>&1
-printf 'BrickRust 0.37.0 ALPHA - native voxel prototype\n'
+printf 'BrickRust 0.38.0 ALPHA - native voxel prototype\n'
 date
 uname -a
 if [ -r /proc/device-tree/model ]; then tr -d '\000' </proc/device-tree/model; printf '\n'; fi

@@ -20,6 +20,7 @@ pub enum Menu {
     Emotes,
     Chest,
     Furnace,
+    Anvil,
     Sleep,
 }
 pub struct UiState<'a> {
@@ -245,6 +246,7 @@ impl World {
             105..=110 => id + 96,
             111..=114 => id + 103,
             119 | 120 => 224,
+            122 => 231,
             45 | 46 => 38,
             1 => 2,
             3 => 12,
@@ -572,7 +574,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

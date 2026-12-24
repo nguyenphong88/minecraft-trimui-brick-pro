@@ -84,6 +84,7 @@ impl std::ops::Deref for RecipeBook {
                 });
             }
             v.extend(crate::gates::recipes());
+            v.extend(crate::forge::recipes());
             v
         })
     }

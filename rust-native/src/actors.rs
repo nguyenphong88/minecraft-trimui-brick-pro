@@ -330,12 +330,13 @@ impl World {
         found
     }
     pub fn strike_legacy(&mut self, index: usize) -> Result<&'static str, &'static str> {
-        self.hit_power(index, None)
+        self.hit_power(index, None, false)
     }
     fn hit_power(
         &mut self,
         index: usize,
         ranged: Option<u8>,
+        critical: bool,
     ) -> Result<&'static str, &'static str> {
         let a = self.actors.get(index).ok_or("NO CREATURE")?;
         if a.health == 0 {
@@ -349,7 +350,7 @@ impl World {
         } else {
             crate::tools::active(self).copied()
         };
-        let damage = if let Some(power) = ranged {
+        let base_damage = if let Some(power) = ranged {
             power
         } else if self.creative {
             100
@@ -359,6 +360,11 @@ impl World {
             3
         } else {
             1
+        };
+        let damage = if critical && ranged.is_none() && !self.creative {
+            ((base_damage as u16 * 3 + 1) / 2).min(100) as u8
+        } else {
+            base_damage
         };
         let animal = matches!(a.kind, 4..=7 | 9 | 10);
         let (loot, count) = if a.kind == 4 {
@@ -1223,18 +1229,31 @@ pub fn self_test() -> Result<(), String> {
 
 impl World {
     pub fn strike(&mut self, i: usize) -> Result<&'static str, &'static str> {
-        self.strike_power(i, None)
+        self.strike_ex(i, None, false)
     }
     pub fn strike_power(
         &mut self,
         i: usize,
         ranged: Option<u8>,
     ) -> Result<&'static str, &'static str> {
+        self.strike_ex(i, ranged, false)
+    }
+    pub fn strike_ex(
+        &mut self,
+        i: usize,
+        ranged: Option<u8>,
+        critical: bool,
+    ) -> Result<&'static str, &'static str> {
         let p = self.actors.get(i).ok_or("NO CREATURE")?.pos;
         let kind = self.actors[i].kind;
         let drop_pos = [p[0], p[1] + 0.7, p[2]];
+        let origin = [self.player[0], self.player[1], self.player[2]];
         let message = self.loot_transaction(drop_pos, |w| {
-            let message = w.hit_power(i, ranged)?;
+            let message = w.hit_power(i, ranged, critical)?;
+            if w.actors[i].health > 0 {
+                let kb = if critical && ranged.is_none() { 0.95 } else { 0.65 };
+                crate::forge::apply_knockback(w, i, origin, kb);
+            }
             if !w.creative && w.life.enabled && w.actors[i].health == 0 {
                 w.gear
                     .earn(if matches!(kind, 4..=7 | 9 | 10) { 2 } else { 5 });
@@ -1247,7 +1266,13 @@ impl World {
         })?;
         Ok(
             if self.life.enabled && !self.creative && self.actors[i].health == 0 {
-                "CREATURE DEFEATED - LOOT DROPPED"
+                if critical && ranged.is_none() {
+                    "CRITICAL - CREATURE DEFEATED"
+                } else {
+                    "CREATURE DEFEATED - LOOT DROPPED"
+                }
+            } else if critical && ranged.is_none() && !self.creative {
+                "CRITICAL HIT"
             } else {
                 message
             },

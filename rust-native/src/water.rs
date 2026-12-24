@@ -226,6 +226,13 @@ impl World {
                     }
                 }
                 self.set(x, y, z, new);
+                if is(new) {
+                    for rc in crate::forge::react_around(self, [x, y, z]) {
+                        if !edits.contains(&rc) {
+                            edits.push(rc);
+                        }
+                    }
+                }
                 let c = [x / 16, z / 16];
                 if !edits.contains(&c) {
                     edits.push(c)
@@ -461,12 +468,16 @@ impl World {
         let st = self.bag.active();
         let before = self.clone();
         let result = (|| {
-            let (p, from, to) = match st.id {
+            let (p, from, to, placed) = match st.id {
                 32 => {
-                    if !matches!(self.get(target[0], target[1], target[2]), 23 | 46) {
-                        return Err("BUCKET NEEDS A WATER SOURCE");
+                    let b = self.get(target[0], target[1], target[2]);
+                    if b == crate::forge::LAVA_BLOCK {
+                        (target, 32, crate::forge::LAVA_BUCKET, 0u8)
+                    } else if matches!(b, 23 | 46) {
+                        (target, 32, 33, if b == 46 { 45 } else { 0 })
+                    } else {
+                        return Err("BUCKET NEEDS WATER OR LAVA");
                     }
-                    (target, 32, 33)
                 }
                 33 => {
                     let p =
@@ -483,10 +494,35 @@ impl World {
                     {
                         return Err("CANNOT EMPTY BUCKET HERE");
                     }
-                    (p, 33, 32)
+                    let dst = if self.get(p[0], p[1], p[2]) == 45 { 46 } else { 23 };
+                    (p, 33, 32, dst)
+                }
+                crate::forge::LAVA_BUCKET => {
+                    let tb = self.get(target[0], target[1], target[2]);
+                    let p = if matches!(tb, 23 | 29..=43) || washable(tb) {
+                        target
+                    } else {
+                        adjacent
+                    };
+                    let pb = self.get(p[0], p[1], p[2]);
+                    if !World::inside(p[0], p[1], p[2])
+                        || p[1] <= 0
+                        || (pb != 0 && !crate::water::is(pb) && !washable(pb) && pb != crate::forge::LAVA_BLOCK)
+                    {
+                        return Err("CANNOT EMPTY BUCKET HERE");
+                    }
+                    let dst = if pb == 23 {
+                        3 // Lava into water source -> Stone
+                    } else if crate::water::is(pb) {
+                        12 // Lava into flowing water -> Cobblestone
+                    } else {
+                        crate::forge::LAVA_BLOCK
+                    };
+                    (p, crate::forge::LAVA_BUCKET, 32, dst)
                 }
                 _ => return Err("HOLD A BUCKET"),
             };
+            let _ = from;
             if !self.creative {
                 let index = self.bag.hotbar as usize;
                 self.bag.slots[index].count -= 1;
@@ -504,22 +540,10 @@ impl World {
                     })?;
                 }
             }
-            self.set(
-                p[0],
-                p[1],
-                p[2],
-                if from == 32 {
-                    if self.get(p[0], p[1], p[2]) == 46 {
-                        45
-                    } else {
-                        0
-                    }
-                } else if self.get(p[0], p[1], p[2]) == 45 {
-                    46
-                } else {
-                    23
-                },
-            );
+            self.set(p[0], p[1], p[2], placed);
+            if placed == 23 || placed == 46 || placed == crate::forge::LAVA_BLOCK {
+                let _ = crate::forge::react_around(self, p);
+            }
             self.sync_bag();
             self.bag.validate()?;
             self.dirty = true;

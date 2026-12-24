@@ -21,6 +21,7 @@ fn valid(b: &[u8]) -> bool {
     b.len() > 60
         && &b[..8] == b"BRKRST01"
         && (b[8..12] == SAVE_VERSION.to_le_bytes()
+            || b[8..12] == 31u32.to_le_bytes()
             || b[8..12] == 30u32.to_le_bytes()
             || b[8..12] == 29u32.to_le_bytes()
             || b[8..12] == 28u32.to_le_bytes()

@@ -1,0 +1,24 @@
+BrickRust 0.38.0 ALPHA - Huong dan cap nhat va thu nghiem (Trimui Brick Pro TG4040)
+
+1. SAO LUU TRUOC KHI CAP NHAT
+   Sao luu nguyen thu muc Apps/BrickRust/data/ tren the SD truoc khi chep ban moi.
+   Ban 0.38 nang dinh dang save len v32 va tu dong tao ban sao .v31-backup.bin nguyen byte
+   khi mo va luu lai the gioi v31 cu.
+
+2. DIEM MOI TRONG 0.38.0 ALPHA
+   - Anvil (De ren - block 122, che tao bang 3 Iron Block + 4 Iron Ingot tai Workbench):
+     * Bam B vao De ren de mo giao dien ANVIL: sua trang bi/cong cu day do ben (2 XP + 1 nguyen lieu),
+       ghep hai mon do cu cung loai (+12% do ben, 2 XP), hoac dat ten thu cung gan do.
+   - Dat ten thu cung trong Survival (Name Tag che tao bang Iron Ingot + Paper + String):
+     * Cam Name Tag bam B vao thu cung khi co De ren trong pham vi 6 o (ton 1 Name Tag + 1 XP),
+       ho tro ca jeb_ cho cuu doi mau long. Creative van mien phi.
+   - Xo Lava (Lava Bucket) & Phan ung Nuoc - Lava:
+     * Xo rong muc duoc Lava; do Lava vao Nuoc tinh -> Stone, vao Nuoc chay -> Cobblestone;
+       Nuoc cham nguon Lava -> Obsidian (giup tao cong Nether trong Survival).
+     * Xo Lava dung lam nhien lieu Lo nung (20.000 tick = 100 mon) va tra lai Xo rong.
+     * Dung trong Lava gay sat thuong o moi chieu khong gian (co tinh giam thuong tu giap).
+   - Chien dau: Danh chi mang (Critical Hit 1.5x sat thuong khi dang roi xuong) va day lui (Knockback).
+
+3. GIOI HAN HIEN TAI
+   - May that TG4040: NOT TESTED (moi kiem thu qua fixture QEMU Cortex-A53 ARM64).
+   - Khong kem file skin/texture ca nhan trong ZIP; giu nguyen thu muc data/ khi nang cap.

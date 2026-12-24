@@ -1,0 +1,421 @@
+{
+  "version": "0.38.0-ALPHA",
+  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
+  "save_version": 32,
+  "anvil_station": true,
+  "lava_bucket": true,
+  "water_lava_reactions": [
+    "obsidian",
+    "stone",
+    "cobblestone"
+  ],
+  "lava_furnace_fuel_ticks": 20000,
+  "critical_hits": true,
+  "combat_knockback": true,
+  "survival_name_tag": true,
+  "spawn_eggs": [
+    "pig",
+    "sheep",
+    "chicken",
+    "cow"
+  ],
+  "name_tag": true,
+  "nether_scale": 8,
+  "nether_anchor": 256,
+  "max_portal_pairs": 128,
+  "end_boss": "Emberwing",
+  "boss_hp": 126,
+  "boss_xp": 120,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Village",
+    "Market",
+    "River Wilds",
+    "Sunmeadow",
+    "Gate Camp"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Overworld",
+    "Nether",
+    "The End",
+    "The Sift"
+  ],
+  "districts": [
+    "Ember",
+    "Frost",
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 216,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "passed": true,
+  "legacy_capture_notices": {
+    "core": [],
+    "launcher": [],
+    "async-save": [],
+    "legacy-modules": [],
+    "realms": [],
+    "save-mainloop": [],
+    "gear": [],
+    "lobby": [],
+    "crossroads": [],
+    "gates": [],
+    "gateview": []
+  },
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.38.0-ALPHA.zip",
+  "validation_notes": [
+    "0.38 forge suite: Anvil crafting/placing/mining, XP repair, +12% combine, Survival Name Tag near Anvil, Lava Bucket scoop/pour, Obsidian/Stone/Cobblestone water-lava reactions, 20000-tick Lava furnace fuel with Empty Bucket remainder, furnace XP, 1.5x falling critical hits, collision-safe knockback, save v32 roundtrip.",
+    "All 11 same-ELF ARM64 suites + v31->v32 upgrade + 6-frame personal sidecar preview PASS with 0 OOM kills.",
+    "Virtual controller and offscreen Mesa softpipe only. Physical TG4040 rendering, FPS, controller, audio, and SD latency: NOT TESTED."
+  ],
+  "archive_sha256": "b09e647c6167ab255ffdc683486bd7ff949a35731bcb8e6f2e1926fd3d6a3f49",
+  "size": 2677216,
+  "files": {
+    "Apps/BrickRust/bin/brickrust": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
+    "Apps/BrickRust/bin/brickrust-supervisor": "9d504bc29e0e90379d0552c3ed40c21ff02ff84fdd46b9fd45164e8d11c76a00",
+    "Apps/BrickRust/build-info.json": "cf96986367ea8f7d8649975508b941f548a7cde8ff67cdd21360388334734c2d",
+    "Apps/BrickRust/config.json": "3ea4ca57d8c80dbc3fac7dc3c203f6a86a2f1b8861ff8cb2c1009a9fb3ba4be9",
+    "Apps/BrickRust/icon.png": "e3a1a37da22227b5d9e35314d1b8ea75c2407ba784ca3751c63746deb7bd8897",
+    "Apps/BrickRust/input.default.cfg": "d42033082fa15c510d0a21608fbce63763dab71c3dcc3dc4a8b964bb4eb5f353",
+    "Apps/BrickRust/launch.sh": "ac0f19c999584cad2a5d8ddbd2cbc37d5a8f8fa5c8d97654febcacd5a65df55d",
+    "Apps/BrickRust/LICENSE": "fb3037717506c379b57cd98faf0cc625a34c3c69d024350dca73a10d7846fcbf",
+    "Apps/BrickRust/licenses/COPYRIGHT-library.html": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+    "Apps/BrickRust/licenses/glibc-LGPL-2.1.txt": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+    "Apps/BrickRust/licenses/glibc-NOTICES.txt": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce",
+    "Apps/BrickRust/licenses/rust/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "Apps/BrickRust/licenses/rust/BSD-2-Clause.txt": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "Apps/BrickRust/licenses/rust/CC-BY-SA-4.0.txt": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+    "Apps/BrickRust/licenses/rust/GCC-exception-3.1.txt": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
+    "Apps/BrickRust/licenses/rust/GPL-2.0-only.txt": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
+    "Apps/BrickRust/licenses/rust/GPL-3.0-or-later.txt": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
+    "Apps/BrickRust/licenses/rust/ISC.txt": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
+    "Apps/BrickRust/licenses/rust/LLVM-exception.txt": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+    "Apps/BrickRust/licenses/rust/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "Apps/BrickRust/licenses/rust/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+    "Apps/BrickRust/licenses/rust/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+    "Apps/BrickRust/licenses/rust/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+    "Apps/BrickRust/licenses/SDL2-ZLIB.txt": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662",
+    "Apps/BrickRust/mods/Trail.brmod": "39120e8f6d206a5e1a5e884af5854f90840a72a3ec87e0869b600191b55727a4",
+    "Apps/BrickRust/THIRD-PARTY.txt": "73778c395393c537278223beaae90a4354ce4b2d1480ada9547357527078838d",
+    "HUONG-DAN-0.38.txt": "9eecae4141a08e4367bf4916547df8a9af4932b5f2804259b13ca67baf604125",
+    "BrickRust-0.38-test.html": "34b0ac685c6c1e58a3355f86529eca26b556acb3f9a1bf64c136bb93ef01e461",
+    "Snow-Stag.brmod": "cba18720e0ebff51ca9779baed7bee78892cefb3994f32abae3ecbb94d5e8313"
+  },
+  "groups": {
+    "core": {
+      "report": "reports/v038-core-arm64.json",
+      "sha256": "f1ec655d9210a2e4fcd7755b07c95a3d9c228cf884bb8a28ef6fc0f960d1a6be",
+      "log_sha256": "d6b566d486c1e87ffddf0d1db92856dc1182001bdb9c718db052610bd1a12942",
+      "frames": 0,
+      "checks": {
+        "world512": true,
+        "chest54": true,
+        "frustum": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "launcher": {
+      "report": "reports/v038-launcher-arm64.json",
+      "sha256": "a1d5038d3eaa516bec100b6e9a999634f72af8e019996a36f456220fa19f8b54",
+      "log_sha256": "26d11ae2a33921f78feb30d9325cfa3d039f528ce7729f9b259e09932c765a0a",
+      "frames": 0,
+      "checks": {},
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "async-save": {
+      "report": "reports/v038-async-save-arm64.json",
+      "sha256": "c036dd172a69a3530a44b3ea1712f34ee8b3a83e0a6d8881afe582377fe507b2",
+      "log_sha256": "679a3cf36d83db5f27ea85c13a0f809458c71e214569785f18930b4eb97a1344",
+      "frames": 0,
+      "checks": {
+        "worker_contract": true,
+        "baseline": true,
+        "exit": true,
+        "background_writer": true,
+        "oom0": true,
+        "no_panic": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "legacy-modules": {
+      "report": "reports/v038-legacy-modules-arm64.json",
+      "sha256": "6534f3a205bbbf0dda1548e1343c0799c9a2611b2c5c845aa6243b82aa4ca3c2",
+      "log_sha256": "766efbd09e6ccec4e19d5b3aec8fb52dd118bad881887c405e05c6b7ec5c8c11",
+      "frames": 0,
+      "checks": {},
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "realms": {
+      "report": "reports/v038-realms-arm64.json",
+      "sha256": "01c1976cebb8321c1e59118117b9dcfe679ed53dc212f634820e75aabde0e917",
+      "log_sha256": "81766c6b3b2bab960403007c05c7fe6f300947966585316f975aad5d737d190a",
+      "frames": 0,
+      "checks": {
+        "realms_contract": true,
+        "ai": true,
+        "content": true,
+        "baseline": true,
+        "exit": true,
+        "oom0": true,
+        "no_panic": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "save-mainloop": {
+      "report": "private/bedrock-v038/save-mainloop-arm64/result.json",
+      "sha256": "416748298eab53b46f56fc6d6be1a28127db56eae31352955e8799c541238e0b",
+      "log_sha256": "df4f44adf10c7500a78f67667791181c28b470850ef1077b9160ee26ac8778ba",
+      "frames": 2,
+      "checks": {
+        "core": true,
+        "all_exit0": true,
+        "noOOM": true,
+        "no_orphan": true,
+        "sameELF": true,
+        "no_runtime_error": true,
+        "mainloop_keeps_rendering_while_writer_held": true,
+        "latest_mutation_after_snapshot": true,
+        "craft_during_pending_save": true,
+        "background_thread_wrote": true,
+        "sync_exit_committed": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "gear": {
+      "report": "reports/v038-gear-arm64.json",
+      "sha256": "56087e785456e23ad9dd3ef9c93efec52df5d90baff0790f4ba07aeb3539c5a0",
+      "log_sha256": "61b7cdde7bec55ebb656ca32d1fcfaa5712647eed8fae848cec9b30f9e365e3e",
+      "frames": 0,
+      "checks": {
+        "water": true,
+        "gear_contract": true,
+        "bow": true,
+        "defense": true,
+        "content": true,
+        "baseline": true,
+        "exit": true,
+        "oom0": true,
+        "no_panic": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "lobby": {
+      "report": "private/bedrock-v038/lobby-arm64/result.json",
+      "sha256": "d2c5fe5e06a032717292f5be7a8163e53fb742cfd08976ab0660e904dc813eba",
+      "log_sha256": "9a09eb6bbe4a8626743b6c853325be8ea7e5a9fe09ae599c080c9b2122beddf4",
+      "frames": 6,
+      "checks": {
+        "two_skins": true,
+        "start": true,
+        "seven_styles": true,
+        "capture": true,
+        "no_implicit": true,
+        "core": true,
+        "no_orphan": true,
+        "noOOM": true,
+        "exits": true,
+        "no_error": true,
+        "same": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "crossroads": {
+      "report": "reports/v038-crossroads-arm64.json",
+      "sha256": "89db8f8066ac42463de9ee475f0dbc847bf71dd75bae71aea2693dad22665cb1",
+      "log_sha256": "23122734c4eef9f15b4dafd17cff898a8b03c3257667d875f9e654761b6c81ae",
+      "frames": 0,
+      "checks": {
+        "migration27": true,
+        "transit": true,
+        "bridges": true,
+        "pages": true,
+        "pack": true,
+        "backup26": true,
+        "town": true,
+        "ai": true,
+        "content": true,
+        "baseline": true,
+        "exit": true,
+        "oom0": true,
+        "no_panic": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "gates": {
+      "report": "reports/v038-gates-arm64.json",
+      "sha256": "9ad01326b4556603a62fb22738a595b78d82f848db94a0fe6daeca5403014246",
+      "log_sha256": "94977f64270a09d72da7630916d48308d9924b42621890e74ad28fc332a5c8e2",
+      "frames": 0,
+      "checks": {
+        "forge": true,
+        "pets": true,
+        "greenway": true,
+        "layout": true,
+        "pair": true,
+        "battle": true,
+        "gates": true,
+        "ready": true,
+        "reopen": true,
+        "exit": true,
+        "oom": true,
+        "clean": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    },
+    "gateview": {
+      "report": "private/bedrock-v038/gateview-arm64/result.json",
+      "sha256": "5884ca68cc0723f036a66c32e93f76937631ef4d512a1370bacb48981e8bbc1a",
+      "log_sha256": "e136f12da5bddf7229d513940b85b5610225557ed47f4865389670846a7dabe8",
+      "frames": 8,
+      "checks": {
+        "scenes": true,
+        "no_error": true,
+        "capture": true,
+        "exits": true,
+        "oom": true,
+        "same": true
+      },
+      "oom_kill": [
+        "0",
+        "0"
+      ]
+    }
+  },
+  "frames": {
+    "save-mainloop/plain": "ed28eafcfed6fda29f882a816edb41b30bd081477eeba75bdcfde5cf09ec334e",
+    "save-mainloop/craft": "390398a4359bf04a2af06ca32b00e5c01ae9cf3d11ab9ac18f844039455dfe4d",
+    "lobby/home": "d853e839d87b3cc5c554d133bff8fc5a02cb7088fd126d0092dfa441ccd95f6d",
+    "lobby/skins": "80ff549195bb822e7755c181a012c96e5900f920c89062c3ef0dc4c3e5645964",
+    "lobby/setup": "6bb873121ff809f8b47160bd0fd23ba688de4ec8bead8e401429da83cdbf700c",
+    "lobby/start": "4687868152a02946b7f32d6f6d53eaac9b42f0d58ea150a7be1bf05c4c7ddbd4",
+    "lobby/library": "6d2e65656c534f3d0702718939f740d73213989747bba4d0a6c9dfc9a8fc486b",
+    "lobby/continue": "d7c510a993a8c63e18fa6fe39858289ad6cfe0373f4b401ef37e7fbe4aa4afdb",
+    "gateview/copy": "f123ac5a1d6bb6ac72508feb450b05178918793cc152a892c06e3a3d134ba788",
+    "gateview/ready": "829446d3483207ddd8d4587085b497339305b79704052a8f4bc23ce2d6f10d0f",
+    "gateview/deposit": "cc558eb87fc94c096f2de1d814fb213f4fc0fd652c6859cb059ca89a93a68650",
+    "gateview/eggs": "5d5df875f089a2cebc689b5af05dc7847d6f9d230d269f4b1a5aa1c1deba16f0",
+    "gateview/tag": "3a77390a9acc7ff36b59413dc820e95453cb09a03cda85847e9879cfce0f02a2",
+    "gateview/rainbow": "5e4d1016c0687eee118090c7e2b4fd880353aedb9e0311cf3ce472893fa9778b",
+    "gateview/anvil": "7a12aa59f1f350c5b5d72eb556424bf77bf18331b95ec3a29317192d2f1c7157",
+    "gateview/lava": "fae5e95aa3d72779ff81e5a7993b9856c5ce14c341c4a089ab340a33809d704f"
+  },
+  "host": "Windows-11-10.0.26300-SP0",
+  "host_build": "26300.10251",
+  "model": "Trimui Brick Pro TG4040",
+  "firmware_reference": "Stock v1.1.1-20260717, actual firmware NOT TESTED",
+  "boot": "/mnt/SDCARD/Apps/BrickRust/launch.sh",
+  "fixture": "QEMU Cortex-A53 x2, 256-768 MiB, Debian 6.1 syscall filter, Stock glibc 2.33, offscreen Mesa softpipe, dummy audio",
+  "limitations": [
+    "Finite 512 x 512 x 48 maps. Lava does not yet flow horizontally like water; lava source reactions with water produce Obsidian/Stone/Cobblestone.",
+    "Anvil supports repair, combine (+12%), and Survival pet naming; enchanting tables, enchant books, and anvil falling gravity are not yet implemented.",
+    "No physical TG4040 FPS/memory/audio/SD measurements yet."
+  ],
+  "sd_writes": false,
+  "upgrade31": {
+    "report": "private/bedrock-v038/upgrade31-arm64/result.json",
+    "checks": {
+      "original_files": true,
+      "legacy_backup": true,
+      "play": true,
+      "migration": true,
+      "reopen": true,
+      "oom": true,
+      "clean": true,
+      "same": true
+    },
+    "frames": 2,
+    "log_sha256": "d6848d535a50edebc8c23ddedb69b07b89babfe22e70a97e0925f46c850aa0e3",
+    "report_sha256": "7b3a4b633e1f76497753806de0986eaa226e73d3d955f738c1637a8e591e8542"
+  },
+  "private_preview": {
+    "report": "private\\bedrock-v038\\personal-arm64\\result.json",
+    "frames": 6,
+    "log_sha256": "81e6e0f7597e25cc67ac75e86f9be42cfdf2219c5cd9af38249917a8ee673964"
+  },
+  "preview_sha256": "34b0ac685c6c1e58a3355f86529eca26b556acb3f9a1bf64c136bb93ef01e461",
+  "game_process_high_water_kib": {
+    "core": 76704,
+    "launcher": 2744,
+    "async-save": 86232,
+    "legacy-modules": 238304,
+    "realms": 117420,
+    "save-mainloop": 217556,
+    "gear": 100340,
+    "lobby": 146204,
+    "crossroads": 148160,
+    "gates": 104328,
+    "gateview": 209884
+  }
+}

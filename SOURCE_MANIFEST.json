@@ -1,6 +1,6 @@
 {
     "snapshot_date":  "2026-12-24",
-    "version":  "0.37.0-ALPHA",
+    "version":  "0.38.0-ALPHA",
     "files":  [
                   {
                       "path":  ".gitattributes",
@@ -15,7 +15,7 @@
                   {
                       "path":  "README.md",
                       "bytes":  882,
-                      "sha256":  "72e087c01055ef652d701d2c4feb968c203ab69fa399076512bbf6b0c44e4be0"
+                      "sha256":  "eca8606d6c103f85a14b1fefcfc29f9e97f24c68ef728a92d8a215a777b4911e"
                   },
                   {
                       "path":  "rust-native/BUILD.txt",
@@ -30,17 +30,17 @@
                   {
                       "path":  "rust-native/Cargo.toml",
                       "bytes":  162,
-                      "sha256":  "e3067afc03af272c029c77297f1056b2fecf823d33ae2e78539fd74a6707dec0"
+                      "sha256":  "a8fbb0a2bbb5a486a8e1bf70be614f615e152e98f44ff22e3d861adb69085d64"
                   },
                   {
                       "path":  "rust-native/CHECKPOINT.json",
-                      "bytes":  2076,
-                      "sha256":  "9e3e723b28d537fc65caab5bf527ee995e16419f69198e1b4a1bda164e4f423e"
+                      "bytes":  2333,
+                      "sha256":  "aac1569d71286017dd54e44b467a74bed0e304a13d8bece2898bbea0dff2ec14"
                   },
                   {
                       "path":  "rust-native/LATEST-BUILD.txt",
-                      "bytes":  352,
-                      "sha256":  "8130ac98012431e0d9bdbfa37498a12600c6d877a8db681f86706bfcee8a8a0f"
+                      "bytes":  358,
+                      "sha256":  "7737d598a8e482a1913355d350bca66b82d9ec9287259d02eacd12ab1ff36bde"
                   },
                   {
                       "path":  "rust-native/LICENSE",
@@ -49,8 +49,8 @@
                   },
                   {
                       "path":  "rust-native/NEXT-TASK.txt",
-                      "bytes":  154,
-                      "sha256":  "4a9856ebf33967262c948299c63874d50163d6e48cf607333b92b497e9294540"
+                      "bytes":  283,
+                      "sha256":  "2d2a6b92737aee0538be9a9bc8d5ea953cc0bfcc395121171c3ee470cf959080"
                   },
                   {
                       "path":  "rust-native/package/Apps/BrickRust/config.json",
@@ -75,7 +75,7 @@
                   {
                       "path":  "rust-native/package/Apps/BrickRust/launch.sh",
                       "bytes":  1657,
-                      "sha256":  "b674beba026be141a227a172026dfbe1d66e9f2416fc54d76e630199c2b60cc5"
+                      "sha256":  "ac0f19c999584cad2a5d8ddbd2cbc37d5a8f8fa5c8d97654febcacd5a65df55d"
                   },
                   {
                       "path":  "rust-native/package/Apps/BrickRust/LICENSE",
@@ -113,19 +113,24 @@
                       "sha256":  "60ffa5ecd686e850d1da68b1bb685e0fd396d3dbbca0b503e2ae4b94292e62fd"
                   },
                   {
+                      "path":  "rust-native/package/HUONG-DAN-0.38.txt",
+                      "bytes":  1592,
+                      "sha256":  "9eecae4141a08e4367bf4916547df8a9af4932b5f2804259b13ca67baf604125"
+                  },
+                  {
                       "path":  "rust-native/package/Snow-Stag.brmod",
                       "bytes":  509,
                       "sha256":  "cba18720e0ebff51ca9779baed7bee78892cefb3994f32abae3ecbb94d5e8313"
                   },
                   {
                       "path":  "rust-native/planning/BEDROCK-CHECKLIST-SUMMARY.json",
-                      "bytes":  3377,
-                      "sha256":  "1c8177726e1d1a792d6ae38a9a62d4d022dcf736fab6cc3c114c994b01efb031"
+                      "bytes":  3410,
+                      "sha256":  "7af467b976ad5bdc548df9794fbe9055a7ab1d7925f185eda7f8c6b917c80098"
                   },
                   {
                       "path":  "rust-native/planning/PARITY-CURRENT.json",
-                      "bytes":  19728,
-                      "sha256":  "c97c91133f8189970127381001fc3c92d1c7b9b111987c93f789db9baec08ab5"
+                      "bytes":  20935,
+                      "sha256":  "d597abfc58a6fc0c9faff84ec808c84ad82b2b7afd1bb9143a30c73cd45323db"
                   },
                   {
                       "path":  "rust-native/planning/V024-BROAD-BUNDLE.json",
@@ -198,9 +203,14 @@
                       "sha256":  "e68b9b7139cda4e47bca59f3c267fcb06d4f71741035243ce194425f80f618fb"
                   },
                   {
+                      "path":  "rust-native/planning/V038-BROAD-BUNDLE.json",
+                      "bytes":  2989,
+                      "sha256":  "72252b74972cdc82a38b8cecf5f7f0fc6cdc8481de362f78deda00c507d6a7a9"
+                  },
+                  {
                       "path":  "rust-native/PROJECT_STATUS.txt",
-                      "bytes":  513,
-                      "sha256":  "0af14d72f4763605b64ac11f90447b356c410b25043049e87badc8219f7f1b3a"
+                      "bytes":  621,
+                      "sha256":  "bb88a8a0390dfa32d18a64402f9aab85d37d772d4a5ca7799bc5eb49e0ccdc82"
                   },
                   {
                       "path":  "rust-native/release-v024-docs/DOC-TRUOC-KHI-COPY.txt",
@@ -226,6 +236,16 @@
                       "path":  "rust-native/reports/v037-TEST-VI.md",
                       "bytes":  4748,
                       "sha256":  "e1cf9c97cd818966730e2fba6641226318a626c81077a33bcacdad8aa6fd9779"
+                  },
+                  {
+                      "path":  "rust-native/reports/v038-final-audit.json",
+                      "bytes":  15864,
+                      "sha256":  "ba10d9412563eb4213bfbbdd66b02aa8e815a6b66547ae6b285e9e21c530b109"
+                  },
+                  {
+                      "path":  "rust-native/reports/v038-TEST-VI.md",
+                      "bytes":  4043,
+                      "sha256":  "d4856767478fd181bb05c2ea1b239c076909935f7a8c03bec55999973f345d37"
                   },
                   {
                       "path":  "rust-native/SAVE-FORMAT.txt",
@@ -431,6 +451,11 @@
                       "path":  "rust-native/scripts/guide_v037.html",
                       "bytes":  15249,
                       "sha256":  "130fec2eb05c744de141d7dc1887c03269ddc4e9fe131114e4124d781fa4798a"
+                  },
+                  {
+                      "path":  "rust-native/scripts/guide_v038.html",
+                      "bytes":  15329,
+                      "sha256":  "7b4c67e8b34757e8ec62120deda238871c48f71c3f7326a420e33bc3d75b8cc5"
                   },
                   {
                       "path":  "rust-native/scripts/import_personal_skins.py",
@@ -683,6 +708,11 @@
                       "sha256":  "36d897885512cd7ff87062b8638e21269f6433cb5b3207086fdcdf4e9dcc2e95"
                   },
                   {
+                      "path":  "rust-native/scripts/package_v038.py",
+                      "bytes":  14399,
+                      "sha256":  "a571473584d4f9264689abd03fc9edc826825a85c51bd43a0e05ff4f47bdfe28"
+                  },
+                  {
                       "path":  "rust-native/scripts/package_v09.py",
                       "bytes":  11360,
                       "sha256":  "caa8d12950a659439e3e0f87ea65303b87536c12dcd842b72302c219bd150ed1"
@@ -716,6 +746,11 @@
                       "path":  "rust-native/scripts/prepare_v024_visual_review.py",
                       "bytes":  1490,
                       "sha256":  "421262e768d9477bdbdefaa964a662459a87a123ac976d68334b64999fcf264d"
+                  },
+                  {
+                      "path":  "rust-native/scripts/prepare_v038.py",
+                      "bytes":  5787,
+                      "sha256":  "36970b5add77f2c9f98d39a495daec6cb1dd89894cb7f5dd66bbc615d725dbf1"
                   },
                   {
                       "path":  "rust-native/scripts/preview_v029.py",
@@ -761,6 +796,11 @@
                       "path":  "rust-native/scripts/preview_v037.py",
                       "bytes":  3373,
                       "sha256":  "ca81025b23db7ea53a70009d3787c3a6b74e5a733bb9152a1cd56872d5fc0e94"
+                  },
+                  {
+                      "path":  "rust-native/scripts/preview_v038.py",
+                      "bytes":  2292,
+                      "sha256":  "6a591ae51dc2c51b459a4cb9a30fce84e4c9bc54375d01d2924850e4c10d22d3"
                   },
                   {
                       "path":  "rust-native/scripts/report_v024_physical_fps.py",
@@ -876,6 +916,11 @@
                       "path":  "rust-native/scripts/run_v037.py",
                       "bytes":  767,
                       "sha256":  "d3ef4dd513fe9bdbf63611e73b88b5281506e95f56223bf0814b84434fadd8dd"
+                  },
+                  {
+                      "path":  "rust-native/scripts/run_v038.py",
+                      "bytes":  781,
+                      "sha256":  "1c78db9668044831c502e1cc6a89ff8e2a85b8650bd86754cd346dcca7e22f80"
                   },
                   {
                       "path":  "rust-native/scripts/SD-RELEASE.md",
@@ -2623,6 +2668,71 @@
                       "sha256":  "ad32ae97f6d11876516c3124d7f4f310dcfff0a3a2e0c0cb930147783d498e40"
                   },
                   {
+                      "path":  "rust-native/scripts/test_v038_async_save.py",
+                      "bytes":  4344,
+                      "sha256":  "462979fc8a6bd94ae55b052be7ea59667aff398df627dcbb4fe4ed24b8c1e41e"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_crossroads.py",
+                      "bytes":  5492,
+                      "sha256":  "3534fff617d105554681b9a038a24f7df296ccede5f4c5af027aa365b5b650e5"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_gates.py",
+                      "bytes":  5167,
+                      "sha256":  "1dd16cd6fd721f326dc12147f0c3546a37bb7a30216a9042e4838fc0fe1639d8"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_gateview.py",
+                      "bytes":  7655,
+                      "sha256":  "ed20c912d367765c4701561e61d945e3f58eb68592629bfa21eb606527b0a8a3"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_gear.py",
+                      "bytes":  4773,
+                      "sha256":  "0ee0bb9f73e939ddf5fca47203c8142ac2d3dc1bf24c93b1fee2023ad380b7ae"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_launcher.py",
+                      "bytes":  3274,
+                      "sha256":  "e80fa072091118e407f42f876fddcabad235a22825207401a317df0ce7391e78"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_lobby.py",
+                      "bytes":  8744,
+                      "sha256":  "369503880573e9930f462c346fd9b129dd9bb887a0120b8c256abaf32770cc06"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_modules.py",
+                      "bytes":  10074,
+                      "sha256":  "02c520856afff5a1aa5cdfda984a793b04f287f33a4b8f58ceeb16f919309e1a"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_personal.py",
+                      "bytes":  8058,
+                      "sha256":  "84666310589f9456399c1eaa18eef03ef672f81d917e819e2fa485e468bfc8a3"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_realms.py",
+                      "bytes":  4578,
+                      "sha256":  "b92ba442cd411dddd8e11f68660a8dd613d50cd98cdd107b90bc4845addfc27b"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_save_mainloop.py",
+                      "bytes":  9589,
+                      "sha256":  "ede18309a0df293fa76d9067626626b4c125e1be6cfa9ce5c10208f962b54fe3"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_slice.py",
+                      "bytes":  4651,
+                      "sha256":  "9e9631cff1d480fcdf3b72939d5aa4fa5009aa7363a41985980dc08550108bce"
+                  },
+                  {
+                      "path":  "rust-native/scripts/test_v038_upgrade31.py",
+                      "bytes":  8542,
+                      "sha256":  "6357eaf38815ecbc5136ec135a73749c1462f2a3bcf36160094c45072fee95db"
+                  },
+                  {
                       "path":  "rust-native/scripts/test_v09_held_light.py",
                       "bytes":  6625,
                       "sha256":  "9e264caed4daadd0abd287d9974639a0dbb697fcd0fb193e05df51734d65312f"
@@ -2701,6 +2811,11 @@
                       "path":  "rust-native/scripts/update_v037_progress.py",
                       "bytes":  3319,
                       "sha256":  "5f74323fd0cf0fed95780f922c976a036c6e98c23047697e100f4997dde8fb46"
+                  },
+                  {
+                      "path":  "rust-native/scripts/update_v038_progress.py",
+                      "bytes":  4540,
+                      "sha256":  "b5f3847465735f3d7f17eb659717d5a9737641cf2a1ad3fa79f74303c00613fc"
                   },
                   {
                       "path":  "rust-native/scripts/v010_test_appearance.py",
@@ -2856,6 +2971,11 @@
                       "path":  "rust-native/scripts/v037_save.py",
                       "bytes":  2487,
                       "sha256":  "9e3143b95fc04b9ecd3453771b3c2831fe651a180a17bb98e8fde52a6dc2b526"
+                  },
+                  {
+                      "path":  "rust-native/scripts/v038_save.py",
+                      "bytes":  2486,
+                      "sha256":  "96ffed808c861c8fd6ab8087bed8ab9db9d2ea77b83cdfa0cf2b507c55e6bbb9"
                   },
                   {
                       "path":  "rust-native/scripts/validate_v030_chest.py",
@@ -3069,13 +3189,13 @@
                   },
                   {
                       "path":  "rust-native/src/actors.rs",
-                      "bytes":  45833,
-                      "sha256":  "ef6f28124baccd6455f1225c17fe8a99ad49d37013ca90653f33dde609e19407"
+                      "bytes":  46795,
+                      "sha256":  "3ea0c2ccd2e56bbaeb86cb62318986871e388fdbceb06194a021a82226da55ca"
                   },
                   {
                       "path":  "rust-native/src/addons.rs",
-                      "bytes":  11244,
-                      "sha256":  "4905eca8aa2e3c572a9f480dda469fee0235915a4f99023ef83ad8ca29f9306b"
+                      "bytes":  11291,
+                      "sha256":  "ee749211df2de25dbd4f009b42c3143568528a4fddc1a825567b439292818256"
                   },
                   {
                       "path":  "rust-native/src/assets.rs",
@@ -3109,13 +3229,13 @@
                   },
                   {
                       "path":  "rust-native/src/containers.rs",
-                      "bytes":  16578,
-                      "sha256":  "9f676b12c5a6d8b867e6a8b2f26976e65e90926e1cc34b0329d96ac741babf89"
+                      "bytes":  16874,
+                      "sha256":  "8b37f9d65334ee3b7f69c3a61506ee61db5b9042b734247b43f3c62c9f3aa2b7"
                   },
                   {
                       "path":  "rust-native/src/content.rs",
-                      "bytes":  27969,
-                      "sha256":  "c347fa3bcc3ce26d68a000a1154b1f1a737f1e18d720f8b88eccd32c5a83000b"
+                      "bytes":  28217,
+                      "sha256":  "28c55aa560da8a47870b96147b57ee15e7ac79f5bf9ce50bd5b8ab4f39c9265f"
                   },
                   {
                       "path":  "rust-native/src/crafting_grid.rs",
@@ -3129,8 +3249,8 @@
                   },
                   {
                       "path":  "rust-native/src/delta.rs",
-                      "bytes":  4698,
-                      "sha256":  "550a3b86e92ea619de089e28edeba0e3a38885bc668c46fbc421bfb7c89a845f"
+                      "bytes":  4745,
+                      "sha256":  "c49143fa2bd1e73825ee9d16c5cebcb1319957ffd0534e2b7f9e1f7aedfd0720"
                   },
                   {
                       "path":  "rust-native/src/door_model.rs",
@@ -3139,8 +3259,8 @@
                   },
                   {
                       "path":  "rust-native/src/expansion.rs",
-                      "bytes":  17163,
-                      "sha256":  "f9155ad9e157f9aebbc7442e6b45005f2bf2751884e846f8380674349145215c"
+                      "bytes":  17279,
+                      "sha256":  "2a11ec90d125e167b963a9c8a8fa6a11a1332401d67e66bc891366862b8ef02c"
                   },
                   {
                       "path":  "rust-native/src/farm_texture_data.rs",
@@ -3158,14 +3278,19 @@
                       "sha256":  "2843b822f7c62686387ad821ecb1a54c0ad6e3b5608de706f7aa0f1f6809f434"
                   },
                   {
+                      "path":  "rust-native/src/forge.rs",
+                      "bytes":  21917,
+                      "sha256":  "063ea9ee1371e8a465bfba259f63e51792607131ba507c0bae20804b65fb72b9"
+                  },
+                  {
                       "path":  "rust-native/src/frontier.rs",
                       "bytes":  13585,
                       "sha256":  "49fcb25b8a511bb6d1c9f4f51f5cff4f2267d54259bef5500ca003da285530f5"
                   },
                   {
                       "path":  "rust-native/src/game.rs",
-                      "bytes":  20661,
-                      "sha256":  "0346900fc3c5beee83b657958efe86b341892da13dd0ea128173bf10dcd0f0e5"
+                      "bytes":  20700,
+                      "sha256":  "30ab0f0bfc660d52c6b85c29f6aa5579124ef98b510d608bbf19077d4aed36e5"
                   },
                   {
                       "path":  "rust-native/src/gates.rs",
@@ -3179,8 +3304,8 @@
                   },
                   {
                       "path":  "rust-native/src/graphics.rs",
-                      "bytes":  212768,
-                      "sha256":  "c52a0d571207ee3c1ff9086788da45f766e121e2cc027404a43f446b8628f5e4"
+                      "bytes":  215268,
+                      "sha256":  "9545d4697bcb1f90d9bfb17dfc6aa7a2659271c4e77c432b014c7f5d46786314"
                   },
                   {
                       "path":  "rust-native/src/greenway.rs",
@@ -3194,8 +3319,8 @@
                   },
                   {
                       "path":  "rust-native/src/hatch.rs",
-                      "bytes":  8420,
-                      "sha256":  "5dda51d57c296dd412dc8ee5183bbdb814ef43490e14ebc6c0be7d71f325c7ce"
+                      "bytes":  9015,
+                      "sha256":  "a1b73f72396f4e291daa1a87112195f926994a82b87b64eb56450e75d76b068a"
                   },
                   {
                       "path":  "rust-native/src/held.rs",
@@ -3239,8 +3364,8 @@
                   },
                   {
                       "path":  "rust-native/src/main.rs",
-                      "bytes":  146885,
-                      "sha256":  "d945050d28ddaef1ebe9ab3a590125763b50683baa8a1268823b905e50bb96fc"
+                      "bytes":  150426,
+                      "sha256":  "1df35d8bfb1c07225cc795786db8cfcd929b7c987c0a297837207d28f33c0c43"
                   },
                   {
                       "path":  "rust-native/src/mobs.rs",
@@ -3264,8 +3389,8 @@
                   },
                   {
                       "path":  "rust-native/src/production.rs",
-                      "bytes":  18519,
-                      "sha256":  "1450365a3c80c5e380208c141e6b6f34c6f8fa530e55e1e76c38a9661ad02d87"
+                      "bytes":  18542,
+                      "sha256":  "f896208443d2d662161853b79cf52efcae3a70a11aa17c5d28b9ccca0fb76443"
                   },
                   {
                       "path":  "rust-native/src/production_food_data.rs",
@@ -3274,13 +3399,13 @@
                   },
                   {
                       "path":  "rust-native/src/realms.rs",
-                      "bytes":  18546,
-                      "sha256":  "cfd64858c75bf33a09fc8dbdf75dedfa94ff2afb815642bdff1995ac134015f6"
+                      "bytes":  18603,
+                      "sha256":  "7a11a3e9fa7f5dbb7bdd0974c21f1dc277a9a1ec75481cd6ddd9ee4168d92f80"
                   },
                   {
                       "path":  "rust-native/src/registry.rs",
-                      "bytes":  35996,
-                      "sha256":  "69b550a25326556674c0e6cf694f921fa6baa22d7fa48379ef4e3ee378a075f3"
+                      "bytes":  36272,
+                      "sha256":  "314cf87ac1fcc183ed53a468050c7a2d3237c4a2cecde16c5fe5d4d0bb384cf5"
                   },
                   {
                       "path":  "rust-native/src/render_policy.rs",
@@ -3329,8 +3454,8 @@
                   },
                   {
                       "path":  "rust-native/src/tools.rs",
-                      "bytes":  31126,
-                      "sha256":  "48a99a03b30c852e1f94127a6a7d1964d13a0d886045068379c12dbd88ddfb65"
+                      "bytes":  31162,
+                      "sha256":  "9da581ad133bc254deab1f528b38263cf1a9ee503a687c7555f84c8da1b8e7ee"
                   },
                   {
                       "path":  "rust-native/src/trading.rs",
@@ -3354,8 +3479,8 @@
                   },
                   {
                       "path":  "rust-native/src/water.rs",
-                      "bytes":  19069,
-                      "sha256":  "1bb6373a505b778dde8f12894d49858d23b2e2efcca9f5ef1d6f17cae2fcadab"
+                      "bytes":  20529,
+                      "sha256":  "b92041e24398f4e30dc3f28f86e5b2c23223575cb533a807eb46c21aa6b2d70a"
                   },
                   {
                       "path":  "rust-native/src/wilds.rs",
@@ -3369,13 +3494,13 @@
                   },
                   {
                       "path":  "rust-native/src/workshop.rs",
-                      "bytes":  14524,
-                      "sha256":  "6b380056480177e8f90f272026f4e19b77936d59361d2dc1e0e03b4c5df19b4d"
+                      "bytes":  14532,
+                      "sha256":  "91f0c362a479a691e6e94b34132312fab2c2f0ce83e43f351dc4b8af2328db25"
                   },
                   {
                       "path":  "rust-native/src/world.rs",
-                      "bytes":  50611,
-                      "sha256":  "faf2fec837804d941da2f2f82d52a4abf7482b5545113605da14fd5ff69f8a27"
+                      "bytes":  50701,
+                      "sha256":  "d28c57c9ed11a4fda54d2d08e43772c71bbfc20cf5c2658cd5e214e5e74576fe"
                   },
                   {
                       "path":  "rust-native/src/world_life.rs",

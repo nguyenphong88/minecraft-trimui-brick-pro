@@ -213,7 +213,7 @@ impl Furnace {
         for s in [self.input, self.fuel, self.output] {
             check(s)?;
         }
-        if self.burn > 16000 || self.cook >= 200 {
+        if self.burn > 20000 || self.cook >= 200 {
             return Err("FURNACE TIMER");
         };
         Ok(())
@@ -251,9 +251,18 @@ impl Furnace {
             && self.fuel.count > 0
         {
             let duration = crate::production::fuel_ticks(self.fuel.id).unwrap();
+            let was_lava = self.fuel.id == crate::forge::LAVA_BUCKET;
             self.fuel.count -= 1;
             if self.fuel.count == 0 {
-                self.fuel = Stack::default();
+                self.fuel = if was_lava {
+                    Stack {
+                        id: 32,
+                        count: 1,
+                        wear: 0,
+                    }
+                } else {
+                    Stack::default()
+                };
             }
             self.burn = duration;
         }

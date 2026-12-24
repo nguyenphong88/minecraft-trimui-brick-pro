@@ -207,7 +207,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -225,7 +225,9 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         return Err("CREATURE IN WAY");
     }
     let id = (active.id
-        - if active.id == 224 {
+        - if active.id == 231 {
+            109
+        } else if active.id == 224 {
             105
         } else if active.id >= 214 {
             103

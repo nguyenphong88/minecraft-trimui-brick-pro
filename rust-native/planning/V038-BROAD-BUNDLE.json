@@ -1,0 +1,108 @@
+{
+  "version": "0.38.0-ALPHA",
+  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
+  "save_version": 32,
+  "anvil_station": true,
+  "lava_bucket": true,
+  "water_lava_reactions": [
+    "obsidian",
+    "stone",
+    "cobblestone"
+  ],
+  "lava_furnace_fuel_ticks": 20000,
+  "critical_hits": true,
+  "combat_knockback": true,
+  "survival_name_tag": true,
+  "spawn_eggs": [
+    "pig",
+    "sheep",
+    "chicken",
+    "cow"
+  ],
+  "name_tag": true,
+  "nether_scale": 8,
+  "nether_anchor": 256,
+  "max_portal_pairs": 128,
+  "end_boss": "Emberwing",
+  "boss_hp": 126,
+  "boss_xp": 120,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Village",
+    "Market",
+    "River Wilds",
+    "Sunmeadow",
+    "Gate Camp"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Overworld",
+    "Nether",
+    "The End",
+    "The Sift"
+  ],
+  "districts": [
+    "Ember",
+    "Frost",
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 216,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v038-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.38.0-ALPHA.zip",
+  "sha256": "b09e647c6167ab255ffdc683486bd7ff949a35731bcb8e6f2e1926fd3d6a3f49",
+  "checks": 11,
+  "captured_frames": 16,
+  "sd_writes": false,
+  "features": [
+    "Anvil station (block 122 / item 231): XP repair, +12% combine, Survival Name Tag naming (1 XP)",
+    "Lava Bucket (item 230): scoop/pour lava, Water+Lava -> Obsidian/Stone/Cobblestone, 20000-tick furnace fuel with Empty Bucket remainder, universal lava damage",
+    "Combat: falling 1.5x Critical Hits and collision-checked Knockback on melee & arrows",
+    "Furnace smelting XP contract verified across save v32 reopen + automatic byte-exact v31 backup",
+    "Inherits 0.37 unified village, inventory layout, deferred door writes, 4 dimensions, Emberwing boss, 512x512 Crossroads"
+  ],
+  "physical_performance": "NOT TESTED"
+}

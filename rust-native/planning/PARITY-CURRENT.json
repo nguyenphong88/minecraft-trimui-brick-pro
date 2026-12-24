@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.37.0-ALPHA",
-  "native_elf_sha256": "22fefd0a75d2b13069fc0d9af6e1484e32ff32bbc77e8067a0f049107843f3de",
+  "baseline_release": "0.38.0-ALPHA",
+  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -370,6 +370,21 @@
       "SAVE-003": "Backup of v30, persisted pet names in v31."
     },
     "evidence": "reports/v037-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v038": {
+    "changes": {
+      "CRAFT-011": "Lava bucket furnace fuel (20000 ticks) returns an empty bucket remainder in the fuel slot.",
+      "CRAFT-016": "Anvil block (122) and UI: XP tool/armor repair to full, +12% dual-copy combine, and Survival pet naming (1 XP + Name Tag).",
+      "CRAFT-026": "Furnace smelting awards XP into Gear.xp and persists across save v32 reopen.",
+      "FLUID-014": "Lava damage applies across all dimensions in Survival with armor defense reduction.",
+      "FLUID-015": "Water-lava adjacency and bucket pour reactions resolve deterministically.",
+      "FLUID-016": "Water touching lava source creates Obsidian; lava poured into water source creates Stone; lava into flowing water creates Cobblestone.",
+      "COMBAT-003": "Falling melee strikes deal 1.5x critical damage with CRITICAL HIT feedback.",
+      "COMBAT-004": "Melee and ranged hits apply directional horizontal + vertical knockback with collision bounds.",
+      "SAVE-003": "Save v32 preserves Anvil block, Lava Bucket, Obsidian, furnace remainder, XP, and creates byte-exact v31 backup."
+    },
+    "evidence": "reports/v038-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

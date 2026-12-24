@@ -16,6 +16,7 @@ mod expansion;
 mod farm_texture_data;
 mod farming;
 mod foliage;
+mod forge;
 mod frontier;
 mod game;
 mod gates;
@@ -126,6 +127,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         gates::test(Path::new(&path))?;
         hatch::test(&Path::new(&path).join("eggs"))?;
         greenway::test(&Path::new(&path).join("village"))?;
+        forge::test(&Path::new(&path).join("forge"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -360,7 +362,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.37.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.38.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -955,6 +957,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if pet_scene.is_some() {
         w = hatch::demo();
     }
+    let forge_scene = value(&args, "--fixture-forge");
+    if forge_scene.is_some() {
+        w = forge::demo();
+    }
     let start_position = w.player;
     unsafe {
         if SDL_Init(0x20 | 0x200 | 0x1) != 0 {
@@ -1046,6 +1052,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 "emotes" => Menu::Emotes,
                 "chest" => Menu::Chest,
                 "furnace" => Menu::Furnace,
+                "anvil" => Menu::Anvil,
                 _ => Menu::None,
             };
         }
@@ -1061,6 +1068,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             browser.update(menu, &w, &mut cursor);
             browser.group = 6;
             browser.invalidate();
+        }
+        if forge_scene.as_deref() == Some("anvil") {
+            menu = Menu::Anvil;
+            cursor = 0;
+        }
+        if forge_scene.as_deref() == Some("lava") {
+            w.bag.hotbar = 1;
+            w.sync_bag();
         }
         if let Some(name) = value(&args, "--fixture-v017-trade") {
             cursor = match name.as_str() {
@@ -1881,6 +1896,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         Menu::Settings => 8,
                         Menu::Skins => skins.entries.len(),
                         Menu::Trade => 3,
+                        Menu::Anvil => 3,
                         Menu::Emotes => 4,
                         Menu::Worlds => 11,
                         Menu::Atlas => highlands::STOPS.len(),
@@ -2296,6 +2312,41 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 Err(msg) => notify(&mut toast, &mut toast_at, msg),
                             }
                         }
+                        Menu::Anvil => match cursor {
+                            0 => match forge::anvil_repair(&mut w) {
+                                Ok(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Craft);
+                                    println!("ANVIL_REPAIR {}", msg);
+                                }
+                                Err(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Denied);
+                                }
+                            },
+                            1 => match forge::anvil_combine(&mut w) {
+                                Ok(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Craft);
+                                    println!("ANVIL_COMBINE {}", msg);
+                                }
+                                Err(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Denied);
+                                }
+                            },
+                            _ => {
+                                if let Some(i) = forge::nearest_nameable(&w) {
+                                    browser.begin_tag(i, &w.tags[i]);
+                                    menu = Menu::Catalog;
+                                    cursor = 0;
+                                    sound.play(Sound::Click);
+                                } else {
+                                    notify(&mut toast, &mut toast_at, "BRING A CREATURE NEAR ANVIL");
+                                    sound.play(Sound::Denied);
+                                }
+                            }
+                        },
                         Menu::Emotes => {
                             emote = Some((cursor as u8, 3.));
                             menu = Menu::None;
@@ -2505,18 +2556,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 if gates_state.seconds > 0. && gates_state.seconds < 0.08 {
                     notify(&mut toast, &mut toast_at, "GATE CHARGING - STAND STILL");
                 }
-                if slot >= 27 {
+                {
                     let [x, y, z, _, _] = w.player;
-                    if gates::kind(w.seed) == 2 && y < 2. && !w.creative {
+                    if slot >= 27 && gates::kind(w.seed) == 2 && y < 2. && !w.creative {
                         w.return_home();
                         vy = 0.;
                         notify(&mut toast, &mut toast_at, "VOID RESCUE");
-                    } else if w.get(x as i32, y as i32, z as i32) == 121 && !w.creative {
+                    } else if w.get(x.floor() as i32, y.floor() as i32, z.floor() as i32)
+                        == forge::LAVA_BLOCK
+                        && !w.creative
+                    {
                         gates_state.heat -= dt;
                         if gates_state.heat <= 0. {
                             gates_state.heat = 0.6;
-                            w.health = w.health.saturating_sub(3);
+                            w.defend(4, [x, y, z]);
                             sound.play(Sound::Hurt);
+                            notify(&mut toast, &mut toast_at, "LAVA BURN");
                             if w.health == 0 {
                                 w.return_home();
                                 vy = 0.;
@@ -2794,10 +2849,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let creature = w.actor_target(eye, aim, 3.2);
                 if edge[2] && w.bag.enabled && matches!(w.bag.active().id, 225..=229) {
                     let id = w.bag.active().id;
-                    if !w.creative {
-                        notify(&mut toast, &mut toast_at, "CREATIVE ONLY");
-                    } else if id == 229 {
-                        if let Some(i) = creature {
+                    if id == 229 {
+                        if !w.creative && !forge::has_anvil(&w) {
+                            notify(&mut toast, &mut toast_at, "PLACE AN ANVIL NEARBY (1 XP)");
+                            sound.play(Sound::Denied);
+                        } else if let Some(i) = creature {
                             browser.begin_tag(i, &w.tags[i]);
                             menu = Menu::Catalog;
                             cursor = 0;
@@ -2805,6 +2861,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         } else {
                             notify(&mut toast, &mut toast_at, "AIM AT A CREATURE");
                         }
+                    } else if !w.creative {
+                        notify(&mut toast, &mut toast_at, "CREATIVE ONLY");
                     } else {
                         let cell = w.ray(eye, aim).map(|h| h.1);
                         match hatch::spawn(&mut w, id, cell, creature) {
@@ -2884,11 +2942,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 if !aiming && keys[1] && creature.is_some() && attack_wait <= 0. {
                     attack_wait = 0.4;
                     hand_animation.request(hand_animation::Action::Attack);
-                    match w.strike(creature.unwrap()) {
+                    let critical = !w.creative
+                        && !grounded
+                        && !flying
+                        && vy < -0.5
+                        && !w.water_at([w.player[0], w.player[1] + 0.3, w.player[2]]);
+                    match w.strike_ex(creature.unwrap(), None, critical) {
                         Ok(msg) => {
                             notify(&mut toast, &mut toast_at, msg);
                             sound.play(Sound::Hit);
-                            hit_flash = Some((creature.unwrap(), 0.28));
+                            hit_flash = Some((creature.unwrap(), if critical { 0.42 } else { 0.28 }));
                             println!("CREATURE_STRIKE {}", msg)
                         }
                         Err(msg) => {
@@ -3067,7 +3130,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     if !consumed
                         && !interactive
                         && w.bag.enabled
-                        && matches!(w.bag.active().id, 32 | 33)
+                        && matches!(w.bag.active().id, 32 | 33 | forge::LAVA_BUCKET)
                     {
                         consumed = true;
                         if edge[2] {
@@ -3097,6 +3160,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                     _ => "SHEPHERD JOBSITE",
                                 },
                             );
+                        }
+                    }
+                    if !consumed && w.get(p[0], p[1], p[2]) == forge::ANVIL_BLOCK && keys[2] {
+                        consumed = true;
+                        if edge[2] {
+                            menu = Menu::Anvil;
+                            cursor = 0;
+                            sound.play(Sound::Click);
+                            println!("ANVIL_OPENED");
                         }
                     }
                     if !consumed && w.get(p[0], p[1], p[2]) == 9 && keys[2] {

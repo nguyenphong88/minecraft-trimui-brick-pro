@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "date": "2026-12-08",
-  "native_baseline": "0.37.0-ALPHA",
+  "native_baseline": "0.38.0-ALPHA",
   "installed_reference_package": "1.26.6501.0",
   "official_supplement": {
     "repository": "Mojang/bedrock-samples",
@@ -82,9 +82,9 @@
   "checklist": "BEDROCK-CHECKLIST.json",
   "catalogue": "BEDROCK-CONTENT-CHECKLIST.json",
   "roadmap": "BEDROCK-ROADMAP.json",
-  "native_audited_subset_rows": 223,
-  "candidate_status": "11 ARM64 groups passed. Physical TG4040 NOT TESTED",
+  "native_audited_subset_rows": 231,
+  "candidate_status": "11 ARM64 groups + v31 upgrade + personal preview passed. Physical TG4040 NOT TESTED",
   "physical_TG4040": "NOT TESTED",
   "reference_install_drift": "CurrentWindows1.26.7003.0; pinned1.26.6501.0resource snapshot retained",
-  "native_update_build": "0.37.0-ALPHA"
+  "native_update_build": "0.38.0-ALPHA"
 }

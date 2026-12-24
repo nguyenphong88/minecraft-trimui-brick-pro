@@ -41,8 +41,26 @@ pub fn decode(data: &[u8], end: usize) -> io::Result<(Tags, usize)> {
     Ok((tags, start))
 }
 pub fn name(w: &mut World, i: usize, s: &str) -> Result<&'static str, &'static str> {
-    if !w.creative || !valid(s) || s.is_empty() || !w.actors.get(i).is_some_and(|a| a.health > 0) {
+    if !valid(s) || s.is_empty() || !w.actors.get(i).is_some_and(|a| a.health > 0) {
         return Err("USE A NAME ON A LIVE CREATURE");
+    }
+    if !w.creative {
+        if !crate::forge::has_anvil(w) {
+            return Err("PLACE AN ANVIL NEARBY (1 XP)");
+        }
+        if !w.bag.enabled || w.bag.total(229) < 1 {
+            return Err("NEED A NAME TAG");
+        }
+        if w.gear.xp < crate::forge::SURVIVAL_TAG_XP {
+            return Err("NEED 1 XP TO NAME");
+        }
+        let before = w.bag.clone();
+        if w.bag.take(229, 1).is_err() || w.bag.validate().is_err() {
+            w.bag = before;
+            return Err("NEED A NAME TAG");
+        }
+        w.gear.xp -= crate::forge::SURVIVAL_TAG_XP;
+        w.sync_bag();
     }
     w.tags[i] = if s.eq_ignore_ascii_case("jeb_") {
         "jeb_".into()

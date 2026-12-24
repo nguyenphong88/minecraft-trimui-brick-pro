@@ -218,6 +218,7 @@ impl Renderer {
         crate::homestead::paint(&mut pixels);
         crate::addons::paint(&mut pixels);
         crate::gates::paint(&mut pixels);
+        crate::forge::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -479,6 +480,8 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if id == 122 {
+                                        if face == 2 { 393 } else { 392 }
                                     } else if (115..=121).contains(&id) {
                                         if (119..=120).contains(&id) && face != 2 {
                                             391
@@ -1175,7 +1178,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.37 W{} {} FPS {}",
+                "BRICKRUST 0.38 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1534,7 +1537,9 @@ impl Renderer {
                     115..=118 => "STEP INTO GATE",
                     119 => "B INSERT END EYE",
                     120 => "EYE SET",
+                    121 if w.bag.active().id == 32 => "B SCOOP LAVA",
                     121 => "LAVA",
+                    122 => "B USE ANVIL",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -1610,6 +1615,8 @@ impl Renderer {
                 let a = &w.actors[i];
                 if let Some(label) = match w.bag.active().id {
                     229 if w.creative => Some("B NAME TAG".to_owned()),
+                    229 if crate::forge::has_anvil(w) => Some("B NAME TAG (1 XP)".to_owned()),
+                    229 => Some("NEED ANVIL NEARBY".to_owned()),
                     225..=228 if w.creative => Some(
                         if [5, 4, 6, 9][(w.bag.active().id - 225) as usize] == a.kind {
                             "B SPAWN BABY"
@@ -2199,6 +2206,51 @@ impl Renderer {
                         1.0,
                     );
                 }
+            }
+            Menu::Anvil => {
+                self.rect(55., 72., 402., 238., [0.07, 0.09, 0.13]);
+                self.text(72., 88., "ANVIL   A APPLY   B BACK", [1.; 3], 1.25);
+                let held = w.bag.active();
+                let max_w = crate::registry::initial_wear(held.id);
+                let held_name = if held.count == 0 {
+                    "EMPTY HAND".to_owned()
+                } else if max_w > 0 {
+                    format!("{}  {}/{}", crate::bag::name(held.id), held.wear, max_w)
+                } else {
+                    crate::bag::name(held.id).to_owned()
+                };
+                self.text(
+                    72.,
+                    112.,
+                    &format!("HELD: {}   XP: {}", held_name, w.gear.xp),
+                    [0.92, 0.88, 0.56],
+                    1.05,
+                );
+                let mat_label = crate::forge::repair_material(held.id)
+                    .map(|m| format!("1 {} + 2 XP", crate::bag::name(m)))
+                    .unwrap_or_else(|| "HOLD WORN TOOL/ARMOR".to_owned());
+                let rows = [
+                    format!("1. REPAIR HELD TO FULL  - {}", mat_label),
+                    "2. COMBINE TWO WORN COPIES - +12 PCT / 2 XP".to_owned(),
+                    format!(
+                        "3. NAME NEAREST CREATURE - TAGS {} / 1 XP",
+                        w.bag.total(229)
+                    ),
+                ];
+                for (i, line) in rows.iter().enumerate() {
+                    let y = 148. + i as f32 * 40.;
+                    if i == ui.cursor {
+                        self.rect(68., y - 6., 376., 28., [0.24, 0.30, 0.20]);
+                    }
+                    self.text(76., y, line, [0.95, 0.96, 0.92], 1.1);
+                }
+                self.text(
+                    72.,
+                    276.,
+                    "SURVIVAL NAMING: USE HERE OR HOLD TAG NEAR ANVIL",
+                    [0.75, 0.84, 0.92],
+                    0.95,
+                );
             }
             Menu::Furnace => {
                 self.rect(55., 75., 402., 234., [0.06, 0.1, 0.14]);
@@ -3301,6 +3353,7 @@ impl Renderer {
         crate::homestead::paint(&mut pixels);
         crate::addons::paint(&mut pixels);
         crate::gates::paint(&mut pixels);
+        crate::forge::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3422,7 +3475,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.37   /   GREENWAY", gold, 1.35);
+        self.text(26., 60., "0.38   /   FORGE", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();

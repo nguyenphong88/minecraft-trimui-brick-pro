@@ -1,7 +1,18 @@
 {
-  "version": "0.37.0-ALPHA",
-  "native_elf_sha256": "22fefd0a75d2b13069fc0d9af6e1484e32ff32bbc77e8067a0f049107843f3de",
-  "save_version": 31,
+  "version": "0.38.0-ALPHA",
+  "native_elf_sha256": "fc02eb52f8741113d79cd174e5b63c089d77fe29ece691076f81d4a0f6db4185",
+  "save_version": 32,
+  "anvil_station": true,
+  "lava_bucket": true,
+  "water_lava_reactions": [
+    "obsidian",
+    "stone",
+    "cobblestone"
+  ],
+  "lava_furnace_fuel_ticks": 20000,
+  "critical_hits": true,
+  "combat_knockback": true,
+  "survival_name_tag": true,
   "spawn_eggs": [
     "pig",
     "sheep",
@@ -66,7 +77,7 @@
   "river_hares": 5,
   "cave_beetles": 6,
   "professions": 6,
-  "catalogue_items": 214,
+  "catalogue_items": 216,
   "mod_blocks": 4,
   "mod_items_including_blocks": 8,
   "mod_recipes": 8,
@@ -80,10 +91,10 @@
   "full_Bedrock_parity": false,
   "art": "Original built-in art. Local optional sidecars not included.",
   "status": "READY_FOR_DEVICE_TEST",
-  "report": "reports/v037-final-audit.json",
-  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.37.0-ALPHA.zip",
-  "sha256": "8ca85610311be99243a6f394fe076e4faf977f5334e32adb91df42cf1c4029fb",
+  "report": "reports/v038-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.38.0-ALPHA.zip",
+  "sha256": "b09e647c6167ab255ffdc683486bd7ff949a35731bcb8e6f2e1926fd3d6a3f49",
   "checks": 11,
-  "captured_frames": 14,
+  "captured_frames": 16,
   "sd_writes": false
 }
