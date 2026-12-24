@@ -220,6 +220,8 @@ impl Renderer {
         crate::gates::paint(&mut pixels);
         crate::forge::paint(&mut pixels);
         crate::enchant::paint(&mut pixels);
+        crate::redstone::paint(&mut pixels);
+        crate::alchemy::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -481,6 +483,12 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if id == 133 {
+                                        426
+                                    } else if id == 132 {
+                                        if face == 2 || face == 3 { 425 } else { 424 }
+                                    } else if (124..=131).contains(&id) {
+                                        416 + id as usize - 124
                                     } else if id == 123 {
                                         if face == 2 { 395 } else { 394 }
                                     } else if id == 122 {
@@ -1181,7 +1189,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.39 W{} {} FPS {}",
+                "BRICKRUST 0.40 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1512,6 +1520,27 @@ impl Renderer {
                 self.text(x + 7., 363., &w.item_count_label(id), [1., 1., 1.], 1.1);
             }
         }
+        if ui.menu == Menu::None && w.effects.any() {
+            let mut tags: Vec<(String, [f32; 3])> = Vec::new();
+            if w.effects.speed > 0. {
+                tags.push((format!("SPD {}S", w.effects.speed.ceil() as u32), [0.42, 0.88, 1.0]));
+            }
+            if w.effects.regen > 0. {
+                tags.push((format!("REG {}S", w.effects.regen.ceil() as u32), [1.0, 0.52, 0.78]));
+            }
+            if w.effects.fire_res > 0. {
+                tags.push((format!("FIR {}S", w.effects.fire_res.ceil() as u32), [1.0, 0.66, 0.25]));
+            }
+            if w.effects.strength > 0. {
+                tags.push((format!("STR {}S", w.effects.strength.ceil() as u32), [1.0, 0.42, 0.42]));
+            }
+            self.rect(295., 49., 212., 16., [0.06, 0.08, 0.13]);
+            let mut x = 299.;
+            for (lbl, col) in tags {
+                self.text(x, 53., &lbl, col, 0.92);
+                x += lbl.len() as f32 * 5.6 + 6.;
+            }
+        }
         if ui.menu == Menu::None && (!w.bag.enabled || w.bag.active().count > 0) {
             let enc = crate::enchant::active_enchant(w);
             if enc.is_some() {
@@ -1548,6 +1577,11 @@ impl Renderer {
                     121 => "LAVA",
                     122 => "B USE ANVIL",
                     123 => "B USE ENCHANT TABLE",
+                    127 => "B FLIP LEVER ON",
+                    128 => "B FLIP LEVER OFF",
+                    132 if w.bag.active().id == 222 => "B IGNITE TNT",
+                    132 => "TNT - POWER OR FLINT",
+                    133 => "B USE BREWING STAND",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -2213,6 +2247,36 @@ impl Renderer {
                         [0.8, 0.9, 0.95],
                         1.0,
                     );
+                }
+            }
+            Menu::Brew => {
+                self.rect(48., 66., 416., 248., [0.07, 0.08, 0.14]);
+                self.text(66., 82., "BREWING STAND   A BREW   B BACK", [1.; 3], 1.2);
+                self.text(
+                    66.,
+                    104.,
+                    &format!("GLASS BOTTLES: {}   B IN WORLD TO DRINK", w.bag.total(84)),
+                    [0.72, 0.92, 1.0],
+                    1.0,
+                );
+                for (i, r) in crate::alchemy::BREWS.iter().enumerate() {
+                    let y = 134. + i as f32 * 38.;
+                    if i == ui.cursor {
+                        self.rect(62., y - 5., 388., 30., [0.22, 0.18, 0.36]);
+                    }
+                    self.text(
+                        70.,
+                        y,
+                        &format!(
+                            "{}. {} - {} + BOTTLE",
+                            i + 1,
+                            r.name,
+                            crate::bag::name(r.ingredient)
+                        ),
+                        [0.96, 0.96, 1.0],
+                        1.0,
+                    );
+                    self.text(84., y + 13., r.duration, [0.82, 0.90, 0.64], 0.9);
                 }
             }
             Menu::Enchant => {
@@ -3420,6 +3484,8 @@ impl Renderer {
         crate::gates::paint(&mut pixels);
         crate::forge::paint(&mut pixels);
         crate::enchant::paint(&mut pixels);
+        crate::redstone::paint(&mut pixels);
+        crate::alchemy::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3541,7 +3607,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.39   /   ENCHANT", gold, 1.35);
+        self.text(26., 60., "0.40   /   REDSTONE", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();

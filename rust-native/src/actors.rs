@@ -355,11 +355,13 @@ impl World {
         } else if self.creative {
             100
         } else if let Some(t) = tool {
-            t.damage.saturating_add(crate::enchant::melee_bonus(self))
+            t.damage
+                .saturating_add(crate::enchant::melee_bonus(self))
+                .saturating_add(crate::alchemy::strength_bonus(self))
         } else if self.tools[2] > 0 {
-            3
+            3u8.saturating_add(crate::alchemy::strength_bonus(self))
         } else {
-            1
+            1u8.saturating_add(crate::alchemy::strength_bonus(self))
         };
         let damage = if critical && ranged.is_none() && !self.creative {
             ((base_damage as u16 * 3 + 1) / 2).min(100) as u8

@@ -274,6 +274,7 @@ pub fn mining(t: &Tool, id: u8) -> Result<f32, &'static str> {
         56 => (50., Kind::Pick, 3),
         122 => (5., Kind::Pick, 0),
         123 => (5., Kind::Pick, 0),
+        130 | 131 | 133 => (1.5, Kind::Pick, 0),
         17 => (3.5, Kind::Pick, 0),
         5 | 65 => (2., Kind::Axe, 0),
         8 | 9 | 16 | 47..=50 => (2.5, Kind::Axe, 0),

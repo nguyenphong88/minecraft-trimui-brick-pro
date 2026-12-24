@@ -1,5 +1,6 @@
 mod actors;
 mod addons;
+mod alchemy;
 mod assets;
 mod audio;
 mod background_save;
@@ -41,6 +42,7 @@ mod platform;
 mod production;
 mod production_food_data;
 mod realms;
+mod redstone;
 mod registry;
 mod render_policy;
 mod reported_v015;
@@ -130,6 +132,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         greenway::test(&Path::new(&path).join("village"))?;
         forge::test(&Path::new(&path).join("forge"))?;
         enchant::test(&Path::new(&path).join("enchant"))?;
+        redstone::test(&Path::new(&path).join("redstone"))?;
+        alchemy::test(&Path::new(&path).join("alchemy"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -364,7 +368,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.39.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.40.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -967,6 +971,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if enchant_scene.is_some() {
         w = enchant::demo();
     }
+    let redstone_scene = value(&args, "--fixture-redstone");
+    if redstone_scene.is_some() {
+        w = redstone::demo();
+    }
     let start_position = w.player;
     unsafe {
         if SDL_Init(0x20 | 0x200 | 0x1) != 0 {
@@ -1060,6 +1068,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 "furnace" => Menu::Furnace,
                 "anvil" => Menu::Anvil,
                 "enchant" => Menu::Enchant,
+                "brew" => Menu::Brew,
                 _ => Menu::None,
             };
         }
@@ -1087,6 +1096,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if enchant_scene.as_deref() == Some("menu") {
             menu = Menu::Enchant;
             cursor = 2;
+        }
+        if redstone_scene.as_deref() == Some("brew") {
+            menu = Menu::Brew;
+            cursor = 0;
         }
         if let Some(name) = value(&args, "--fixture-v017-trade") {
             cursor = match name.as_str() {
@@ -1909,6 +1922,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         Menu::Trade => 3,
                         Menu::Anvil => 3,
                         Menu::Enchant => 4,
+                        Menu::Brew => 4,
                         Menu::Emotes => 4,
                         Menu::Worlds => 11,
                         Menu::Atlas => highlands::STOPS.len(),
@@ -2341,6 +2355,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 Err(msg) => notify(&mut toast, &mut toast_at, msg),
                             }
                         }
+                        Menu::Brew => match alchemy::brew(&mut w, cursor) {
+                            Ok(msg) => {
+                                notify(&mut toast, &mut toast_at, &format!("BREWED {}", msg));
+                                sound.play(Sound::Craft);
+                                println!("BREW_POTION {}", msg);
+                            }
+                            Err(msg) => {
+                                notify(&mut toast, &mut toast_at, msg);
+                                sound.play(Sound::Denied);
+                            }
+                        },
                         Menu::Enchant => {
                             let res = if cursor < 3 {
                                 if let Some(table) = enchant::nearest_table(&w) {
@@ -2616,6 +2641,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     } else if w.get(x.floor() as i32, y.floor() as i32, z.floor() as i32)
                         == forge::LAVA_BLOCK
                         && !w.creative
+                        && !alchemy::fire_immune(&w)
                     {
                         gates_state.heat -= dt;
                         if gates_state.heat <= 0. {
@@ -2653,6 +2679,20 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     for c in w.tick_fluids(dt) {
                         renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                    }
+                    alchemy::tick_effects(&mut w, dt);
+                    {
+                        let pc = [
+                            w.player[0].floor() as i32,
+                            w.player[1].floor() as i32,
+                            w.player[2].floor() as i32,
+                        ];
+                        if w.get(pc[0], pc[1], pc[2]) == redstone::PLATE {
+                            let (chunks, _) = redstone::update_near(&mut w, pc);
+                            for c in chunks {
+                                renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                            }
+                        }
                     }
                     if w.tick_breath(dt) {
                         sound.play(Sound::Denied);
@@ -2793,6 +2833,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     3.8
                 };
                 let speed = if in_water { speed * 0.55 } else { speed };
+                let speed = speed * alchemy::speed_scale(&w);
                 let speed = if eating.elapsed > 0. {
                     speed * 0.2
                 } else {
@@ -2898,6 +2939,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let eye = [w.player[0], w.player[1] + 1.62, w.player[2]];
                 let aim = world::direction(w.player[3], w.player[4]);
                 let creature = w.actor_target(eye, aim, 3.2);
+                if edge[2] && w.bag.enabled && alchemy::is_potion(w.bag.active().id) {
+                    match alchemy::drink(&mut w) {
+                        Ok(msg) => {
+                            hand_animation.request(hand_animation::Action::Use);
+                            sound.play(Sound::Chirp);
+                            notify(&mut toast, &mut toast_at, msg);
+                            println!("POTION_DRINK {}", msg);
+                        }
+                        Err(e) => {
+                            sound.play(Sound::Denied);
+                            notify(&mut toast, &mut toast_at, e);
+                        }
+                    }
+                    old = keys;
+                    continue;
+                }
                 if edge[2] && w.bag.enabled && matches!(w.bag.active().id, 225..=229) {
                     let id = w.bag.active().id;
                     if id == 229 {
@@ -3211,6 +3268,30 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                     _ => "SHEPHERD JOBSITE",
                                 },
                             );
+                        }
+                    }
+                    if !consumed && keys[2] && edge[2] {
+                        if let Some((msg, chunks)) = redstone::interact(&mut w, p) {
+                            consumed = true;
+                            for c in chunks {
+                                renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                            }
+                            sound.play(if msg.contains("TNT") {
+                                Sound::Hurt
+                            } else {
+                                Sound::Click
+                            });
+                            notify(&mut toast, &mut toast_at, msg);
+                            println!("REDSTONE_ACTION {}", msg);
+                        }
+                    }
+                    if !consumed && w.get(p[0], p[1], p[2]) == alchemy::BREW_BLOCK && keys[2] {
+                        consumed = true;
+                        if edge[2] {
+                            menu = Menu::Brew;
+                            cursor = 0;
+                            sound.play(Sound::Click);
+                            println!("BREW_OPENED");
                         }
                     }
                     if !consumed && w.get(p[0], p[1], p[2]) == enchant::ENCHANT_BLOCK && keys[2] {

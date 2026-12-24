@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.39.0-ALPHA",
-  "native_elf_sha256": "963c0b21f0d0d315a4a0470bac44602a2816366b7868d9ee278f43fe16c31ce6",
+  "baseline_release": "0.40.0-ALPHA",
+  "native_elf_sha256": "dec27e755d9b36fa34c88cdd7356b6562c3dc95a126a81696315a4b8ee49c33c",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -398,6 +398,24 @@
       "SAVE-003": "Save v33 persists BRKENC01 enchantments and creates automatic byte-exact v32 backup."
     },
     "evidence": "reports/v039-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v040": {
+    "changes": {
+      "REDSTONE-001": "Breadth-first Redstone power solver computes exact signal strengths 0..15 across up to 15 dust blocks.",
+      "REDSTONE-002": "Redstone dust connects horizontally and steps up/down 1 block across elevation changes, visually toggling off/lit states.",
+      "REDSTONE-005": "Redstone Torch emits constant power 15 and dynamic point light.",
+      "REDSTONE-006": "Lever toggles ON/OFF via B interaction, driving connected circuits and lamps.",
+      "REDSTONE-007": "Pressure Plate emits power 15 when player or living actor stands on it.",
+      "REDSTONE-016": "Redstone Lamp switches ON/OFF from adjacent power and adds/removes real point light.",
+      "REDSTONE-023": "TNT activates from Redstone power or Flint & Steel.",
+      "COMBAT-014": "TNT explosions carve craters and apply defensive damage cleanly.",
+      "COMBAT-015": "TNT detonation propagates deterministic chain reactions to neighboring TNT blocks (up to 16 per chain).",
+      "CRAFT-020": "Brewing Stand (block 133 / item 239) brews Swiftness, Regeneration, Fire Resistance, and Strength potions from Glass Bottles + ingredients.",
+      "PLAYER-035": "Timed Status Effects (Speed +45%, Regeneration +1 HP/2.5s, Fire Resistance lava immunity, Strength +3 melee) render on HUD and persist in BRKEFX01.",
+      "SAVE-003": "Save v34 persists BRKEFX01 status effects and Redstone/Brewing blocks with automatic byte-exact v33 backup."
+    },
+    "evidence": "reports/v040-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

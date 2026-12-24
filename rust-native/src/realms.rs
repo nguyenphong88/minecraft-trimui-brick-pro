@@ -193,6 +193,7 @@ pub fn generate(slot: u8) -> World {
 pub fn carry(source: &World, target: &mut World) {
     target.gear = source.gear.travel();
     target.enchants = source.enchants.clone();
+    target.effects = source.effects.clone();
     target.bag = source.bag.clone();
     target.grid = source.grid.clone();
     target.inventory = source.inventory;
@@ -208,7 +209,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -225,28 +226,31 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     {
         return Err("CREATURE IN WAY");
     }
-    let id = (active.id
-        - if active.id == 232 || active.id == 231 {
-            109
-        } else if active.id == 224 {
-            105
-        } else if active.id >= 214 {
-            103
-        } else if active.id >= 201 {
-            96
-        } else if active.id >= 177 {
-            82
-        } else if active.id >= 155 {
-            76
-        } else {
-            59
-        }) as u8;
+    let id = match active.id {
+        233 => crate::redstone::DUST_OFF,
+        234 => crate::redstone::TORCH,
+        235 => crate::redstone::LEVER_OFF,
+        236 => crate::redstone::PLATE,
+        237 => crate::redstone::LAMP_OFF,
+        238 => crate::redstone::TNT,
+        239 => crate::alchemy::BREW_BLOCK,
+        232 | 231 => (active.id - 109) as u8,
+        224 => (active.id - 105) as u8,
+        214..=217 => (active.id - 103) as u8,
+        201..=206 => (active.id - 96) as u8,
+        177..=186 => (active.id - 82) as u8,
+        155..=170 => (active.id - 76) as u8,
+        _ => (active.id - 59) as u8,
+    };
     if !w.set(x, y, z, id) {
         return Err("CANNOT PLACE HERE");
     }
     if w.blocked([w.player[0], w.player[1], w.player[2]]) {
         w.set(x, y, z, old);
         return Err("PLAYER IN WAY");
+    }
+    if crate::redstone::is_component(id) {
+        let _ = crate::redstone::update_near(w, p);
     }
     if !w.creative {
         let s = &mut w.bag.slots[w.bag.hotbar as usize];

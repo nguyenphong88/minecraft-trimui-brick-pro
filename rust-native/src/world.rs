@@ -7,7 +7,7 @@ pub const X: i32 = 512;
 pub const Y: i32 = 48;
 pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 33;
+pub const SAVE_VERSION: u32 = 34;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]
@@ -50,6 +50,7 @@ pub struct World {
     pub expanded_legacy: bool,
     pub tags: crate::hatch::Tags,
     pub enchants: crate::enchant::Enchants,
+    pub effects: crate::alchemy::Effects,
     pub actors: Vec<crate::actors::Actor>,
     pub objects: Vec<crate::objects::Object>,
 }
@@ -143,10 +144,10 @@ impl World {
             }
         }
 
-        if matches!(old, 10 | 20 | 75 | 76) {
+        if matches!(old, 10 | 20 | 75 | 76 | 126 | 131) {
             self.lights.retain(|p| *p != [x, y, z]);
         }
-        if matches!(id, 10 | 20 | 75 | 76) && self.lights.len() < 2048 {
+        if matches!(id, 10 | 20 | 75 | 76 | 126 | 131) && self.lights.len() < 2048 {
             self.lights.push([x, y, z]);
         }
         if crate::water::is(old)
@@ -207,6 +208,7 @@ impl World {
             expanded_legacy: false,
             tags: Default::default(),
             enchants: Default::default(),
+            effects: Default::default(),
             actors: Vec::new(),
             objects: Vec::new(),
         }
@@ -610,6 +612,7 @@ impl World {
         data.extend_from_slice(&self.gear.encode().map_err(io::Error::other)?);
         crate::hatch::encode(&self.tags, &mut data)?;
         self.enchants.encode(&mut data)?;
+        self.effects.encode(&mut data)?;
         crate::rift::encode(self, &mut data)?;
         let encode_us = save_at.elapsed().as_micros();
         let hash_at = std::time::Instant::now();
@@ -808,6 +811,11 @@ impl World {
         {
             return Err(invalid());
         }
+        let (effects, end) = if version >= 34 {
+            crate::alchemy::Effects::decode(&data, end)?
+        } else {
+            (Default::default(), end)
+        };
         let (enchants, end) = if version >= 33 {
             crate::enchant::Enchants::decode(&data, end)?
         } else {
@@ -936,8 +944,10 @@ impl World {
                         if version < 5 {
                             13
                         } else {
-                            if version >= 33 {
+                            if version >= 34 {
                                 crate::content::MAX_BLOCK
+                            } else if version == 33 {
+                                123
                             } else if version == 32 {
                                 122
                             } else if version >= 29 {
@@ -1037,6 +1047,7 @@ impl World {
             expanded_legacy,
             tags,
             enchants,
+            effects,
             actors: Vec::new(),
             objects: Vec::new(),
         };

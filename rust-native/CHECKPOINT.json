@@ -1,7 +1,25 @@
 {
-  "version": "0.39.0-ALPHA",
-  "native_elf_sha256": "963c0b21f0d0d315a4a0470bac44602a2816366b7868d9ee278f43fe16c31ce6",
-  "save_version": 33,
+  "version": "0.40.0-ALPHA",
+  "native_elf_sha256": "dec27e755d9b36fa34c88cdd7356b6562c3dc95a126a81696315a4b8ee49c33c",
+  "save_version": 34,
+  "redstone_power_levels": 15,
+  "redstone_components": [
+    "dust",
+    "torch",
+    "lever",
+    "pressure_plate",
+    "lamp",
+    "tnt"
+  ],
+  "tnt_chain_max": 16,
+  "brewing_stand": true,
+  "potions": [
+    "swiftness",
+    "regeneration",
+    "fire_resistance",
+    "strength"
+  ],
+  "effects_record": "BRKEFX01",
   "enchanting_table": true,
   "bookshelf_power_max": 15,
   "enchantments": [
@@ -87,7 +105,7 @@
   "river_hares": 5,
   "cave_beetles": 6,
   "professions": 6,
-  "catalogue_items": 217,
+  "catalogue_items": 228,
   "mod_blocks": 4,
   "mod_items_including_blocks": 8,
   "mod_recipes": 8,
@@ -101,10 +119,10 @@
   "full_Bedrock_parity": false,
   "art": "Original built-in art. Local optional sidecars not included.",
   "status": "READY_FOR_DEVICE_TEST",
-  "report": "reports/v039-final-audit.json",
-  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.39.0-ALPHA.zip",
-  "sha256": "3017db147adfe0f58b332547993e7740376fc02a1d62e5e56c400329e8afa94a",
+  "report": "reports/v040-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.40.0-ALPHA.zip",
+  "sha256": "cd4a62955280c5cd8b001f60bef8b3238dc403ce7f266e38569f69e324f209f9",
   "checks": 11,
-  "captured_frames": 18,
+  "captured_frames": 20,
   "sd_writes": false
 }

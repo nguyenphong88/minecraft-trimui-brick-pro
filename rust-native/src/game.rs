@@ -22,6 +22,7 @@ pub enum Menu {
     Furnace,
     Anvil,
     Enchant,
+    Brew,
     Sleep,
 }
 pub struct UiState<'a> {
@@ -250,6 +251,13 @@ impl World {
             119 | 120 => 224,
             122 => 231,
             123 => 232,
+            124 | 125 => 233,
+            126 => 234,
+            127 | 128 => 235,
+            129 => 236,
+            130 | 131 => 237,
+            132 => 238,
+            133 => 239,
             45 | 46 => 38,
             1 => 2,
             3 => 12,
@@ -264,6 +272,9 @@ impl World {
         }
         if !self.set(p[0], p[1], p[2], if id == 46 { 23 } else { 0 }) {
             return Err("CANNOT MINE HERE");
+        }
+        if crate::redstone::is_component(id) {
+            let _ = crate::redstone::update_near(self, p);
         }
         if !self.creative {
             if drop >= 64 {
@@ -577,7 +588,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

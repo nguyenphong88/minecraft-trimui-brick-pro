@@ -86,7 +86,9 @@ impl World {
         for y in 1..Y {
             for z in 0..Z {
                 for x in 0..X {
-                    if matches!(self.get(x, y, z), 10 | 20 | 75 | 76) && self.lights.len() < 2048 {
+                    if matches!(self.get(x, y, z), 10 | 20 | 75 | 76 | 126 | 131)
+                        && self.lights.len() < 2048
+                    {
                         self.lights.push([x, y, z]);
                     }
                     // A stable source only spreads down or sideways. Do not seed the whole ocean.

@@ -12,7 +12,7 @@ pub struct ItemDef {
     pub stack_limit: u16,
     pub max_wear: u16,
 }
-pub const BLOCK_KEYS: [&str; 124] = [
+pub const BLOCK_KEYS: [&str; 134] = [
     "brickrust:air",
     "brickrust:grass",
     "brickrust:dirt",
@@ -137,8 +137,18 @@ pub const BLOCK_KEYS: [&str; 124] = [
     "brickrust:lava",
     "brickrust:anvil",
     "brickrust:enchanting_table",
+    "brickrust:redstone_dust_off",
+    "brickrust:redstone_dust_on",
+    "brickrust:redstone_torch",
+    "brickrust:lever_off",
+    "brickrust:lever_on",
+    "brickrust:pressure_plate",
+    "brickrust:redstone_lamp_off",
+    "brickrust:redstone_lamp_on",
+    "brickrust:tnt",
+    "brickrust:brewing_stand",
 ];
-pub const ITEMS: [ItemDef; 217] = [
+pub const ITEMS: [ItemDef; 228] = [
     ItemDef {
         id: ItemId(1),
         key: "brickrust:grass",
@@ -1439,6 +1449,72 @@ pub const ITEMS: [ItemDef; 217] = [
         id: ItemId(232),
         key: "brickrust:enchanting_table",
         stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(233),
+        key: "brickrust:redstone_dust",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(234),
+        key: "brickrust:redstone_torch",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(235),
+        key: "brickrust:lever",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(236),
+        key: "brickrust:pressure_plate",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(237),
+        key: "brickrust:redstone_lamp",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(238),
+        key: "brickrust:tnt",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(239),
+        key: "brickrust:brewing_stand",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(243),
+        key: "brickrust:potion_speed",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(244),
+        key: "brickrust:potion_regen",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(245),
+        key: "brickrust:potion_fire_res",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(246),
+        key: "brickrust:potion_strength",
+        stack_limit: 1,
         max_wear: 0,
     },
 ];

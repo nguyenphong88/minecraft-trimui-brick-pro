@@ -34,6 +34,29 @@ pub fn name(id: u16) -> Option<&'static str> {
     if id == 230 {
         return Some("LAVA BUCKET");
     }
+    if (243..=246).contains(&id) {
+        return Some(
+            [
+                "SWIFTNESS POTION",
+                "REGEN POTION",
+                "FIRE RESIST POTION",
+                "STRENGTH POTION",
+            ][(id - 243) as usize],
+        );
+    }
+    if (233..=239).contains(&id) {
+        return Some(
+            [
+                "REDSTONE DUST",
+                "REDSTONE TORCH",
+                "LEVER",
+                "PRESSURE PLATE",
+                "REDSTONE LAMP",
+                "TNT",
+                "BREWING STAND",
+            ][(id - 233) as usize],
+        );
+    }
     if id == 232 {
         return Some("ENCHANT TABLE");
     }
@@ -174,6 +197,12 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
+    if (243..=246).contains(&id) {
+        return Some([(112 + (id as usize - 243) * 16) as f32, 432.]);
+    }
+    if (233..=239).contains(&id) {
+        return Some([((id as usize - 233) * 16) as f32, 432.]);
+    }
     if (222..=232).contains(&id) {
         return Some([((id - 222) * 16) as f32, 400.]);
     }
