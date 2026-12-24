@@ -26,6 +26,8 @@ extern "C" {
 }
 #[derive(Clone, Copy)]
 pub enum Sound {
+    Low,
+    Chirp,
     Dig,
     Place,
     Craft,
@@ -88,6 +90,8 @@ impl Mixer {
             Sound::StepGrass => (130., 0.075, 0.9, 0.08),
             Sound::StepStone => (300., 0.055, 0.3, 0.08),
             Sound::StepWood => (210., 0.08, 0.4, 0.08),
+            Sound::Low => (126., 0.32, 0.05, 0.14),
+            Sound::Chirp => (780., 0.085, 0.1, 0.09),
             Sound::Hit => (95., 0.13, 0.8, 0.17),
         };
         let i = self

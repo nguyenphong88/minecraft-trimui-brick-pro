@@ -1,0 +1,62 @@
+{
+  "version": "0.33.0-ALPHA",
+  "native_elf_sha256": "a4c5a39c5e094f4f484b843d00783008b9caae2dcae89a1f30b2e7392f3302d5",
+  "save_version": 27,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 6,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 206,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v033-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.33.0-ALPHA.zip",
+  "sha256": "7c41ea0de6a1f990c878b65afece008462bbefd9305ab15d1c2d2c9827ba7472",
+  "checks": 16,
+  "captured_frames": 19,
+  "sd_writes": false,
+  "features": [
+    "Four directional buildings, supplies and 25 initial actors",
+    "Per-world BRMOD1 configurable content, 32 actor capacity",
+    "v26 backups, incremental autosave and complete exit commit"
+  ],
+  "physical_performance": "NOT TESTED"
+}

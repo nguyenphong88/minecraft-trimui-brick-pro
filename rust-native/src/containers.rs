@@ -193,6 +193,7 @@ pub struct Furnace {
 pub(crate) fn smelt(id: u16) -> Option<u16> {
     match id {
         44 => Some(37),
+        125 => Some(85),
         5 => Some(92),
         12 => Some(3),
         4 => Some(51),
@@ -202,6 +203,8 @@ pub(crate) fn smelt(id: u16) -> Option<u16> {
         93 => Some(94),
         95 => Some(96),
         76 => Some(89),
+        193 => Some(194),
+        198 => Some(213),
         _ => None,
     }
 }

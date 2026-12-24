@@ -5,6 +5,35 @@ use std::{
     path::{Path, PathBuf},
 };
 pub fn slot_path(data: &Path, slot: u8) -> PathBuf {
+    if slot >= 27 {
+        return data.join(format!(
+            "world-{}-{}.bin",
+            slot % 3 + 1,
+            match slot / 3 {
+                9 => "nether",
+                10 => "end",
+                11 => "sift",
+                _ => "invalid",
+            }
+        ));
+    }
+    if slot >= 24 {
+        return data.join(format!("world-{}-crossroads.bin", slot % 3 + 1));
+    }
+    if slot >= 9 {
+        return data.join(format!(
+            "world-{}-district-{}.bin",
+            slot % 3 + 1,
+            slot / 3 - 2
+        ));
+    }
+    if slot >= 3 {
+        return data.join(format!(
+            "world-{}-{}.bin",
+            slot % 3 + 1,
+            if slot < 6 { "ember" } else { "frost" }
+        ));
+    }
     if slot == 0 {
         data.join("world.bin")
     } else {
@@ -21,7 +50,7 @@ pub fn active(data: &Path) -> io::Result<u8> {
         .trim()
         .parse::<u8>()
         .map_err(|_| io::Error::other("invalid active world setting; saves preserved"))?;
-    if n > 2 {
+    if n > 35 || n >= 3 && !slot_path(data, n).is_file() {
         return Err(io::Error::other(
             "invalid active world setting; saves preserved",
         ));
@@ -29,16 +58,42 @@ pub fn active(data: &Path) -> io::Result<u8> {
     Ok(n)
 }
 pub fn switch(data: &Path, current: u8, w: &mut World, target: u8) -> io::Result<World> {
-    if target > 2 {
+    if target > 35
+        || current > 35
+        || (current >= 27 && target >= 27)
+        || ((target >= 3 || current >= 3) && target % 3 != current % 3)
+    {
         return Err(io::Error::other("invalid world slot"));
     }
     w.save(&slot_path(data, current))?;
     let path = slot_path(data, target);
+    if current >= 27 && !path.is_file() {
+        return Err(io::Error::other("missing region"));
+    }
+    if !path.try_exists()?
+        && (path.with_extension("pages").try_exists()?
+            || path.with_extension("tmp").try_exists()?)
+    {
+        return Err(io::Error::other("orphaned dimension save"));
+    }
     let mut next = if path.exists() {
         World::load(&path)?
     } else {
-        World::generate(4040 + target as u64 * 7919)
+        crate::realms::generate(target)
     };
+    if target >= 3 && next.seed != crate::realms::seed(target) {
+        return Err(io::Error::other("realm seed mismatch"));
+    }
+    if target >= 3 || current >= 3 {
+        if target < 3 && !path.exists() {
+            return Err(io::Error::other("surface missing"));
+        }
+        crate::realms::carry(w, &mut next);
+    }
+    if current >= 27 || target >= 27 {
+        crate::lobby::ready(&mut next, false)?;
+        crate::rift::arrive(&mut next, w, current, target)?;
+    }
     next.save(&path)?;
     let temp = data.join("active-world.tmp");
     let mut f = fs::File::create(&temp)?;
@@ -48,6 +103,7 @@ pub fn switch(data: &Path, current: u8, w: &mut World, target: u8) -> io::Result
     fs::rename(temp, data.join("active-world.txt"))?;
     #[cfg(unix)]
     fs::File::open(data)?.sync_all()?;
+    crate::lobby::remember(data, target);
     Ok(next)
 }
 pub fn self_test(dir: &Path) -> io::Result<()> {

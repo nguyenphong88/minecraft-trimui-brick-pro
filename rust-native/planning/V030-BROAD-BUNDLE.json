@@ -1,0 +1,54 @@
+{
+  "version": "0.30.0-ALPHA",
+  "native_elf_sha256": "01ff818166b2613684bead9617ae191fb6afa7f8a54b9490186bf323db61aec0",
+  "save_version": 24,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds"
+  ],
+  "district_actor_capacity": 24,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 177,
+  "added_blocks": 0,
+  "added_items_including_blocks": 0,
+  "additional_recipes": 0,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v030-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.30.0-ALPHA.zip",
+  "sha256": "68a76692cd02ce94de6f9a17042fa531fb3519e2a6a055934c5c98952f3ceacd",
+  "checks": 14,
+  "captured_frames": 15,
+  "sd_writes": false,
+  "features": [
+    "Catalog tabs and on-screen keyboard search",
+    "Creative copy with durability preserved",
+    "Craftable and ingredient filters, batches of up to 16",
+    "Single and paired chest sorting and matching storage with hotbar protection"
+  ],
+  "physical_performance": "NOT TESTED"
+}

@@ -5,7 +5,7 @@ use crate::{
 use std::{fs, io, path::Path};
 pub fn self_test(dir: &Path) -> io::Result<()> {
     fs::create_dir_all(dir)?;
-    assert_eq!([X, Y, Z], [384, 48, 384]);
+    assert_eq!([X, Y, Z], [512, 48, 512]);
     let seed = dir.join("actual-v15.bin");
     let original = fs::read(&seed)?;
     let mut old = World::load(&seed)?;
@@ -52,7 +52,7 @@ pub fn self_test(dir: &Path) -> io::Result<()> {
         u32::from_le_bytes(encoded[24..28].try_into().unwrap()) as usize,
         World::index(191, 20, 191)
     );
-    println!("V020_WORLD384_SAVECURRENT_ACTUAL_V15_ALL_VOXELS_BYTEBACKUP_TYPED_STATE_FAR_EDIT_FLUID_REINDEX_PASS");
+    println!("V020_WORLD512_SAVECURRENT_ACTUAL_V15_ALL_VOXELS_BYTEBACKUP_TYPED_STATE_FAR_EDIT_FLUID_REINDEX_PASS");
     crate::chest_pair::self_test(dir)?;
     let mut w = crate::v010::arena();
     w.enable_life();

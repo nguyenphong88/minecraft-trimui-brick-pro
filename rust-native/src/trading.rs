@@ -5,7 +5,7 @@ use crate::{
 };
 pub const EMERALD: u16 = 39;
 pub const LEGACY_BYTES: usize = 109;
-pub const BYTES: usize = 377;
+pub const BYTES: usize = 29 + 29 * crate::actors::MAX_ACTORS;
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct Trader {
     pub xp: u16,
@@ -26,7 +26,7 @@ pub struct Economy {
     pub day: u32,
     pub clock: f32,
     pub scan: f32,
-    pub traders: [Trader; 12],
+    pub traders: [Trader; crate::actors::MAX_ACTORS],
 }
 impl Default for Economy {
     fn default() -> Self {
@@ -35,7 +35,7 @@ impl Default for Economy {
             day: 0,
             clock: 0.,
             scan: 0.,
-            traders: [Trader::default(); 12],
+            traders: [Trader::default(); crate::actors::MAX_ACTORS],
         }
     }
 }
@@ -81,6 +81,9 @@ pub fn profession_name(p: u8) -> &'static str {
         1 => "TOOLSMITH",
         2 => "FLETCHER",
         3 => "SHEPHERD",
+        4 => "BAKER",
+        5 => "MASON",
+        6 => "HERBALIST",
         _ => "UNEMPLOYED",
     }
 }
@@ -89,6 +92,9 @@ pub fn job_profession(id: u8) -> u8 {
         47 => 1,
         48 => 2,
         49 => 3,
+        95 => 4,
+        96 => 5,
+        97 => 6,
         _ => 0,
     }
 }
@@ -105,6 +111,21 @@ pub fn offers(t: &Trader) -> Option<[Offer; 3]> {
             }
             a
         }
+        4 => [
+            offer(66, 8, 39, 1, 0, 3, 12, 0),
+            offer(39, 1, 175, 3, 0, 2, 8, 0),
+            offer(39, 1, 173, 4, 0, 3, 8, 10),
+        ],
+        6 => [
+            offer(66, 5, 187, 6, 0, 6, 12, 0),
+            offer(39, 1, 188, 4, 0, 4, 8, 0),
+            offer(39, 2, 191, 1, 0, 2, 8, 10),
+        ],
+        5 => [
+            offer(12, 12, 39, 1, 0, 3, 12, 0),
+            offer(39, 1, 161, 6, 0, 2, 8, 0),
+            offer(171, 1, 81, 4, 0, 3, 8, 10),
+        ],
         2 => [
             offer(15, 32, 39, 1, 0, 2, 16, 0),
             offer(39, 1, 36, 16, 0, 1, 12, 0),
@@ -141,7 +162,7 @@ impl Economy {
                 }
             }
 
-            if t.profession > 3
+            if t.profession > 6
                 || t.choice > 1
                 || t.xp > 10000
                 || t.restocks > 2
@@ -177,7 +198,7 @@ impl Economy {
             && (self.day != 0
                 || self.clock != 0.
                 || self.scan != 0.
-                || self.traders != [Trader::default(); 12])
+                || self.traders != [Trader::default(); crate::actors::MAX_ACTORS])
         {
             return Err("disabled economy state");
         }
@@ -244,10 +265,10 @@ impl Economy {
             e.validate()?;
             return Ok(e);
         }
-        if b.len() != BYTES
+        if ![BYTES, 725, 377].contains(&b.len())
             || &b[..8] != b"BRKTRD02"
             || b[8] > 1
-            || hash(&b[..BYTES - 8]) != u64::from_le_bytes(b[BYTES - 8..].try_into().unwrap())
+            || hash(&b[..b.len() - 8]) != u64::from_le_bytes(b[b.len() - 8..].try_into().unwrap())
         {
             return Err("invalid economy codec");
         }
@@ -258,7 +279,7 @@ impl Economy {
             scan: f32::from_le_bytes(b[17..21].try_into().unwrap()),
             ..Self::default()
         };
-        for i in 0..12 {
+        for i in 0..(b.len() - 29) / 29 {
             let p = 21 + i * 29;
             if b[p + 8] > 1 || b[p + 10] > 1 {
                 return Err("invalid trader flags");
@@ -422,7 +443,7 @@ impl World {
         if sense {
             self.economy.scan = 0.5;
         }
-        for i in 0..self.actors.len().min(12) {
+        for i in 0..self.actors.len().min(crate::actors::MAX_ACTORS) {
             let a = self.actors[i].clone();
             if a.kind != 2 {
                 continue;
@@ -498,10 +519,9 @@ impl World {
                 self.economy.traders[i].cooldown = 10.;
                 continue;
             }
-            let threatened = self
-                .actors
-                .iter()
-                .any(|b| b.health > 0 && b.kind == 3 && crate::mobs::distance(b.pos, a.pos) < 8.);
+            let threatened = self.actors.iter().any(|b| {
+                b.health > 0 && matches!(b.kind, 3 | 8) && crate::mobs::distance(b.pos, a.pos) < 8.
+            });
             if let Some(q) = target {
                 let job = t.job.unwrap();
                 let visible = self.visible(

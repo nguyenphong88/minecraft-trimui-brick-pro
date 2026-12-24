@@ -117,3 +117,67 @@ pub fn emote_contract() {
     }
     println!("BRICKRUST_DPAD_CARDINAL_EMOTE_MAPPING_PASS");
 }
+
+// Stock's SDL joystick reports LX, LY, LT, RX, RY, RT. Unpressed triggers are -32768.
+// Only use these if they don't overlap explicitly configured sticks.
+pub fn xbox_axes(m: &Mapping, axes: i32) -> bool {
+    axes >= 6 && [m.move_x, m.move_y, m.look_x, m.look_y] == [0, 1, 3, 4]
+}
+#[derive(Default)]
+pub struct Triggers {
+    held: [bool; 2],
+    ready: [bool; 2],
+}
+impl Triggers {
+    pub fn read(&mut self, enabled: bool, values: [f32; 2]) -> [bool; 2] {
+        for (i, v) in values.into_iter().enumerate() {
+            if !enabled {
+                self.held[i] = false;
+                self.ready[i] = false
+            } else if v <= 0.08 {
+                self.held[i] = false;
+                self.ready[i] = true
+            } else if self.ready[i] && v >= 0.32 {
+                self.held[i] = true;
+            }
+        }
+        self.held
+    }
+}
+pub fn play_keys(
+    keys: &mut [bool; 15],
+    triggers: [bool; 2],
+    mouse: u32,
+    keyboard_mine: bool,
+    keyboard_use: bool,
+) -> bool {
+    let sneak = keys[2];
+    keys[14] |= keys[1] && mouse & 1 == 0 && !keyboard_mine;
+    keys[1] = triggers[1] || mouse & 1 != 0 || keyboard_mine;
+    keys[2] = triggers[0] || mouse & 4 != 0 || keyboard_use;
+    sneak && mouse & 4 == 0 && !keyboard_use
+}
+pub fn controls_test() {
+    let mut pad = Triggers::default();
+    assert_eq!(pad.read(true, [1., 1.]), [false, false]);
+    assert_eq!(pad.read(true, [-1., -1.]), [false, false]);
+    assert_eq!(pad.read(true, [1., -1.]), [true, false]);
+    assert_eq!(pad.read(true, [0.20, 1.]), [true, true]);
+    assert_eq!(pad.read(false, [1., 1.]), [false, false]);
+    assert_eq!(pad.read(true, [1., 1.]), [false, false]);
+    for i in 0..16 {
+        let mut k = [false; 15];
+        for n in 0..4 {
+            k[n] = i & (1 << n) != 0
+        }
+        for t in [[false, false], [true, false], [false, true], [true, true]] {
+            let mut input = k;
+            assert_eq!(play_keys(&mut input, t, 0, false, false), k[2]);
+            assert_eq!(
+                [input[0], input[1], input[2], input[3], input[14]],
+                [k[0], t[1], t[0], k[3], k[1]]
+            );
+        }
+    }
+    println!("V034_XBOX_TRIGGERS_64_CHORDS_NEUTRAL_MENU_GUARD_PASS");
+}

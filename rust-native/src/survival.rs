@@ -1,8 +1,20 @@
 pub fn food_profile(id: u16) -> Option<(u8, f32)> {
-    if let Some(p) = crate::production::food(id) {
+    if let Some(it)=crate::addons::item(id){return (it.food>0).then_some((it.food,it.food as f32*0.8))}if let Some(p) = crate::production::food(id) {
         return Some(p);
     }
     Some(match id {
+        194 => (4, 4.),
+        195 => (2, 1.),
+        197 | 198 => (2, 1.2),
+        199 => (6, 7.),
+        200 => (6, 5.),
+        207 => (7, 8.),
+        208 => (5, 5.),
+        209 => (6, 6.),
+        210 => (6, 7.),
+        211 => (9, 12.),
+        212 => (3, 3.),
+        213 => (4, 4.),
         30 | 73 => (3, 1.8),
         67 | 89 => (5, 6.),
         74 => (8, 12.8),
@@ -10,6 +22,14 @@ pub fn food_profile(id: u16) -> Option<(u8, f32)> {
         76 => (1, 0.6),
         77 => (1, 1.2),
         79 => (2, 1.2),
+        187 => (1, 0.6),
+        188 => (4, 5.),
+        189 => (8, 10.),
+        192 => (7, 8.),
+        172 => (7, 8.),
+        173 => (5, 4.),
+        174 => (8, 10.),
+        175 => (6, 7.),
         _ => return None,
     })
 }
@@ -115,7 +135,7 @@ impl Eating {
             self.cancel();
             return Ok(false);
         }
-        if w.hunger.food >= 20 {
+        if w.hunger.food >= 20 && !matches!(w.bag.active().id, 195 | 208) {
             self.cancel();
             return Err("NOT HUNGRY");
         }
@@ -141,7 +161,7 @@ impl World {
         if self.creative || !self.bag.enabled {
             return Err("SURVIVAL FOOD ONLY");
         }
-        if self.hunger.food >= 20 {
+        if self.hunger.food >= 20 && !matches!(self.bag.active().id, 195 | 208) {
             return Err("NOT HUNGRY");
         }
         let s = self.bag.active();
@@ -156,6 +176,14 @@ impl World {
         let (food, saturation) = food_profile(s.id).unwrap();
         self.hunger.food = (self.hunger.food + food).min(20);
         self.food_side_effect(s.id);
+        if matches!(s.id, 195 | 208) {
+            self.food_state.remaining = 0.;
+            self.bag.slots[i] = Stack {
+                id: 84,
+                count: 1,
+                wear: 0,
+            };
+        }
         self.hunger.saturation = (self.hunger.saturation + saturation).min(self.hunger.food as f32);
         self.sync_bag();
         self.dirty = true;

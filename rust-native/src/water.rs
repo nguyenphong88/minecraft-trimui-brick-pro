@@ -86,8 +86,20 @@ impl World {
         for y in 1..Y {
             for z in 0..Z {
                 for x in 0..X {
-                    if matches!(self.get(x, y, z), 10 | 20) && self.lights.len() < 2048 {
+                    if matches!(self.get(x, y, z), 10 | 20 | 75 | 76) && self.lights.len() < 2048 {
                         self.lights.push([x, y, z]);
+                    }
+                    // A stable source only spreads down or sideways. Do not seed the whole ocean.
+                    if self.get(x, y, z) == 23
+                        && ![(0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
+                            .iter()
+                            .any(|&(dx, dy, dz)| {
+                                let (a, b, c) = (x + dx, y + dy, z + dz);
+                                World::inside(a, b, c)
+                                    && (self.get(a, b, c) == 0 || washable(self.get(a, b, c)))
+                            })
+                    {
+                        continue;
                     }
                     if is(self.get(x, y, z)) || self.get(x, y, z) == 46 {
                         self.fluid.around([x, y, z])

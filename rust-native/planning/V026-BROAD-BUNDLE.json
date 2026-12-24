@@ -1,0 +1,38 @@
+{
+  "version": "0.26.0-ALPHA",
+  "native_elf_sha256": "ee4aec3f05aadc07b27449fe16c7741ef67c2c19a30de0ff33d3aa5e63125063",
+  "save_version": 21,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "catalogue_items": 125,
+  "added_blocks": 12,
+  "added_items_including_blocks": 15,
+  "additional_recipes": 7,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v026-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.26.0-ALPHA.zip",
+  "sha256": "0ad10d438180bef4f0f84cd1f4167fef6a4cc6cf99ad69913a905e068aa6d2e1",
+  "checks": 13,
+  "captured_frames": 33,
+  "sd_writes": false,
+  "features": [
+    "two persistent dimensions per slot",
+    "12 new block types and 15 catalogue entries",
+    "seven new recipes and portable ore finder",
+    "bait steering for sheep, pigs and chickens",
+    "nearby covered bed seeking",
+    "sky and weather cycle, snow, ash, rain"
+  ],
+  "physical_performance": "NOT TESTED"
+}

@@ -1,0 +1,45 @@
+{
+  "version": "0.28.0-ALPHA",
+  "native_elf_sha256": "d58da56f3a9b088bb3ddf3bff5acaf47ef4281b428f0664b967674a96d2f38f2",
+  "save_version": 23,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast"
+  ],
+  "district_actor_capacity": 24,
+  "village_population": 8,
+  "professions": 5,
+  "catalogue_items": 163,
+  "added_blocks": 18,
+  "added_items_including_blocks": 24,
+  "additional_recipes": 21,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v028-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.28.0-ALPHA.zip",
+  "sha256": "db037d7aad17d1e5d9e4d577464d659c8574a6b9574309383dd11af794874a1b",
+  "checks": 12,
+  "captured_frames": 19,
+  "sd_writes": false,
+  "features": [
+    "three persistent 384 x 384 districts per world",
+    "eight homes, supply chests, forty crop plants",
+    "five professions, baker and mason added",
+    "up to 24 actors in each district",
+    "24 catalogue entries including 18 blocks. 21 recipes and a travel map."
+  ],
+  "physical_performance": "NOT TESTED"
+}

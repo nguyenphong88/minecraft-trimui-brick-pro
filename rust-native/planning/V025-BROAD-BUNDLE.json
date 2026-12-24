@@ -1,0 +1,31 @@
+{
+  "version": "0.25.0-ALPHA",
+  "native_elf_sha256": "ba10c4d094bf7acc8b1300d84436c44ae7cbdd412398e8e8e1e170cc01e8260b",
+  "save_version": 20,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v025-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.25.0-ALPHA.zip",
+  "sha256": "62781dfa6e168e78bc03c3e2ff926574a32b7332644ba54efc97b4511c13695e",
+  "checks": 13,
+  "captured_frames": 42,
+  "sd_writes": false,
+  "features": [
+    "bounded fixed 20 Hz world ticks",
+    "gold and diamond veins in new terrain",
+    "raw gold smelting",
+    "shared tool tier checks, original wear retained",
+    "peel logs, make trails and till trails",
+    "grid repair and preview",
+    "restore staged drops and rollback on full item pool",
+    "native tool icons and third person avatar without optional packs"
+  ],
+  "physical_performance": "NOT TESTED"
+}

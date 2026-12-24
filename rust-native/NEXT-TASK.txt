@@ -1,0 +1,1 @@
+0.37 ready on E. Check SD report. Test door frame time, inventory layout and pet persistence. See reports/v037-final-audit.json. Keep all personal data.

@@ -1,0 +1,375 @@
+{
+  "baseline_release": "0.37.0-ALPHA",
+  "native_elf_sha256": "22fefd0a75d2b13069fc0d9af6e1484e32ff32bbc77e8067a0f049107843f3de",
+  "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
+  "full_Bedrock_parity": false,
+  "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
+  "current_features": [
+    {
+      "domain": "inventory_containers",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "36bag/9hotbar/cursor/quickmove/chest27+paired54/furnace3/save17;native15fuels10smelts,38visiblecraftrecipes;noXP/hopper/smoker/blast",
+      "native_evidence": "planning/V022-BROAD-BUNDLE.json;reports/v022-production-contract.json;fullcandidateQA pending",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "player_survival",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "NativeHP/fall/air/bed/hunger/saturation/deathdrops;15foodprofiles including6newgeneratedprofiles,HungerI30s+persistRNG;armor/effects/generalplayerphysics anddifficulty remainpartial",
+      "native_evidence": "private/bedrock-v022/production-arm64/result.json;reports/v022-core-arm64.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "models_animation",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Nguá»“n geometry/skin, pig/sheep fixes vÃ  scale cÃ³ báº±ng chá»©ng; controllers/Molang/variants/attachable cÃ²n thiáº¿u.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "render_weather_audio",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "MÆ°a3D/roof/shelterednoise vÃ  native lighting cÃ³ fixture; full lighting/audio/weather fidelity chÆ°a Ä‘áº¡t.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "block_fluid_farming",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Subset block/source/flow/bucket/bottomslab; fullblockstates/lava/ticks/farming cÃ²n thiáº¿u.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "world_generation",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Finite192x48x192 customterrain; streaming/same-seedBedrock/biomes/structures/dimensions chÆ°a cÃ³.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "AI_entities",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Cap12 vÃ  nativegoal subset; source-looking mobs khÃ´ng Ä‘á»“ng nghÄ©a fullAI/species lifecycle.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "redstone_progression",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Full redstone/progression/Nether/End chÆ°a cÃ³.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    },
+    {
+      "domain": "format_addons_network_services",
+      "baseline_state": "NATIVE_SUBSET_OR_MISSING",
+      "detail": "Savev8 riÃªng; Bedrockworldformat/addonAPI/multiplayer/services chÆ°a cÃ³ báº±ng chá»©ng tÆ°Æ¡ng thÃ­ch.",
+      "native_evidence": "reports/v012-final-audit.json",
+      "source_data_evidence": "reports/v012-source-contract.json",
+      "runtime_Bedrock_comparison": "NOT TESTED",
+      "physical_0_12": "NOT TESTED",
+      "full_parity_accepted": false
+    }
+  ],
+  "roadmap": "planning/BEDROCK-ROADMAP.json",
+  "previous_baseline_release": "0.12.0-ALPHA",
+  "release_delta_v013": {
+    "scope": "Consolidated native inventory/registry test preview; not completedBundleA",
+    "features": [
+      "quickmove hotbar9/inventory27 with partial/full safeguards",
+      "gather cursor sameID+wear",
+      "damaged tool durability bars",
+      "Creative37items/36perpage from registry,coal/stick included",
+      "strict unknownitem/wear guards andtypedIDbridge",
+      "sleepcancel stale toast fixed; inherits0.12visual/gameplay"
+    ],
+    "report": "reports/v013-analysis.json",
+    "physical_v013": "NOT TESTED",
+    "full_Bedrock_parity": false
+  },
+  "release_delta_v014": {
+    "features": [
+      "HoldB1.6s consumes only selected meat on completion; release/slot switch/menu cancel",
+      "Food/saturation/exhaustion persists atomically; no direct meat->HP",
+      "Native fixedNormal regen/starve4sec; sprint cutofffood6; walking0/sprint0.1/swim0.01/jump0.05/sprintjump0.2/mine0.005 exhaustion",
+      "WorkbenchB opens recipebook; object interactions take precedence over food/bucket",
+      "13visible standardcost/countrecipes; outputspace preview; atomic rollback on fullbag",
+      "Door2halves open/close/save; bedheadroom/cancel/morning and no free food refill regression"
+    ],
+    "report": "reports/v014-analysis.json",
+    "save_version": 9,
+    "physical_TG4040": "NOT TESTED",
+    "full_Bedrock_parity": false
+  },
+  "release_delta_v015": {
+    "scope": "54sceneconsolidatedtest, notfullBedrock",
+    "features": [
+      "Realpersistent2x2/3x3craftgrid9input+result,13sourcecheckedpatterns/translation/mirror",
+      "Cursorinputsplit/stack,atomicresult-to-cursor/bag,inventoryfullrollback",
+      "Dpadspatialnavigation;Bobjectprompts;workbenchopensgrid,Lrecipebook",
+      "GridpersistedBRKGRID1/savev10;actualv9bytebackup",
+      "Torch/plantwaterwash,leafopaqueocclusionfix,open-doorpanelcollision",
+      "Headshortest-anglewrap/bodyturnrate;sourcefoldedvillagerarms;sourcebedlegUV"
+    ],
+    "save_version": 10,
+    "physical": "NOT TESTED",
+    "remaining": "realtrades/profession,currency,containerslots,mobpathfinding,fullwater/bedvisualparity"
+  },
+  "save_version": 12,
+  "latest_release_report": "reports/package-v017.json",
+  "physical_0_16": "NOT TESTED",
+  "physical_0_17": "NOT TESTED",
+  "latest_native_scope": "9sameELFgroups75captures/25sourcechecksPASS;physical0.22NOTTESTED",
+  "native_core_registry": "88typeditems,sourcekeybridge8newitems;fullnamespacedblock/item/state registry NOT COMPLETE",
+  "current_save_version": 17,
+  "candidate_release": null,
+  "candidate_evidence": "CHECKPOINT-v023-WORKING.json",
+  "checklist": "planning/BEDROCK-CHECKLIST.html",
+  "overall_progress_percent": null,
+  "counts_are_not_parity_percent": true,
+  "current_native_release_evidence": "CHECKPOINT-v024-READY.json",
+  "physical_0_23": "USER_LOG_VERIFIED exactELF45fb; TG4040PowerVRGE8300/#913, mostly30FPS withautosavestalls; notfullacceptance",
+  "v023_native_additions": {
+    "items": 21,
+    "recipes": 21,
+    "tools_total": 25,
+    "evidence": [
+      "reports/v023-core-arm64.json",
+      "reports/v023-tools-contract.json",
+      "private/bedrock-v023/tools-arm64/result.json"
+    ],
+    "limits": [
+      "Legacy240/241/242/90durability retained for save compatibility",
+      "Copper and netherite not implemented",
+      "Mining hardness fallback partial; no enchantments underwater penalties or harvesting without correct pick",
+      "Shovel path/axe strip secondary actions missing",
+      "No original runtime oracle; physical TG4040 NOT TESTED"
+    ]
+  },
+  "physical_0_24": "NOT TESTED",
+  "v024_native_additions": {
+    "new_item_count": 0,
+    "new_persistent_leaf_state": 62,
+    "save_version": 19,
+    "features": [
+      "boundedbackgroundautosave",
+      "waterfog/continuousvolume",
+      "leafdecay",
+      "range5",
+      "grassnodropmessage",
+      "Glowstonelabel"
+    ],
+    "evidence": [
+      "reports/v024-async-save-arm64.json",
+      "reports/v024-foliage-arm64.json",
+      "private/bedrock-v024/environment-arm64/result.json"
+    ],
+    "limits": [
+      "legacy6placedflagunknown",
+      "nativeleafRNG/timingsubset",
+      "plainsfogonly",
+      "physical0.24NOTTESTED"
+    ]
+  },
+  "v025": {
+    "changes": {
+      "WORLD-010": "Fresh worlds have seeded gold and gem veins. Loaded terrain is preserved.",
+      "CRAFT-012": "Repair by combining two worn tools of the same ID. Cursor, blocked output, saved wear and hidden cells checked.",
+      "BLOCK-009": "Tier checks, active slot wear, break on last use and drop transaction rollback. Legacy maximum wear preserved.",
+      "FARM-019": "B with axe peels logs, which still support leaves.",
+      "FARM-020": "B with shovel makes a trail when headroom is clear. Hoe can till it.",
+      "PLATFORM-013": "20 Hz world systems with bounded catch-up. Tested 15/20/30/60/120 Hz inputs. Camera and player remain frame-based.",
+      "CRAFT-024": "Raw gold takes 200 furnace ticks per ingot. Three ingots used for a crafted pick."
+    },
+    "evidence": "reports/v025-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v026": {
+    "changes": {
+      "WORLD-010": "Ember and Frost deposits plus scanner. Found and mined sample ore across both worlds.",
+      "BLOCK-046": "Placed light retained after reopening a dimension.",
+      "AI-037": "Three species follow visible bait in a controlled arena.",
+      "WORLD-020": "Local precipitation and roof checks. No damaging lightning.",
+      "AV-013": "Snow and blizzard visible in Frost. No snow accumulation.",
+      "AV-027": "Moving cloud patches in the sky layer.",
+      "AV-028": "Celestial cycle, sunrise and star field. No moon phases.",
+      "WORLD-021": "Sun position, sky gradient and light from world clock."
+    },
+    "evidence": "reports/v026-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v027": {
+    "changes": {
+      "PLAYER-034": "Three grades of armor reduce melee, arrow and explosion damage.",
+      "PLAYER-037": "Stored XP, levels and equipment repairs. No XP orbs.",
+      "INVENTORY-003": "Four equipment slots independent from main bag.",
+      "INVENTORY-004": "Guard slot accepts shields only.",
+      "COMBAT-007": "Directional block with shield durability.",
+      "COMBAT-008": "Charge and release, ammo and durability.",
+      "COMBAT-013": "Player arrows hit terrain or actors with gravity.",
+      "COMBAT-019": "Damaged equipment wears, breaks and can be repaired.",
+      "UI-017": "XP, level and defense HUD added."
+    },
+    "evidence": "reports/v027-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v028": {
+    "changes": {
+      "WORLD-002": "Three separately loaded surface regions. No continuous world expansion.",
+      "WORLD-010": "Jade deposits and mesa outcrops.",
+      "WORLD-011": "Craftable building materials, houses, wells, farm plots and pier.",
+      "WORLD-012": "One generated eight-house settlement and two outposts. No raids or breeding.",
+      "WORLD-018": "Conifer stands on the coast, village trees.",
+      "VILLAGER-003": "Five trader professions including baker and mason.",
+      "VILLAGER-010": "On-site restocking verified for two new professions.",
+      "VILLAGER-019": "Occupations and XP survived return to Willow Vale."
+    },
+    "evidence": "reports/v028-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v029": {
+    "changes": {
+      "WORLD-002": "Separate River Wilds district per world. No continuous world expansion.",
+      "WORLD-008": "Fixed walk-in gallery with side rooms and a second exit. No general ravine generation.",
+      "WORLD-011": "River bridge, three stalls, supply and gallery chests.",
+      "WORLD-012": "Three-trader settlement in River Wilds. No raids or breeding.",
+      "WORLD-018": "Seeded forests on the river slopes.",
+      "VILLAGER-003": "Six trader professions including herbalist.",
+      "VILLAGER-016": "Wheat for mint trade tested at river settlement.",
+      "VILLAGER-019": "Herbalist profession and progress persisted across district changes.",
+      "INVENTORY-019": "Selected stack totals, food points and hints for lens and lantern."
+    },
+    "evidence": "reports/v029-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v030": {
+    "changes": {
+      "INVENTORY-014": "All 177 entries assigned to four groups. Owned filter counts held items.",
+      "INVENTORY-015": "Controller keyboard and substring search across display names and registry keys.",
+      "INVENTORY-017": "Creative copy creates a full cursor stack with the selected wear. Existing carried stack protected.",
+      "CRAFT-007": "Ready-only filtering and recipe or ingredient search.",
+      "CRAFT-010": "Up to 16 crafts per press with material and inventory checks for every complete output."
+    },
+    "evidence": "reports/v030-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v031": {
+    "changes": {
+      "AI-038": "Feed adult pairs of five species when near, visible, rested and within population cap.",
+      "AI-039": "Smaller offspring follow nearby adults. Active region timer and feed accelerate growth.",
+      "AI-041": "Shears with durability and wool production cooldown. No dyeing.",
+      "AI-042": "Collect milk using a glass bottle, then production cooldown.",
+      "AI-043": "Empty hand interaction for eggs. No automatic egg drops.",
+      "FARM-014": "Ruby berries grow on tilled soil and regrow after picking.",
+      "FARM-017": "Instant compost conversion of four leaves or crops to fertilizer.",
+      "FARM-027": "Drinking milk clears the hunger effect and returns the bottle."
+    },
+    "evidence": "reports/v031-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v032": {
+    "changes": {
+      "WORLD-002": "Finite 384x384x48 Crossroads. Surface hub, Willow Vale, River Wilds, Sunmeadow, Red Mesa and Pine Coast share a store.",
+      "WORLD-006": "Native mesh cache streams near-player chunk geometry, bounded to 121 meshes and 64 MiB. Voxel array remains resident.",
+      "WORLD-011": "Farm pens, lit road loop, arch, lookout, pier, cave and village counters.",
+      "UI-025": "Travel map held in Crossroads shows a road overlay, local player dot and heading.",
+      "EXTENSION-007": "Single BRMOD1 user override, app pack, then built-in fallback. No Bedrock pack stack.",
+      "EXTENSION-010": "Four stable BRMOD1 solid block slots with label, RGB and pattern.",
+      "EXTENSION-011": "Herd preset, lure, gift, speed, delay, color and label for an original deer.",
+      "EXTENSION-012": "Eight data-defined small recipes, grid and craft book. No Bedrock scripting."
+    },
+    "evidence": "reports/v032-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v033": {
+    "changes": {
+      "WORLD-011": "Four directional construction plans with materials and obstruction rejection. New Crossroads supply plot.",
+      "AI-038": "Crossroads 25 initial actors, two additional pairs, tested newborn and 32 slot save ceiling.",
+      "SAVE-001": "Single 1 KiB page journal, replace by rename, synchronous full commit on exit. Power-loss on SD untested.",
+      "SAVE-003": "Far terrain, new buildings, cumulative delta and v26 reopen.",
+      "SAVE-014": "Truncated journal rejected. Stray partial file ignored.",
+      "SAVE-008": "32 actor state round trip and v26 migration.",
+      "EXTENSION-007": "Shared override and optional world-1 through world-3 BRMOD1 priorities with invalid fallback.",
+      "EXTENSION-012": "World-selected book and ingredient tables."
+    },
+    "evidence": "reports/v033-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v034": {
+    "changes": {
+      "WORLD-002": "Procedural and flat creation. Four preset starts.",
+      "WORLD-005": "Finite 512 x 512 x 48. Crossroads reaches five new sites.",
+      "UI-001": "Controller title, continue, exit and skin preview.",
+      "UI-002": "Three world slots, remember last region, guard occupied slots.",
+      "UI-003": "Seed, mode and six starting options.",
+      "UI-006": "Setup, title and travel map. Virtual trigger axis inputs and 64 combinations. Physical bindings untested.",
+      "SAVE-003": "v27 journal merged before expansion, 7077888 old cells and far edge tested.",
+      "SAVE-006": "Five cache chests and Crossroads reopening.",
+      "PLAYER-043": "Alex and Steve only, select and persist personal skin files. Stale selection and invalid files tested."
+    },
+    "evidence": "reports/v034-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v035": {
+    "changes": {
+      "WORLD-002": "Generate or flat plus five preset starts. New vault in generated Overworld.",
+      "WORLD-003": "Nether cavern and return arch. No coordinate scaling.",
+      "WORLD-004": "End islands, spires and exit. No boss.",
+      "WORLD-027": "Nether ignition, 12 End eyes and original Sift chimes. Three separate destination maps per world.",
+      "WORLD-028": "Return well. No credits or boss.",
+      "SAVE-003": "v28 to v29 backup, journal, separate dimension edits, inventory and re-opening.",
+      "UI-003": "Seven choices including Gate Camp."
+    },
+    "evidence": "reports/v035-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v036": {
+    "changes": {
+      "WORLD-003": "Nether cavern with safe paired gateways and 8:1 offset from 256.",
+      "WORLD-004": "End arena with original Emberwing boss.",
+      "WORLD-027": "Scale 8:1 near origin, 128 linked pairs per save, blocked-site fallback.",
+      "WORLD-028": "Voluntary retreat through the return well. No credits.",
+      "SAVE-003": "v29 to v30 backup, portal pairs, boss life, XP and defeat survive reload."
+    },
+    "evidence": "reports/v036-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v037": {
+    "changes": {
+      "WORLD-007": "Curved borders and paths in new shared surface starts.",
+      "INVENTORY-001": "Character preview, backpack and crafting on one panel.",
+      "INVENTORY-002": "Separate bottom hotbar.",
+      "INVENTORY-003": "Four gear targets beside preview.",
+      "INVENTORY-004": "Offhand beside model.",
+      "BLOCK-018": "Hinged door rendering, no synchronous write per interaction.",
+      "SAVE-003": "Backup of v30, persisted pet names in v31."
+    },
+    "evidence": "reports/v037-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  }
+}

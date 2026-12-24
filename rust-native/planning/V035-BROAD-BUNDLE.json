@@ -1,0 +1,83 @@
+{
+  "version": "0.35.0-ALPHA",
+  "native_elf_sha256": "f78578c831859e591f6c3d573da9675b931c6f31763989989c1375242edd2fa4",
+  "save_version": 29,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Crossroads",
+    "Willow Vale",
+    "River Wilds",
+    "Sunmeadow",
+    "Gate Camp"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Overworld",
+    "Nether",
+    "The End",
+    "The Sift"
+  ],
+  "districts": [
+    "Ember",
+    "Frost",
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 209,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v035-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.35.0-ALPHA.zip",
+  "sha256": "8f1fbcc50a036858d2f04e0cb23760afc3e25eb26b48a3bbdc692209a238012a",
+  "checks": 19,
+  "captured_frames": 38,
+  "sd_writes": false,
+  "features": [
+    "Xbox controls plus Classic fallback, two local skins only",
+    "Main menu, seven creation choices, skin preview, occupied-world protection",
+    "512 x 512, 11 stations, five new cache chests, waypoint and fast travel",
+    "four separate dimensions, Gate Camp, v28 backups, incremental autosave and complete exit commit"
+  ],
+  "physical_performance": "NOT TESTED"
+}

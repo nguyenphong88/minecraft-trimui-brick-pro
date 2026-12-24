@@ -1,0 +1,79 @@
+{
+  "version": "0.34.0-ALPHA",
+  "native_elf_sha256": "23f8dad7421f14821897629efaaf9ccbaf26d075ee5c4b8fcf31db8c74796dad",
+  "save_version": 28,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Crossroads",
+    "Willow Vale",
+    "River Wilds",
+    "Sunmeadow"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 206,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v034-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.34.0-ALPHA.zip",
+  "sha256": "c41fba66e485cf05e47830b46ab20159c60573546929a37b305735a8b7bea52a",
+  "checks": 17,
+  "captured_frames": 32,
+  "sd_writes": false,
+  "features": [
+    "Xbox controls plus Classic fallback, two local skins only",
+    "Main menu, six creation choices, skin preview, occupied-world protection",
+    "512 x 512, 11 stations, five new cache chests, waypoint and fast travel",
+    "v27 backups, incremental autosave and complete exit commit"
+  ],
+  "physical_performance": "NOT TESTED"
+}

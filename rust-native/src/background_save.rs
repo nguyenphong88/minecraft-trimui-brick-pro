@@ -57,7 +57,7 @@ impl Saver {
                         .map_err(|_| io::Error::other("save fixture gate timeout"))?;
                 }
                 let at = Instant::now();
-                snapshot.save(&path)?;
+                snapshot.commit(&path,true)?;
                 println!(
                     "AUTOSAVE_COMPLETE seed={} total_us={}",
                     seed,

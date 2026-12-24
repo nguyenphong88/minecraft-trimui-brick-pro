@@ -77,7 +77,7 @@ impl World {
         }
         if self.actors.iter().any(|a| {
             a.health > 0
-                && matches!(a.kind, 0 | 1 | 3)
+                && matches!(a.kind, 0 | 1 | 3 | 8)
                 && (a.pos[0] - head[0] as f32).abs() < 8.
                 && (a.pos[2] - head[2] as f32).abs() < 8.
                 && (a.pos[1] - head[1] as f32).abs() < 5.

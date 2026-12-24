@@ -7,11 +7,11 @@ pub struct Arrow {
 }
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct Combat {
-    pub fuse: [f32; 12],
-    pub shot: [f32; 12],
+    pub fuse: [f32; crate::actors::MAX_ACTORS],
+    pub shot: [f32; crate::actors::MAX_ACTORS],
     pub arrows: Vec<Arrow>,
 }
-pub const BYTES: usize = 12 + 12 * 8 + 16 * 28;
+pub const BYTES: usize = 12 + crate::actors::MAX_ACTORS * 8 + 16 * 28;
 pub fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f32>().sqrt()
 }
@@ -45,7 +45,11 @@ impl World {
             let a = &self.actors[i];
             let eye = [a.pos[0], a.pos[1] + a.height() * 0.8, a.pos[2]];
             let d = distance(eye, target);
-            let sees = a.health > 0 && !self.creative && self.visible(eye, target);
+            let sees = matches!(a.kind, 0 | 1)
+                && d < 15.
+                && a.health > 0
+                && !self.creative
+                && self.visible(eye, target);
             self.combat.shot[i] = (self.combat.shot[i] - dt).max(0.);
             if a.kind == 0 {
                 if sees && (d < 2.5 || self.combat.fuse[i] > 0. && d < 6.) {
@@ -112,7 +116,7 @@ impl World {
                     && p[1] > self.player[1]
                     && p[1] < self.player[1] + 1.8
                 {
-                    self.health = self.health.saturating_sub(3);
+                    self.defend(3, [p[0] - a.velocity[0], p[1], p[2] - a.velocity[2]]);
                     a.ttl = 0.;
                     break;
                 }
@@ -135,7 +139,7 @@ impl World {
         if !self.creative && d < 6. && self.visible(c, target) {
             let impact = 1. - d / 6.;
             let damage = (((impact * impact + impact) * 0.5 * 42.) + 1.).min(20.) as u8;
-            self.health = self.health.saturating_sub(damage);
+            self.defend(damage, c);
         }
         if !wet {
             let p = c.map(|v| v.floor() as i32);
@@ -181,7 +185,7 @@ pub fn encode(c: &Combat) -> Result<Vec<u8>, &'static str> {
     }
     let mut out = b"BRKAI001".to_vec();
     out.extend_from_slice(&[c.arrows.len() as u8, 0, 0, 0]);
-    for i in 0..12 {
+    for i in 0..crate::actors::MAX_ACTORS {
         for v in [c.fuse[i], c.shot[i]] {
             out.extend_from_slice(&v.to_le_bytes())
         }
@@ -196,7 +200,11 @@ pub fn encode(c: &Combat) -> Result<Vec<u8>, &'static str> {
     Ok(out)
 }
 pub fn decode(b: &[u8]) -> Result<Combat, &'static str> {
-    if b.len() != BYTES || &b[..8] != b"BRKAI001" || b[8] > 16 || b[9..12] != [0; 3] {
+    if ![BYTES, 652, 556].contains(&b.len())
+        || &b[..8] != b"BRKAI001"
+        || b[8] > 16
+        || b[9..12] != [0; 3]
+    {
         return Err("invalid combat header");
     }
     let mut c = Combat::default();
@@ -206,7 +214,7 @@ pub fn decode(b: &[u8]) -> Result<Combat, &'static str> {
         n += 4;
         v
     };
-    for i in 0..12 {
+    for i in 0..(b.len() - 12 - 16 * 28) / 8 {
         c.fuse[i] = f();
         c.shot[i] = f();
         if !c.fuse[i].is_finite()

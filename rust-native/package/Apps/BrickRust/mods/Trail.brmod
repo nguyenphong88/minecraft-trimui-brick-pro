@@ -1,0 +1,12 @@
+BRMOD1
+# id | name | RGB | pattern | food | output | ingredient IDs
+214|MOSS INLAY|467D65|tile|0|4|218,8
+215|COPPER BAND|AF613C|band|0|4|218,37
+216|TIDE GLASS|279FA9|star|0|4|218,51
+217|SUNSTONE|D99333|brick|0|4|218,12
+218|TRAIL RESIN|EBB44A|gem|0|4|5,15,29,66
+219|PINE NUT|AF7135|nut|2|3|218,6
+220|CAMP BREAD|DC8A44|loaf|6|2|219,66,66
+221|VALLEY MIX|AB426B|bowl|8|2|219,197,198
+# species | name | coat | lure item | empty-hand gift | cooldown seconds | following speed %
+herd|COPPER STAG|A85F32|219|218|50|115

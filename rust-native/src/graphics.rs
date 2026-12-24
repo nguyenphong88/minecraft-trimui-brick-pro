@@ -210,13 +210,20 @@ impl Renderer {
         for name in [0x2802, 0x2803] {
             (gl.TexParameteri)(0x0de1, name, 0x812f)
         }
-        let pixels = atlas(&crate::skin::Skin::builtin(0));
+        let mut pixels = atlas(&crate::skin::Skin::builtin(0));
+        crate::realms::paint(&mut pixels);
+        crate::gear::paint(&mut pixels);
+        crate::village::paint(&mut pixels);
+        crate::wilds::paint(&mut pixels);
+        crate::homestead::paint(&mut pixels);
+        crate::addons::paint(&mut pixels);
+        crate::gates::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
             0x1908,
             256,
-            256,
+            512,
             0,
             0x1908,
             0x1401,
@@ -416,7 +423,7 @@ impl Renderer {
                                     }
                                 }
                             }
-                            if (id < 16 || id == 62 || fluid)
+                            if (id < 16 || id >= 62 && id != 66 || fluid)
                                 && (crate::content::opaque(next)
                                     || crate::foliage::leaf(id) && crate::foliage::leaf(next)
                                     || fluid && crate::water::is(next))
@@ -424,9 +431,10 @@ impl Renderer {
                                 continue;
                             }
                             let shade = [0.82, 0.72, 1., 0.52, 0.86, 0.66][face]
-                                * if id == 20 { 1.8 } else { 1. };
+                                * if matches!(id, 20 | 75 | 76) { 1.8 } else { 1. };
                             let tile = match (id, face) {
                                 (62, _) => 6,
+                                (63..=66, _) => crate::frontier::tile(id, face),
                                 (1, 2) => 1,
                                 (1, 3) => 2,
                                 (1, _) => 0,
@@ -449,7 +457,7 @@ impl Renderer {
                                 {
                                     170
                                 }
-                                (61, _) => crate::farming::texture(w, [x, y, z]) as u8,
+                                (61, _) => 0,
                                 (47..=60, _) => {
                                     crate::expansion::block_tile(id, face).unwrap() as u8
                                 }
@@ -468,7 +476,30 @@ impl Renderer {
                             for k in [0, 1, 2, 0, 2, 3] {
                                 let q = FACES[face][k];
                                 let t = [[0., 1.], [0., 0.], [1., 0.], [1., 1.]][k];
-                                let uv = block_uv(tile as usize, t);
+                                let uv = block_uv(
+                                    if id == 61 {
+                                        crate::farming::texture(w, [x, y, z])
+                                    } else if (115..=121).contains(&id) {
+                                        if (119..=120).contains(&id) && face != 2 {
+                                            391
+                                        } else {
+                                            384 + id as usize - 115
+                                        }
+                                    } else if (111..=114).contains(&id) {
+                                        368 + id as usize - 111
+                                    } else if (105..=110).contains(&id) {
+                                        334 + id as usize - 105
+                                    } else if matches!(id, 95..=104) {
+                                        310 + id as usize - 95
+                                    } else if (79..=94).contains(&id) {
+                                        288 + id as usize - 79
+                                    } else if (67..=78).contains(&id) {
+                                        256 + id as usize - 67
+                                    } else {
+                                        tile as usize
+                                    },
+                                    t,
+                                );
                                 let vertex = Vertex {
                                     p: [
                                         x as f32 + lo[0] + q[0] * (hi[0] - lo[0]),
@@ -519,9 +550,6 @@ impl Renderer {
             }
         }
         for o in &w.objects {
-            if o.kind == 19 && o.p[0] / 16 == cx && o.p[2] / 16 == cz {
-                vertices.extend(door_geometry(o));
-            }
             if o.kind == 18
                 && o.cells()
                     .iter()
@@ -625,7 +653,16 @@ impl Renderer {
                 * ((w.game_time - 150.) * std::f32::consts::TAU / 600.)
                     .cos()
                     .mul_add(0.5, 0.5);
-        let daylight = daylight * if ui.settings.rain { 0.82 } else { 1. };
+        let climate = crate::realms::weather(w, ui.settings);
+        let dimension = crate::gates::kind(w.seed);
+        let realm = crate::realms::realm(w);
+        let daylight = (if dimension > 0 {
+            0.96
+        } else if realm == 1 {
+            0.88
+        } else {
+            daylight
+        }) * [1., 0.85, 0.74][climate as usize];
         let daylight = daylight
             * w.sleep
                 .as_ref()
@@ -656,7 +693,12 @@ impl Renderer {
             ]
         } else {
             self.submerged_since = None;
-            [0.; 4]
+            match dimension {
+                1 => [0.48, 0.105, 0.04, 1. / 46.],
+                2 => [0.10, 0.05, 0.19, 1. / 66.],
+                3 => [0.06, 0.42, 0.43, 1. / 48.],
+                _ => [0.; 4],
+            }
         };
         if submerged != was_submerged {
             println!(
@@ -665,7 +707,7 @@ impl Renderer {
                 if fog[3] > 0. { 1. / fog[3] } else { 0. }
             );
         }
-        if submerged {
+        if submerged || dimension > 0 {
             (self.gl.ClearColor)(fog[0], fog[1], fog[2], 1.);
         } else {
             (self.gl.ClearColor)(0.46 * daylight, 0.71 * daylight, 0.91 * daylight, 1.);
@@ -675,6 +717,9 @@ impl Renderer {
         (self.gl.Enable)(0x0b71);
         (self.gl.Enable)(0x0b44);
         (self.gl.UseProgram)(self.program);
+        if !submerged && dimension == 0 {
+            self.skies(w, viewpoint, climate, daylight);
+        }
         let eye = [viewpoint[0], viewpoint[1] + 1.62, viewpoint[2], 0.];
         (self.gl.Uniform4fv)(self.fog_eye, 1, eye.as_ptr());
         (self.gl.Uniform4fv)(self.fog, 1, fog.as_ptr());
@@ -692,7 +737,7 @@ impl Renderer {
         (self.gl.Uniform1f)(self.opacity, 1.);
         (self.gl.ActiveTexture)(0x84c0);
         (self.gl.BindTexture)(0x0de1, self.texture);
-        (self.gl.Uniform1f)(self.uv_scale, 0.5);
+        (self.gl.Uniform1f)(self.uv_scale, 0.25);
         self.animate_water(w.game_time);
         (self.gl.UniformMatrix4fv)(self.mvp, 1, 0, view_projection.as_ptr());
 
@@ -825,7 +870,26 @@ impl Renderer {
                 }
             }
         }
+        if crate::gates::kind(w.seed) == 2 {
+            self.emberwing(&w.wing);
+        }
+        let actor_limit = (ui.settings.view as f32 * 16. + 8.).min(48.).powi(2);
+        // Reuse the actor draw buffer. No chunk uploads and no allocation per door.
+        for o in w.objects.iter().filter(|o| o.kind == 19) {
+            let d = (o.p[0] as f32 - w.player[0]).powi(2) + (o.p[2] as f32 - w.player[2]).powi(2);
+            if d <= (ui.settings.view as f32 * 16. + 12.).powi(2)
+                && frustum.chunk(o.p[0] / 16, o.p[2] / 16)
+            {
+                door_geometry(o, &mut self.ui);
+            }
+        }
         for (i, actor) in w.actors.iter().enumerate() {
+            if actor.health == 0
+                || (actor.pos[0] - w.player[0]).powi(2) + (actor.pos[2] - w.player[2]).powi(2)
+                    > actor_limit
+            {
+                continue;
+            }
             let hit = if w.combat.fuse[i] > 0. && (w.combat.fuse[i] * 12.) as i32 % 2 == 0 {
                 0.25
             } else {
@@ -840,6 +904,8 @@ impl Renderer {
                 0
             };
             if actor.health > 0 {
+                let base = self.ui.len();
+                let textured = self.imported.len();
                 self.actor_body(
                     actor,
                     w.player,
@@ -850,6 +916,37 @@ impl Renderer {
                         None
                     },
                 );
+                if actor.kind == 4 && w.tags[i] == "jeb_" && hit <= 0. {
+                    // Colour complete coat cuboids, leaving the muzzle and exposed legs unchanged.
+                    let wool = crate::hatch::wool(w.game_time);
+                    for v in self.ui[base..].iter_mut().take(36) {
+                        for c in 0..3 {
+                            v.c[c] *= wool[c]
+                        }
+                    }
+                    // BRKREF01 sheep consists of six skin / fleece pairs.
+                    // Select the outer cuboid before rotation, never classify by world axes.
+                    if self.imported.len() - textured == 432 {
+                        for pair in self.imported[textured..].chunks_exact_mut(72) {
+                            let cube = &mut pair[36..];
+                            for v in cube {
+                                for c in 0..3 {
+                                    v.c[c] *= wool[c]
+                                }
+                            }
+                        }
+                    }
+                }
+                if actor.young > 0 {
+                    for v in self.ui[base..]
+                        .iter_mut()
+                        .chain(&mut self.imported[textured..])
+                    {
+                        for j in 0..3 {
+                            v.p[j] = actor.pos[j] + (v.p[j] - actor.pos[j]) * actor.scale();
+                        }
+                    }
+                }
             } else if hit > 0. {
                 for n in 0..6 {
                     let angle = n as f32 * 1.047;
@@ -910,6 +1007,17 @@ impl Renderer {
                 self.held_geometry(d.stack.id as u8, pos, d.age as f32 / 20. * 1.4, 0.18);
             }
         }
+        if w.sleep.is_none() && ui.settings.third_person && ui.emote.is_none() {
+            self.worn_model(w, ui.player_walk);
+        }
+        for a in &w.gear.shots {
+            self.actor_cube(
+                a.pos,
+                [0.04, 0.04, 0.61],
+                [0.9, 0.69, 0.3],
+                a.v[0].atan2(a.v[2]),
+            );
+        }
         for a in &w.combat.arrows {
             self.actor_cube(
                 a.pos,
@@ -919,6 +1027,20 @@ impl Renderer {
             );
         }
         if let Some(s) = w.sleep.as_ref().filter(|_| ui.settings.camera_mode() > 0) {
+            if self.assets.is_none() {
+                let start = self.ui.len();
+                self.local_avatar((10, 0.), [0.; 3], 0., 0., 0, 0.);
+                let o = s.origin();
+                let d = crate::lifestyle::bed_direction(s.facing);
+                for v in &mut self.ui[start..] {
+                    let [x, y, z] = v.p;
+                    v.p = [
+                        o[0] + x * d[1] as f32 + (y - 0.9) * d[0] as f32,
+                        o[1] - z,
+                        o[2] - x * d[0] as f32 + (y - 0.9) * d[1] as f32,
+                    ];
+                }
+            }
             self.asset_model(
                 if self.player_skin.slim { 1 } else { 0 },
                 s.origin(),
@@ -927,6 +1049,17 @@ impl Renderer {
                 0.,
                 Some((5, s.elapsed)),
                 0.,
+            );
+        }
+        if w.sleep.is_none() && ui.settings.third_person && self.assets.is_none() {
+            let pos = [w.player[0], w.player[1], w.player[2]];
+            self.local_avatar(
+                ui.emote.unwrap_or((10, 0.)),
+                pos,
+                -w.player[3],
+                ui.player_walk,
+                ui.held,
+                ui.swing,
             );
         }
         if w.sleep.is_none() && ui.settings.third_person && self.assets.is_some() {
@@ -977,8 +1110,8 @@ impl Renderer {
         (self.gl.DrawArrays)(4, 0, self.ui.len() as i32);
         self.ui.clear();
         self.flush_imported();
-        if ui.settings.rain {
-            self.draw_rain(w, viewpoint);
+        if climate != 0 && !submerged {
+            self.draw_rain(w, viewpoint, climate);
         }
         // Viewmodel and HUD use their own coordinates; do not apply world-distance fog.
         (self.gl.Uniform4fv)(self.fog, 1, [0f32; 4].as_ptr());
@@ -1015,7 +1148,14 @@ impl Renderer {
             if ui.menu == Menu::Emotes || ui.emote.is_some() {
                 self.avatar_preview(ui.emote.unwrap_or((ui.cursor as u8, 2.)));
             } else {
-                self.firstperson_arm(ui.swing, ui.held);
+                if ui.held == 154 {
+                    self.bow_view(w.gear.charge)
+                } else {
+                    self.firstperson_arm(ui.swing, ui.held);
+                }
+                if w.gear.worn[4].count > 0 && ui.held != 154 {
+                    self.guard_view(w.gear.guard);
+                }
             }
             (self.gl.BindBuffer)(0x8892, self.scratch);
             (self.gl.BufferData)(
@@ -1035,14 +1175,182 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.24 W{} {} FPS {}",
-                ui.slot + 1,
+                "BRICKRUST 0.37 W{} {} FPS {}",
+                ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
             ),
             [1., 1., 1.],
             1.3,
         );
+        self.rect(319., 5., 188., 22., [0.07, 0.10, 0.14]);
+        self.text(
+            326.,
+            11.,
+            &format!(
+                "{}  {}",
+                if (24..27).contains(&ui.slot) {
+                    crate::crossroads::region(w.player[0] as i32, w.player[2] as i32)
+                } else {
+                    crate::realms::NAMES[(ui.slot / 3) as usize]
+                },
+                crate::realms::conditions(w, climate)
+            ),
+            [0.89, 0.94, 1.],
+            1.25,
+        );
+        if ui.menu == Menu::None {
+            if (24..27).contains(&ui.slot) && w.bag.enabled && w.bag.active().id == 176 {
+                self.rect(341., 58., 165., 147., [0.065, 0.12, 0.15]);
+                self.text(350., 65., "N   CROSSROADS", [1., 0.87, 0.48], 1.3);
+                let p = |x: f32, z: f32| [347. + x * 0.30, 80. + z * 0.23];
+                for (x, z, x2, z2) in [
+                    (96., 96., 96., 304.),
+                    (96., 208., 432., 208.),
+                    (432., 96., 432., 432.),
+                    (96., 432., 432., 432.),
+                    (288., 350., 288., 432.),
+                    (96., 304., 96., 432.),
+                    (96., 304., 288., 304.),
+                    (288., 176., 288., 350.),
+                    (96., 96., 199., 96.),
+                ] {
+                    let [a, b] = p(x, z);
+                    self.rect(
+                        a,
+                        b,
+                        (x2 - x) * 0.30 + 2.,
+                        (z2 - z) * 0.23 + 2.,
+                        [0.67, 0.58, 0.4],
+                    );
+                }
+                for (x, z, label) in [
+                    (96., 96., "RIVER"),
+                    (192., 96., "CAVE"),
+                    (96., 208., "VALE"),
+                    (192., 208., "HUB"),
+                    (288., 176., "FARM"),
+                    (96., 304., "MESA"),
+                    (288., 304., "COAST"),
+                    (432., 96., "MIST"),
+                    (432., 208., "PASS"),
+                    (432., 432., "BAY"),
+                    (288., 432., "ISLES"),
+                    (96., 432., "HILL"),
+                ] {
+                    let [a, b] = p(x, z);
+                    self.rect(a - 2., b - 2., 6., 6., [0.54, 0.94, 0.69]);
+                    self.text(a - 12., b - 12., label, [0.85, 1., 0.9], 0.97);
+                }
+                if let Some(k) = ui.route {
+                    let (name, tx, tz) = crate::highlands::STOPS[k];
+                    let [a, b] = p(tx as f32, tz as f32);
+                    self.rect(a - 4., b - 4., 10., 10., [1., 0.68, 0.14]);
+                    let d = crate::highlands::dist(w, k);
+                    self.rect(341., 205., 165., 19., [0.08, 0.11, 0.15]);
+                    self.text(
+                        347.,
+                        209.,
+                        &format!("{}  {:.0} M", name, d),
+                        [1., 0.83, 0.36],
+                        1.05,
+                    );
+                }
+                let [a, b] = p(w.player[0], w.player[2]);
+                self.rect(a - 3., b - 3., 7., 7., [1., 0.32, 0.19]);
+                self.rect(
+                    a - 1. + 5. * w.player[3].sin(),
+                    b - 1. - 5. * w.player[3].cos(),
+                    3.,
+                    3.,
+                    [1., 0.86, 0.53],
+                );
+            }
+            if w.bag.enabled && w.bag.active().id == 191 && w.bag.active().count > 0 {
+                let info = if (18..21).contains(&ui.slot) || (24..27).contains(&ui.slot) {
+                    let (x, z) = crate::wilds::bearing(w);
+                    format!("CAVE   X {:+}   Z {:+}", x, z)
+                } else {
+                    "LENS   VISIT RIVER WILDS".into()
+                };
+                self.rect(144., 89., 224., 19., [0.06, 0.13, 0.17]);
+                self.text(154., 94., &info, [0.53, 0.96, 0.91], 1.27);
+            }
+            if w.gear.flash > 0. || w.gear.parry > 0. {
+                let col = if w.gear.flash > 0. {
+                    [0.98, 0.24, 0.14]
+                } else {
+                    [0.35, 0.9, 1.]
+                };
+                self.rect(0., 0., 5., 384., col);
+                self.rect(507., 0., 5., 384., col);
+                self.rect(5., 0., 502., 4., col);
+                self.rect(5., 380., 502., 4., col);
+            }
+            if !w.creative {
+                self.rect(295., 30., 211., 15., [0.08, 0.11, 0.15]);
+                self.text(
+                    301.,
+                    33.,
+                    &format!(
+                        "ARM {}  LV {}  XP {}",
+                        w.gear.armor(),
+                        w.gear.xp / 20,
+                        w.gear.xp
+                    ),
+                    [0.65, 0.95, 0.91],
+                    1.16,
+                );
+                self.rect(
+                    297.,
+                    45.,
+                    207. * (w.gear.xp % 20) as f32 / 20.,
+                    2.,
+                    [0.66, 0.95, 0.32],
+                );
+            }
+            if w.gear.marked > 0. {
+                for d in [-1., 1.] {
+                    for e in [-1., 1.] {
+                        for i in 6..10 {
+                            self.rect(
+                                255. + d * i as f32,
+                                191. + e * i as f32,
+                                2.,
+                                2.,
+                                [1., 0.6, 0.18],
+                            );
+                        }
+                    }
+                }
+            }
+            if ui.held == 154 {
+                self.rect(187., 219., 138., 22., [0.06, 0.09, 0.14]);
+                self.text(
+                    193.,
+                    223.,
+                    &if w.creative {
+                        if ui.xbox {
+                            "R2 DRAW / RELEASE"
+                        } else {
+                            "X DRAW / RELEASE"
+                        }
+                        .to_string()
+                    } else {
+                        format!(
+                            "ARROWS {} / HOLD {}",
+                            w.bag.total(36),
+                            if ui.xbox { "R2" } else { "X" }
+                        )
+                    },
+                    [0.96, 0.84, 0.49],
+                    1.05,
+                );
+                self.rect(190., 235., 132. * w.gear.charge, 3., [0.56, 0.9, 0.51]);
+            } else if w.gear.guard {
+                self.text(227., 214., "GUARD", [0.61, 0.94, 1.], 1.35);
+            }
+        }
         if w.food_state.remaining > 0. {
             self.text(
                 340.,
@@ -1078,21 +1386,63 @@ impl Renderer {
                 1.2,
             );
         }
-        if ui.menu == Menu::None {
+        if ui.menu == Menu::None && crate::gates::kind(w.seed) == 2 {
+            let a = &w.wing;
+            let action = if a.hp == 0 {
+                "VICTORY   EXIT X256 Z252"
+            } else if a.warning() {
+                "DODGE NOW"
+            } else if a.landed {
+                "STRIKE"
+            } else if a.furious() {
+                "FURY"
+            } else {
+                "FLIGHT"
+            };
+            self.rect(6., 48., 350., 23., [0.14, 0.08, 0.12]);
+            self.text(
+                11.,
+                51.,
+                &format!("EMBERWING   {} / {}    {}", a.hp, crate::wing::MAX, action),
+                [1., 0.87, 0.58],
+                1.12,
+            );
+            self.rect(
+                10.,
+                64.,
+                342. * a.hp as f32 / crate::wing::MAX as f32,
+                4.,
+                if a.furious() {
+                    [1., 0.24, 0.06]
+                } else {
+                    [0.09, 0.85, 0.81]
+                },
+            );
+        } else if ui.menu == Menu::None {
             self.text(
                 10.,
                 48.,
-                "Y BAG  L/R BLOCK  L+R RUN  START MENU",
+                if ui.xbox {
+                    if ui.flying {
+                        "FLY   A UP  B DOWN   DOUBLE A LAND"
+                    } else if ui.sneaking {
+                        "SNEAK   L2 USE   R2 MINE"
+                    } else {
+                        "L2 USE  R2 MINE  X CRAFT  Y BAG  START MENU"
+                    }
+                } else {
+                    "Y BAG  L/R BLOCK  L+R RUN  START MENU"
+                },
                 [1., 1., 1.],
                 1.0,
             );
         }
-        if ui.menu == Menu::None {
+        if ui.menu == Menu::None && crate::gates::kind(w.seed) != 2 {
             self.text(
                 10.,
                 61.,
                 &format!(
-                    "XYZ {:.0} {:.0} {:.0}  CHUNKS {}/576",
+                    "XYZ {:.0} {:.0} {:.0}  CHUNKS {}/1024",
                     w.player[0], w.player[1], w.player[2], self.drawn_chunks
                 ),
                 [1., 1., 0.8],
@@ -1156,7 +1506,7 @@ impl Renderer {
                 self.text(x + 7., 363., &w.item_count_label(id), [1., 1., 1.], 1.1);
             }
         }
-        if ui.menu == Menu::None {
+        if ui.menu == Menu::None && (!w.bag.enabled || w.bag.active().count > 0) {
             self.text(
                 140.,
                 321.,
@@ -1181,6 +1531,39 @@ impl Renderer {
             let eye = [w.player[0], w.player[1] + 1.62, w.player[2]];
             if let Some((p, _)) = w.ray(eye, crate::world::direction(w.player[3], w.player[4])) {
                 let label = match w.get(p[0], p[1], p[2]) {
+                    115..=118 => "STEP INTO GATE",
+                    119 => "B INSERT END EYE",
+                    120 => "EYE SET",
+                    121 => "LAVA",
+                    56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
+                    75 | 76 | 78
+                        if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
+                    {
+                        "B CHIME   SUN - DUSK - MOON"
+                    }
+                    _ if crate::settlers::plan(w, p).is_some() => {
+                        crate::settlers::hint(crate::settlers::plan(w, p).unwrap())
+                    }
+                    _ if w.bag.active().count == 0
+                        && crate::gear::waypoint(w, p, ui.slot).is_some() =>
+                    {
+                        "B WAYSTONE / A TRAVEL"
+                    }
+                    63 => "GOLD ORE - IRON PICK OR BETTER",
+                    64 => "DIAMOND - IRON PICK OR BETTER",
+                    5 if crate::frontier::action(w, p).is_some() => "B PEEL LOG",
+                    1 | 2 if crate::frontier::action(w, p).is_some() => "B MAKE TRAIL",
+                    66 if w.farm_can_use(p) => "B TILL TRAIL",
+                    105 if w.garden_action(p) => "B COMPOST 4 LEAVES OR CROPS",
+                    60 if w.farm_can_use(p) => "B PLANT",
+                    61 if w.farm_can_use(p) => "B FERTILIZE",
+                    61 if w.garden_action(p)
+                        && w.life.crops.iter().any(|c| c.p == p && c.stage == 7) =>
+                    {
+                        "B PICK AND REGROW"
+                    }
+                    61 if w.garden_action(p) => "GROWING",
+                    61 => "X HARVEST",
                     9 => "B CRAFTING TABLE",
                     16 => "B OPEN CHEST",
                     17 => "B USE FURNACE",
@@ -1195,7 +1578,27 @@ impl Renderer {
                     _ => "",
                 };
                 if !label.is_empty() {
-                    self.text(130., 250., label, [1., 0.9, 0.5], 1.1);
+                    let remapped;
+                    if ui.xbox && (label.starts_with("B ") || label.starts_with("X ")) {
+                        remapped = format!(
+                            "{}{}",
+                            if label.starts_with("B ") { "L2" } else { "R2" },
+                            &label[1..]
+                        );
+                    } else {
+                        remapped = String::new();
+                    }
+                    self.text(
+                        130.,
+                        250.,
+                        if remapped.is_empty() {
+                            label
+                        } else {
+                            &remapped
+                        },
+                        [1., 0.9, 0.5],
+                        1.1,
+                    );
                 }
             }
         }
@@ -1205,11 +1608,39 @@ impl Renderer {
                 w.actor_target(eye, crate::world::direction(w.player[3], w.player[4]), 3.2)
             {
                 let a = &w.actors[i];
+                if let Some(label) = match w.bag.active().id {
+                    229 if w.creative => Some("B NAME TAG".to_owned()),
+                    225..=228 if w.creative => Some(
+                        if [5, 4, 6, 9][(w.bag.active().id - 225) as usize] == a.kind {
+                            "B SPAWN BABY"
+                        } else {
+                            "MATCH EGG TO ANIMAL"
+                        }
+                        .to_owned(),
+                    ),
+                    _ => w.herd_hint(i),
+                } {
+                    self.rect(156., 245., 200., 16., [0.08, 0.12, 0.13]);
+                    let label = if ui.xbox {
+                        label.replacen("B ", "L2 ", 1)
+                    } else {
+                        label
+                    };
+                    self.text(162., 248., &label, [0.7, 1., 0.72], 1.15);
+                }
                 self.rect(166., 226., 180., 18., [0.08, 0.12, 0.13]);
                 self.text(
                     172.,
                     230.,
-                    &format!("{} HP {}", a.name(), a.health),
+                    &format!(
+                        "{} HP {}",
+                        if w.tags[i].is_empty() {
+                            a.name()
+                        } else {
+                            &w.tags[i]
+                        },
+                        a.health
+                    ),
                     [1., 0.85, 0.4],
                     1.1,
                 );
@@ -1219,92 +1650,165 @@ impl Renderer {
             Menu::None => {}
             Menu::Help => {
                 self.rect(39., 65., 434., 250., [0.06, 0.10, 0.14]);
-                let lines = [
-                    "BRICKRUST CONTROLS",
-                    "LEFT STICK MOVE  DPAD EMOTES  RIGHT LOOK",
-                    "A JUMP  HOLD X MINE / ATTACK  B PLACE",
-                    "L/R HOTBAR Y BAG SELECT+R CAMERA",
-                    "IN BAG: A MOVE  X HALF / PLACE ONE",
-                    "BAG:Y QUICKMOVE R SWAP / GATHER CURSOR",
-                    "CRAFT: UP/DOWN CHOOSE  A CRAFT",
-                    "L/R SELECT HOTBAR   B CLOSE MENU",
-                    "WORKBENCH MUST BE PLACED NEARBY",
-                    "L+R HOLD RUN   START PAUSE / SETTINGS",
-                    "START + SELECT 2S SAVE AND EXIT",
-                    "NIGHT: GUARDS ATTACK IN SURVIVAL",
-                ];
+                let lines = if ui.xbox {
+                    [
+                        "BRICKRUST   /   XBOX   /   BRICK LABELS",
+                        "LEFT MOVE   RIGHT LOOK   L3 RUN",
+                        "A JUMP   B SNEAK / DIVE   L+R RUN",
+                        "R2 MINE / ATTACK   L2 USE / PLACE",
+                        "X CRAFT / CATALOG   Y INVENTORY",
+                        "L1/R1 SLOT   R3 OR UP CAMERA",
+                        "LEFT EMOTE   DOWN DROP ONE   RIGHT BAG",
+                        "CREATIVE DOUBLE A FLY   A UP   B DOWN",
+                        "MENUS A SELECT   B BACK   X SPLIT",
+                        "SELECT + L1 SWITCH TO CLASSIC",
+                        "START PAUSE   SELECT+R1 CAMERA",
+                        "START + SELECT 2S SAVE AND EXIT",
+                    ]
+                } else {
+                    [
+                        "BRICKRUST CONTROLS",
+                        "LEFT STICK MOVE  DPAD EMOTES  RIGHT LOOK",
+                        "A JUMP  HOLD X MINE / ATTACK  B PLACE",
+                        "L/R HOTBAR Y BAG SELECT+R CAMERA",
+                        "IN BAG: A MOVE  X HALF / PLACE ONE",
+                        "BAG: Y EQUIP/QUICK  R REPAIR GEAR",
+                        "CRAFT: UP/DOWN CHOOSE  A CRAFT",
+                        "L/R SELECT HOTBAR   B CLOSE MENU",
+                        "WORKBENCH MUST BE PLACED NEARBY",
+                        "L+R HOLD RUN   START PAUSE / SETTINGS",
+                        "START + SELECT 2S SAVE AND EXIT",
+                        "SELECT + L1   SWITCH TO XBOX PAD",
+                    ]
+                };
                 for (i, l) in lines.iter().enumerate() {
                     self.text(51., 77. + i as f32 * 18., l, [0.96, 0.97, 0.93], 1.2)
                 }
             }
-            Menu::Catalog => {
-                self.rect(39., 54., 434., 266., [0.06, 0.1, 0.14]);
+            Menu::Catalog | Menu::Craft if ui.browser.typing => {
+                let b = ui.browser;
+                self.rect(39., 48., 434., 280., [0.045, 0.085, 0.13]);
                 self.text(
-                    50.,
-                    65.,
-                    &format!(
-                        "CATALOG {}/{} - A GIVE - B CLOSE",
-                        1 + ui.cursor / 36,
-                        (crate::bag::CATALOG.len() + 35) / 36
-                    ),
-                    [1.; 3],
-                    1.1,
+                    55.,
+                    63.,
+                    if b.tag.is_some() {
+                        "NAME TAG"
+                    } else if ui.menu == Menu::Catalog {
+                        "FIND AN ITEM"
+                    } else {
+                        "FIND RECIPE OR INGREDIENT"
+                    },
+                    [0.59, 0.93, 0.81],
+                    1.45,
                 );
-                let page = ui.cursor / 36;
-                for (local, id) in crate::bag::CATALOG
-                    .iter()
-                    .skip(page * 36)
-                    .take(36)
-                    .enumerate()
-                {
-                    let i = local + page * 36;
-                    let x = 54. + (local % 9) as f32 * 45.;
-                    let y = 90. + (local / 9) as f32 * 44.;
+                self.rect(53., 85., 405., 30., [0.12, 0.21, 0.25]);
+                self.text(
+                    66.,
+                    94.,
+                    &format!("{}  _", b.draft()),
+                    [1., 0.91, 0.62],
+                    1.55,
+                );
+                for (i, &ch) in crate::workshop::LETTERS.iter().enumerate() {
+                    let x = 54. + (i % 9) as f32 * 45.;
+                    let y = 126. + (i / 9) as f32 * 35.;
+                    self.rect(
+                        x,
+                        y,
+                        41.,
+                        31.,
+                        if b.key == i {
+                            [0.26, 0.58, 0.34]
+                        } else {
+                            [0.13, 0.2, 0.28]
+                        },
+                    );
+                    self.text(x + 15., y + 9., &(ch as char).to_string(), [1.; 3], 1.6);
+                }
+                self.text(
+                    54.,
+                    276.,
+                    "A TYPE   X DELETE   L CLEAR",
+                    [1., 0.88, 0.58],
+                    1.25,
+                );
+                self.text(
+                    54.,
+                    300.,
+                    if b.tag.is_some() {
+                        "R1 JEB_    Y APPLY    B CANCEL"
+                    } else {
+                        "Y SEARCH   B CANCEL"
+                    },
+                    [0.64, 0.93, 0.92],
+                    1.25,
+                );
+            }
+            Menu::Catalog => {
+                let b = ui.browser;
+                self.rect(39., 48., 434., 276., [0.055, 0.095, 0.14]);
+                self.text(
+                    53.,
+                    57.,
+                    &format!(
+                        "{}  {}   {}/{}",
+                        crate::workshop::GROUPS[b.group],
+                        b.query,
+                        if b.rows.is_empty() {
+                            0
+                        } else {
+                            ui.cursor / 36 + 1
+                        },
+                        (b.rows.len() + 35) / 36
+                    ),
+                    [0.59, 0.95, 0.8],
+                    1.35,
+                );
+                self.text(
+                    53.,
+                    74.,
+                    "X GROUP   Y SEARCH   L/R SLOT   A GIVE   B CLOSE",
+                    [1., 0.9, 0.66],
+                    1.08,
+                );
+                let start = ui.cursor / 36 * 36;
+                for (i, index) in b.rows.iter().enumerate().skip(start).take(36) {
+                    let id = crate::bag::CATALOG[*index];
+                    let x = 54. + ((i - start) % 9) as f32 * 45.;
+                    let y = 91. + ((i - start) / 9) as f32 * 44.;
                     self.rect(
                         x,
                         y,
                         41.,
                         40.,
                         if i == ui.cursor {
-                            [0.35, 0.65, 0.22]
+                            [0.29, 0.58, 0.27]
                         } else {
                             [0.14, 0.19, 0.23]
                         },
                     );
-                    self.item_icon(x + 8., y + 3., 24., 22., *id as usize);
-                    self.text(
-                        x + 4.,
-                        y + 28.,
-                        &w.owned_count(*id).to_string(),
-                        [1.; 3],
-                        1.,
-                    );
+                    self.item_icon(x + 8., y + 3., 24., 22., id as usize);
+                    self.text(x + 4., y + 28., &w.owned_count(id).to_string(), [1.; 3], 1.);
                 }
-                self.text(
-                    50.,
-                    277.,
-                    crate::bag::name(
-                        crate::bag::CATALOG[ui.cursor.min(crate::bag::CATALOG.len() - 1)],
-                    ),
-                    [1.; 3],
-                    1.2,
-                );
-                self.text(
-                    50.,
-                    298.,
-                    &format!(
-                        "OWNED {}  MAX {}  SLOT {}",
-                        w.owned_count(
-                            crate::bag::CATALOG[ui.cursor.min(crate::bag::CATALOG.len() - 1)]
+                if let Some(index) = b.rows.get(ui.cursor) {
+                    let id = crate::bag::CATALOG[*index];
+                    self.text(54., 276., crate::bag::name(id), [1.; 3], 1.3);
+                    self.text(
+                        54.,
+                        299.,
+                        &format!(
+                            "OWNED {}   MAX {}    SLOT {}  {}",
+                            w.owned_count(id),
+                            crate::bag::limit(id),
+                            w.bag.hotbar + 1,
+                            crate::bag::name(w.bag.active().id)
                         ),
-                        crate::bag::limit(
-                            crate::bag::CATALOG[ui.cursor.min(crate::bag::CATALOG.len() - 1)]
-                        ),
-                        w.bag.hotbar + 1
-                    ),
-                    [0.7, 0.85, 0.95],
-                    1.0,
-                );
+                        [0.68, 0.88, 0.98],
+                        1.03,
+                    );
+                } else {
+                    self.text(55., 148., "NO MATCH   X GROUP OR Y SEARCH", [1.; 3], 1.3);
+                }
             }
             Menu::Sleep => {
                 self.rect(137., 280., 238., 34., [0.05, 0.07, 0.12]);
@@ -1319,68 +1823,7 @@ impl Renderer {
                     );
                 }
             }
-            Menu::Inventory if w.bag.enabled => {
-                self.rect(39., 54., 434., 266., [0.06, 0.1, 0.14]);
-                self.text(50., 65., "INVENTORY 36 SLOTS / HOTBAR 9", [1.; 3], 1.2);
-                for i in 0..36 {
-                    let st = w.bag.slots[i];
-                    let x = 54. + (i % 9) as f32 * 45.;
-                    let y = 90. + (i / 9) as f32 * 44.;
-                    self.rect(
-                        x,
-                        y,
-                        41.,
-                        40.,
-                        if i == ui.cursor {
-                            [0.35, 0.65, 0.22]
-                        } else if i < 9 {
-                            [0.30, 0.27, 0.19]
-                        } else {
-                            [0.14, 0.19, 0.23]
-                        },
-                    );
-                    self.item_icon(x + 8., y + 3., 24., 22., st.id as usize);
-                    self.tool_bar(x + 4., y + 25., 33., st);
-                    if st.count > 0 {
-                        self.text(x + 4., y + 28., &st.count.to_string(), [1.; 3], 1.1);
-                    }
-                }
-                let st = w.bag.slots[ui.cursor.min(35)];
-                self.text(
-                    51.,
-                    269.,
-                    &format!(
-                        "{}  {}  WEAR {}",
-                        crate::bag::name(st.id),
-                        st.count,
-                        st.wear
-                    ),
-                    [1.; 3],
-                    1.1,
-                );
-                self.text(
-                    51.,
-                    283.,
-                    &format!(
-                        "CURSOR {} x{}",
-                        crate::bag::name(w.bag.cursor.id),
-                        w.bag.cursor.count
-                    ),
-                    [1., 0.8, 0.4],
-                    1.0,
-                );
-                self.text(
-                    51.,
-                    297.,
-                    if w.creative {
-                        "A MOVE X HALF Y QUICK R SWAP/GATHER L CAT B BACK"
-                    } else {
-                        "A MOVE X HALF Y QUICK R SWAP/GATHER L CRAFT B BACK"
-                    },
-                    [0.7, 0.85, 0.95],
-                    0.95,
-                );
-            }
+            Menu::Inventory if w.bag.enabled => self.board37(w, ui.cursor, false),
             Menu::Inventory => {
                 self.rect(39., 65., 434., 250., [0.06, 0.10, 0.14]);
                 self.text(
@@ -1440,199 +1883,139 @@ impl Renderer {
                     1.0,
                 );
             }
-            Menu::CraftGrid => {
-                self.rect(39., 54., 434., 266., [0.12, 0.13, 0.14]);
-                let width = w.grid_width();
+            Menu::CraftGrid => self.board37(
+                w,
+                if ui.cursor < 10 {
+                    41 + ui.cursor
+                } else {
+                    ui.cursor - 10
+                },
+                true,
+            ),
+            Menu::Craft => self.book37(w, ui),
+            Menu::Chest if w.containers.enabled => self.chest37(w, ui),
+            Menu::Atlas => {
+                self.rect(38., 30., 436., 318., [0.04, 0.09, 0.12]);
                 self.text(
-                    51.,
-                    65.,
-                    if width == 3 {
-                        "CRAFTING TABLE 3X3"
+                    56.,
+                    45.,
+                    "OVERWORLD   /   512 X 512",
+                    [0.98, 0.87, 0.51],
+                    1.65,
+                );
+                self.text(
+                    56.,
+                    69.,
+                    if w.creative {
+                        "CREATIVE   /   RIDE FROM ANYWHERE"
+                    } else if crate::highlands::near(w).is_some() {
+                        "AT STATION   /   ROUTES OPEN"
                     } else {
-                        "CRAFTING 2X2 - PLACE WORKBENCH FOR 3X3"
+                        "WALK TO A STATION TO RIDE"
                     },
-                    [1.; 3],
-                    1.1,
-                );
-                for i in 0..10 {
-                    let (x, y) = if i < 9 {
-                        (60. + (i % 3) as f32 * 31., 86. + (i / 3) as f32 * 31.)
-                    } else {
-                        (209., 117.)
-                    };
-                    let valid = i == 9 || i % 3 < width && i / 3 < width;
-                    self.rect(
-                        x,
-                        y,
-                        29.,
-                        29.,
-                        if i == ui.cursor {
-                            [0.55, 0.7, 0.25]
-                        } else if valid {
-                            [0.4; 3]
-                        } else {
-                            [0.17; 3]
-                        },
-                    );
-                    let st = if i == 9 {
-                        w.grid.output(width).unwrap_or_default()
-                    } else {
-                        w.grid.cells[i]
-                    };
-                    self.item_icon(x + 5., y + 2., 19., 17., st.id as usize);
-                    if st.count > 0 {
-                        self.text(x + 2., y + 20., &st.count.to_string(), [1.; 3], 0.9);
-                    }
-                }
-                self.text(165., 126., ">", [1.; 3], 2.);
-                self.text(265., 87., "A MOVE / CRAFT", [1.; 3], 1.);
-                self.text(265., 104., "X HALF / ONE", [1.; 3], 1.);
-                self.text(265., 121., "R OUTPUT TO BAG", [1.; 3], 1.);
-                self.text(265., 138., "L RECIPE BOOK", [1.; 3], 1.);
-                self.text(265., 155., "Y BAG  B CLOSE", [1.; 3], 1.);
-                for i in 0..36 {
-                    let x = 54. + (i % 9) as f32 * 45.;
-                    let y = 191. + (i / 9) as f32 * 27.;
-                    let st = w.bag.slots[i];
-                    self.rect(
-                        x,
-                        y,
-                        41.,
-                        25.,
-                        if ui.cursor == i + 10 {
-                            [0.55, 0.7, 0.25]
-                        } else {
-                            [0.25; 3]
-                        },
-                    );
-                    self.item_icon(x + 5., y + 2., 18., 17., st.id as usize);
-                    if st.count > 0 {
-                        self.text(x + 25., y + 15., &st.count.to_string(), [1.; 3], 0.8);
-                    }
-                }
-                self.text(
-                    52.,
-                    303.,
-                    &format!(
-                        "CURSOR {} x{} - GRID ITEMS SAVED",
-                        crate::bag::name(w.bag.cursor.id),
-                        w.bag.cursor.count
-                    ),
-                    [1., 0.8, 0.4],
-                    0.9,
-                );
-            }
-            Menu::Craft => {
-                self.rect(39., 52., 434., 270., [0.06, 0.10, 0.14]);
-                self.text(
-                    53.,
-                    64.,
-                    "CRAFTING   A CRAFT   X BAG   B CLOSE",
-                    [1., 1., 1.],
+                    [0.61, 0.87, 0.8],
                     1.2,
                 );
-                let start = ui.cursor.saturating_sub(9);
-                for (i, index) in crate::content::CRAFT_BOOK
-                    .iter()
-                    .enumerate()
-                    .skip(start)
-                    .take(10)
-                {
-                    let recipe = &RECIPES[*index];
-                    let y = 87. + (i - start) as f32 * 18.;
-                    if i == ui.cursor {
-                        self.rect(50., y - 2., 410., 17., [0.30, 0.34, 0.21])
+                for (i, &(name, x, z)) in crate::highlands::STOPS.iter().enumerate() {
+                    let y = 94. + i as f32 * 19.;
+                    if ui.cursor == i {
+                        self.rect(50., y - 4., 412., 18., [0.18, 0.37, 0.33])
                     }
+                    let c = if ui.route == Some(i) {
+                        [1., 0.75, 0.29]
+                    } else {
+                        [0.89, 0.95, 0.91]
+                    };
+                    self.text(60., y, name, c, 1.3);
                     self.text(
-                        57.,
+                        222.,
                         y,
-                        recipe.name,
-                        if w.craft_ready(*index).is_ok() {
-                            [0.7, 0.95, 0.6]
-                        } else {
-                            [0.65, 0.67, 0.69]
-                        },
-                        1.25,
+                        &format!("X{:03}  Z{:03}", x, z),
+                        [0.72, 0.84, 0.88],
+                        1.2,
                     );
+                    let d = crate::highlands::dist(w, i);
                     self.text(
-                        300.,
+                        376.,
                         y,
-                        if recipe.bench {
-                            if w.has_bench() {
-                                "BENCH OK"
-                            } else {
-                                "NO BENCH"
-                            }
+                        &if d <= 6. {
+                            "HERE".into()
                         } else {
-                            "BY HAND"
+                            format!("{:.0} M", d)
                         },
-                        [0.7, 0.76, 0.8],
-                        1.1,
+                        c,
+                        1.2,
                     );
                 }
-                let recipe = &RECIPES[crate::content::CRAFT_BOOK
-                    [ui.cursor.min(crate::content::CRAFT_BOOK.len() - 1)]];
-                let cost = recipe
-                    .cost
-                    .iter()
-                    .map(|(id, n)| {
-                        format!(
-                            "{} {}/{}",
-                            crate::bag::name(*id as u16),
-                            if w.bag.enabled {
-                                w.bag.total(*id as u16)
-                            } else {
-                                w.inventory.get(*id as usize).copied().unwrap_or(0)
-                            },
-                            n
-                        )
-                    })
-                    .collect::<Vec<_>>()
-                    .join(" + ");
-                self.text(53., 281., &cost, [1., 0.86, 0.48], 1.1);
                 self.text(
-                    53.,
-                    300.,
-                    w.craft_ready(
-                        crate::content::CRAFT_BOOK
-                            [ui.cursor.min(crate::content::CRAFT_BOOK.len() - 1)],
-                    )
-                    .err()
-                    .unwrap_or("READY - PRESS A"),
-                    [0.9, 0.93, 0.89],
-                    1.0,
+                    58.,
+                    314.,
+                    "A TRACK   X RIDE WITH MAP   B CLOSE",
+                    [1., 0.85, 0.49],
+                    1.5,
                 );
             }
             Menu::Worlds => {
-                self.rect(65., 70., 382., 234., [0.06, 0.10, 0.14]);
-                self.text(84., 87., "WORLD SLOTS - A OPEN  B BACK", [1., 1., 1.], 1.4);
-                for n in 0..3 {
-                    let y = 130. + n as f32 * 40.;
-                    if n == ui.cursor {
-                        self.rect(82., y - 5., 348., 29., [0.30, 0.35, 0.2])
+                self.rect(48., 48., 416., 286., [0.05, 0.08, 0.13]);
+                self.text(
+                    69.,
+                    66.,
+                    "OVERWORLD REGIONS   A GO   B BACK",
+                    [0.96, 0.9, 0.71],
+                    1.55,
+                );
+                for n in 0..11 {
+                    let y = 86. + n as f32 * 18.;
+                    let target = crate::realms::target(ui.slot, n);
+                    let label = if n < 3 {
+                        format!("WORLD {}  OVERWORLD", n + 1)
+                    } else {
+                        format!("WORLD {}  {}", ui.slot % 3 + 1, crate::realms::NAMES[n - 2])
+                    };
+                    let c = if target.is_none() {
+                        [0.48; 3]
+                    } else if n == 3 {
+                        [1., 0.64, 0.34]
+                    } else if n >= 5 {
+                        [0.52, 1., 0.67]
+                    } else if n == 4 {
+                        [0.45, 0.91, 1.]
+                    } else {
+                        [0.9, 0.94, 0.99]
+                    };
+                    if ui.cursor == n {
+                        self.rect(61., y - 5., 389., 18., [0.18, 0.32, 0.36]);
                     }
+                    self.text(75., y, &label, c, 1.55);
                     self.text(
-                        95.,
+                        313.,
                         y,
-                        &format!(
-                            "WORLD {} {}",
-                            n + 1,
-                            if ui.slot as usize == n {
-                                "CURRENT"
-                            } else {
-                                "OPEN / CREATE"
-                            }
-                        ),
-                        [0.95, 0.96, 0.92],
-                        1.4,
-                    )
+                        if target == Some(ui.slot) {
+                            "HERE"
+                        } else if target.is_none() {
+                            "LOCKED"
+                        } else if n < 3 && ui.slot < 3 {
+                            "OPEN"
+                        } else {
+                            "TRAVEL"
+                        },
+                        c,
+                        1.36,
+                    );
                 }
                 self.text(
-                    84.,
-                    266.,
-                    "SEPARATE SAVES - YOUR OLD WORLD IS KEPT",
-                    [0.8, 0.86, 0.9],
-                    1.0,
+                    69.,
+                    288.,
+                    "TRAVEL KEEPS YOUR BAG AND HEALTH",
+                    [0.85, 0.9, 0.96],
+                    1.24,
+                );
+                self.text(
+                    69.,
+                    307.,
+                    "RETURN TO SURFACE TO CHANGE WORLD",
+                    [0.72, 0.79, 0.87],
+                    1.24,
                 );
             }
             Menu::Chest | Menu::Furnace if w.containers.enabled => {
@@ -1648,9 +2031,9 @@ impl Renderer {
                     65.,
                     if chest {
                         if n == 54 {
-                            "LARGE CHEST 54 SLOTS"
+                            "54 SLOTS    Y SORT    L STORE MATCHES"
                         } else {
-                            "CHEST 27 SLOTS"
+                            "27 SLOTS    Y SORT    L STORE MATCHES"
                         }
                     } else {
                         "FURNACE - INPUT / FUEL / OUTPUT"
@@ -1666,7 +2049,11 @@ impl Renderer {
                             85. + i as f32 * 125.
                         };
                         let y = if chest {
-                            85. + (i / 9) as f32 * if n == 54 { 20. } else { 29. }
+                            if n == 54 {
+                                80. + (i / 9) as f32 * 20.
+                            } else {
+                                85. + (i / 9) as f32 * 29.
+                            }
                         } else {
                             110.
                         };
@@ -1681,9 +2068,21 @@ impl Renderer {
                                 [0.33; 3]
                             },
                         );
-                        self.item_icon(x + 5., y + 2., 21., 17., st.id as usize);
+                        self.item_icon(
+                            x + 3.,
+                            y + 2.,
+                            17.,
+                            if n == 54 { 15. } else { 18. },
+                            st.id as usize,
+                        );
                         if st.count > 0 {
-                            self.text(x + 25., y + 17., &st.count.to_string(), [1.; 3], 0.8);
+                            self.text(
+                                x + 23.,
+                                y + if n == 54 { 6. } else { 10. },
+                                &st.count.to_string(),
+                                [1.; 3],
+                                1.08,
+                            );
                         }
                     }
                 }
@@ -1702,7 +2101,23 @@ impl Renderer {
                         }
                     }
                 }
-                self.text(52., 176., "BAG / HOTBAR", [1.; 3], 0.9);
+                let label_y = if n == 54 { 202. } else { 176. };
+                self.text(54., label_y, "BAG / HOTBAR", [0.71, 0.88, 1.], 1.);
+                let picked = if ui.cursor < n {
+                    w.container_slots(ui.object)
+                        .and_then(|v| v.get(ui.cursor).copied())
+                } else {
+                    w.bag.slots.get(ui.cursor - n).copied()
+                };
+                if let Some(st) = picked.filter(|s| s.count > 0) {
+                    self.text(
+                        207.,
+                        label_y,
+                        &format!("{}  X{}", crate::bag::name(st.id), st.count),
+                        [1., 0.92, 0.62],
+                        1.,
+                    );
+                }
                 for i in 0..36 {
                     let st = w.bag.slots[i];
                     let x = 54. + (i % 9) as f32 * 45.;
@@ -1724,7 +2139,13 @@ impl Renderer {
                     );
                     self.item_icon(x + 4., y + 2., 18., 16., st.id as usize);
                     if st.count > 0 {
-                        self.text(x + 24., y + 15., &st.count.to_string(), [1.; 3], 0.8);
+                        self.text(
+                            x + 24.,
+                            y + if n == 54 { 6. } else { 9. },
+                            &st.count.to_string(),
+                            [1.; 3],
+                            1.06,
+                        );
                     }
                 }
                 self.text(
@@ -1834,6 +2255,11 @@ impl Renderer {
                 self.text(60., 80., "SKINS  A APPLY  B BACK", [1.; 3], 1.5);
                 let start = ui.cursor.saturating_sub(7);
                 for (i, (name, skin)) in ui.skins.iter().enumerate().skip(start).take(8) {
+                    if name == "No skin" {
+                        self.text(63., 114., "NO SKINS IN DATA/SKINS", [1.; 3], 1.2);
+                        continue;
+                    }
+                    let name = name.trim_start_matches("Bedrock").to_owned();
                     let y = 114. + (i - start) as f32 * 22.;
                     if i == ui.cursor {
                         self.rect(56., y - 3., 210., 21., [0.3, 0.34, 0.21]);
@@ -2010,8 +2436,9 @@ impl Renderer {
                     self.text(75., y, l, [0.95, 0.96, 0.92], 1.5);
                 }
             }
+            Menu::Title => self.front_page(ui),
             Menu::Pause => {
-                self.rect(88., 70., 336., 252., [0.06, 0.10, 0.14]);
+                self.rect(88., 70., 336., 265., [0.06, 0.10, 0.14]);
                 self.text(117., 87., "PAUSED", [1., 1., 1.], 1.8);
                 let mode = format!("MODE: {}", if w.creative { "CREATIVE" } else { "SURVIVAL" });
                 let choices = [
@@ -2019,10 +2446,17 @@ impl Renderer {
                     "SAVE NOW",
                     &mode,
                     "RETURN HOME",
-                    "WORLDS",
+                    if ui.slot >= 27 {
+                        "FIND RETURN GATE"
+                    } else if ui.slot >= 24 {
+                        "WORLD MAP"
+                    } else {
+                        "OVERWORLD REGIONS"
+                    },
                     "SAVE AND EXIT",
                     "SETTINGS",
                     ui.settings.camera_label(),
+                    "SAVE TO MAIN MENU",
                 ];
                 for (i, label) in choices.iter().enumerate() {
                     let y = 118. + i as f32 * 24.;
@@ -2033,12 +2467,22 @@ impl Renderer {
                 }
             }
         }
-        if !ui.toast.is_empty() {
+        if ui.menu != Menu::Title && !ui.toast.is_empty() {
+            let toast_y = if matches!(ui.menu, Menu::Inventory | Menu::CraftGrid | Menu::Chest) {
+                347.
+            } else if matches!(
+                ui.menu,
+                Menu::Chest | Menu::Furnace | Menu::Craft | Menu::Catalog
+            ) {
+                28.
+            } else {
+                307.
+            };
             let width = (ui.toast.len() as f32 * 6. * 1.15 + 12.).min(500.);
-            self.rect((512. - width) / 2., 307., width, 18., [0.13, 0.17, 0.12]);
+            self.rect((512. - width) / 2., toast_y, width, 18., [0.13, 0.17, 0.12]);
             self.text(
                 (512. - width) / 2. + 6.,
-                311.,
+                toast_y + 4.,
                 ui.toast,
                 [1., 0.89, 0.52],
                 1.15,
@@ -2059,6 +2503,109 @@ impl Renderer {
         (self.gl.DrawArrays)(4, 0, self.ui.len() as i32);
     }
 
+    fn emberwing(&mut self, a: &crate::wing::Wing) {
+        if a.hp == 0 && a.fall <= 0. {
+            return;
+        }
+        let f = if a.hp == 0 { a.fall / 1.5 } else { 1. };
+        let (s, c) = a.yaw.sin_cos();
+        let point = |x: f32, y: f32, z: f32| {
+            [
+                a.pos[0] + (x * c + z * s) * f,
+                a.pos[1] + y * f + (1. - f) * 2.,
+                a.pos[2] + (z * c - x * s) * f,
+            ]
+        };
+        let copper = if a.flash > 0. {
+            [1., 0.92, 0.72]
+        } else if a.furious() {
+            [0.94, 0.19, 0.05]
+        } else {
+            [0.81, 0.34, 0.09]
+        };
+        let dark = [0.23, 0.09, 0.08];
+        let bone = [1., 0.86, 0.54];
+        let teal = [0.09, 0.66, 0.64];
+        let mut piece = |x, y, z, size: [f32; 3], col| {
+            self.actor_cube(point(x, y, z), size.map(|v| v * f), col, a.yaw)
+        };
+        piece(0., 0., 0., [1.65, 1.38, 2.75], copper);
+        piece(0., -0.46, 0.18, [1.31, 0.64, 2.6], bone);
+        piece(0., 0.23, 1.35, [1.04, 1.08, 1.22], copper);
+        piece(0., 0.45, 2.12, [1.35, 1.02, 1.22], copper);
+        piece(0., 0.22, 2.91, [1., 0.46, 0.76], dark);
+        piece(
+            0.,
+            if a.warning() { -0.42 } else { -0.07 },
+            2.8,
+            [0.94, 0.17, 0.83],
+            bone,
+        );
+        if a.warning() {
+            piece(0., -0.18, 2.88, [0.77, 0.29, 0.8], [1., 0.22, 0.03])
+        }
+        let beat = if a.landed {
+            0.14
+        } else {
+            (a.t * 5.).cos() * 0.54
+        };
+        for side in [-1., 1.] {
+            piece(side * 0.48, 0.55, 2.75, [0.34, 0.32, 0.12], dark);
+            piece(side * 0.5, 0.56, 2.83, [0.17, 0.2, 0.1], [0.37, 1., 0.94]);
+            piece(side * 0.6, 0.97, 1.96, [0.35, 0.48, 0.62], bone);
+            piece(side * 0.76, 1.29, 1.62, [0.24, 0.32, 0.79], bone);
+            piece(side * 0.73, -0.75, -0.68, [0.54, 0.86, 0.68], dark);
+            for toe in [-0.13, 0.13] {
+                piece(side * 0.73 + toe, -1.18, -0.46, [0.15, 0.19, 0.56], bone);
+            }
+            for i in 0..8 {
+                let r = i as f32;
+                let span = 0.82 + r * 0.47;
+                let up = 0.45 + beat * span + (r * 0.42).sin() * 0.68;
+                let edge = 1.03 - (r - 3.).abs() * 0.21;
+                let len = 2.94 - r * 0.31;
+                piece(side * span, up, edge, [0.54, 0.41, 0.43], copper);
+                piece(
+                    side * span,
+                    up - 0.14,
+                    edge - len * 0.5,
+                    [0.52, 0.26, len],
+                    if i % 3 == 0 { dark } else { teal },
+                );
+                piece(side * span, up - 0.19, edge - len, [0.5, 0.23, 0.46], bone);
+            }
+        }
+        for i in 0..9 {
+            let r = i as f32;
+            let width = 0.93 - r * 0.085;
+            piece(
+                (a.t * 3. - r * 0.4).sin() * r * 0.095,
+                0.08 + r * 0.047,
+                -1.5 - r * 0.39,
+                [width, width, 0.61],
+                if i % 3 == 2 { teal } else { copper },
+            );
+        }
+        for i in 0..5 {
+            piece(0., 0.79, 1.25 - i as f32 * 0.59, [0.25, 0.61, 0.32], teal);
+        }
+        if a.warning() || (a.hp > 0 && (5.0..5.42).contains(&a.t)) {
+            for i in 0..22 {
+                let (x, z) = (i as f32 * std::f32::consts::TAU / 22.).sin_cos();
+                let h = if a.t >= 5. { (5.42 - a.t) * 3. } else { 0.14 };
+                self.actor_cube(
+                    [
+                        a.mark[0] + x * a.radius(),
+                        a.mark[1] + h * 0.5,
+                        a.mark[2] + z * a.radius(),
+                    ],
+                    [0.39, h, 0.39],
+                    [1., 0.32, 0.07],
+                    a.yaw,
+                );
+            }
+        }
+    }
     fn actor_cube(&mut self, center: [f32; 3], size: [f32; 3], color: [f32; 3], yaw: f32) {
         let (c, s) = (yaw.cos(), yaw.sin());
         for (face, corners) in FACES.iter().enumerate() {
@@ -2086,6 +2633,133 @@ impl Renderer {
         hit: f32,
         head: Option<f32>,
     ) {
+        if matches!(a.kind, 7..=10) {
+            let yaw = a.yaw;
+            let (sn, cs) = yaw.sin_cos();
+            let swing = (a.walk * 2.).sin();
+            let twitch = (a.phase * 7.).sin();
+            let mut part = |x: f32, y: f32, z: f32, w: f32, h: f32, d: f32, c: [f32; 3]| {
+                self.actor_cube(
+                    [
+                        a.pos[0] + cs * x + sn * z,
+                        a.pos[1] + y,
+                        a.pos[2] - sn * x + cs * z,
+                    ],
+                    [w, h, d],
+                    if hit > 0. { [1., 0.38, 0.26] } else { c },
+                    yaw,
+                )
+            };
+            if a.kind == 10 {
+                let fur = crate::addons::active().herd.tint;
+                let cream = [1., 0.84, 0.55];
+                let dark = [0.2, 0.1, 0.06];
+                part(0., 0.89, 0.06, 0.56, 0.51, 1.06, fur);
+                part(0., 1.14, -0.38, 0.33, 0.45, 0.28, fur);
+                part(0., 1.38, -0.51, 0.43, 0.36, 0.51, fur);
+                part(0., 1.30, -0.81, 0.28, 0.16, 0.23, cream);
+                part(0., 1.33, -0.94, 0.17, 0.09, 0.05, dark);
+                part(0., 1.04, 0.64, 0.15, 0.19, 0.14, cream);
+                for k in [-1., 1.] {
+                    part(k * 0.15, 1.42, -0.77, 0.072, 0.09, 0.035, dark);
+                    part(k * 0.28, 1.50, -0.43, 0.16, 0.12, 0.12, fur);
+                    if a.young == 0 {
+                        part(k * 0.18, 1.65, -0.47, 0.055, 0.30, 0.06, cream);
+                        part(k * 0.265, 1.69, -0.47, 0.19, 0.055, 0.06, cream);
+                        part(k * 0.34, 1.76, -0.47, 0.055, 0.18, 0.06, cream);
+                    }
+                    for j in [-1., 1.] {
+                        let z = j * 0.34 + swing * j * k * 0.11;
+                        part(k * 0.193, 0.44, z, 0.13, 0.73, 0.14, fur);
+                        part(k * 0.193, 0.08, z, 0.135, 0.16, 0.16, dark);
+                    }
+                }
+            } else if a.kind == 9 {
+                let coat = [0.52, 0.23, 0.105];
+                let tan = [0.93, 0.76, 0.49];
+                let dark = [0.17, 0.09, 0.06];
+                part(0., 0.8, 0.05, 0.81, 0.7, 1.11, coat);
+                part(0., 0.94, 0.15, 0.833, 0.45, 0.35, tan);
+                part(0., 1.09, -0.57, 0.65, 0.56, 0.54, coat);
+                part(0., 0.97, -0.88, 0.51, 0.23, 0.15, tan);
+                part(0., 1.25, -0.85, 0.14, 0.21, 0.03, tan);
+                part(twitch * 0.07, 0.72, 0.65, 0.075, 0.63, 0.08, dark);
+                for k in [-1., 1.] {
+                    part(k * 0.39, 1.23, -0.53, 0.17, 0.12, 0.14, coat);
+                    part(k * 0.275, 1.41, -0.53, 0.09, 0.18, 0.12, tan);
+                    part(k * 0.21, 1.17, -0.847, 0.087, 0.092, 0.025, dark);
+                    part(k * 0.12, 0.98, -0.96, 0.06, 0.055, 0.02, dark);
+                    for j in [-1., 1.] {
+                        let z = j * 0.33 + swing * j * k * 0.09;
+                        part(k * 0.26, 0.31, z, 0.19, 0.52, 0.21, tan);
+                        part(k * 0.26, 0.07, z, 0.21, 0.14, 0.23, dark);
+                    }
+                }
+            } else if a.kind == 7 {
+                let f = [0.77, 0.48, 0.28];
+                let cream = [1., 0.89, 0.72];
+                part(0., 0.295, 0.04, 0.43, 0.35, 0.55, f);
+                part(0., 0.47, -0.2, 0.38, 0.34, 0.32, f);
+                part(0., 0.399, -0.378, 0.23, 0.135, 0.085, cream);
+                part(0., 0.44, -0.43, 0.075, 0.06, 0.05, [0.95, 0.48, 0.44]);
+                part(0., 0.34, 0.34, 0.18, 0.17, 0.18, cream);
+                for s in [-1., 1.] {
+                    part(
+                        s * 0.11,
+                        0.72,
+                        -0.165,
+                        0.10,
+                        0.28 + 0.04 * twitch * s,
+                        0.10,
+                        f,
+                    );
+                    part(s * 0.11, 0.73, -0.22, 0.056, 0.17, 0.02, [1., 0.61, 0.51]);
+                    part(
+                        s * 0.129,
+                        0.525,
+                        -0.369,
+                        0.05,
+                        0.067,
+                        0.025,
+                        [0.11, 0.07, 0.1],
+                    );
+                    for j in [-1., 1.] {
+                        part(
+                            s * 0.135,
+                            0.093 + 0.04 * (s * j * swing).max(0.),
+                            j * 0.173,
+                            0.135,
+                            0.18,
+                            0.21,
+                            cream,
+                        );
+                    }
+                }
+            } else {
+                let black = [0.12, 0.09, 0.22];
+                let glow = [0.34, 0.92 + twitch * 0.07, 0.85];
+                part(0., 0.29, 0.04, 0.65, 0.31, 0.72, black);
+                part(0., 0.32, -0.37, 0.46, 0.26, 0.22, black);
+                for s in [-1., 1.] {
+                    part(s * 0.167, 0.465, 0.055, 0.3, 0.22, 0.67, [0.33, 0.22, 0.55]);
+                    part(s * 0.17, 0.58, 0.055, 0.12, 0.024, 0.41, glow);
+                    part(s * 0.14, 0.35, -0.49, 0.098, 0.083, 0.04, glow);
+                    for j in -1i32..=1 {
+                        let step = s * swing * if j == 0 { -1. } else { 1. };
+                        part(
+                            s * 0.359,
+                            0.13 + 0.08 * step.max(0.),
+                            j as f32 * 0.23 + 0.06 * step,
+                            0.138,
+                            0.26,
+                            0.11,
+                            black,
+                        );
+                    }
+                }
+            }
+            return;
+        }
         if self.assets.is_some() {
             let id = match a.kind {
                 0 => 7,
@@ -2100,7 +2774,7 @@ impl Renderer {
             return;
         }
         if a.kind >= 2 {
-            self.new_creature(a, player, hit);
+            self.new_creature(a, player, hit, head);
             return;
         }
 
@@ -2218,8 +2892,8 @@ impl Renderer {
             return;
         }
         let p = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-        if let Some([ox, oy]) = item_sprite(id as u8) {
-            if self.assets.is_some() {
+        if let Some([ox, oy]) = self.sprite_uv(id as u8) {
+            if self.assets.is_some() || oy >= 128. {
                 for k in [0, 1, 2, 0, 2, 3] {
                     let q = [[0., 0.], [1., 0.], [1., 1.], [0., 1.]][k];
                     self.ui.push(Vertex {
@@ -2578,6 +3252,8 @@ fn atlas(skin: &crate::skin::Skin) -> Vec<u8> {
         }
     }
     crate::expansion::fallback_atlas(&mut out);
+    crate::frontier::original_icons(&mut out);
+    crate::frontier::paint(&mut out);
     out
 }
 impl Renderer {
@@ -2617,6 +3293,14 @@ impl Renderer {
                 pack.atlas.as_ptr() as _,
             );
         }
+        crate::frontier::paint(&mut pixels);
+        crate::realms::paint(&mut pixels);
+        crate::gear::paint(&mut pixels);
+        crate::village::paint(&mut pixels);
+        crate::wilds::paint(&mut pixels);
+        crate::homestead::paint(&mut pixels);
+        crate::addons::paint(&mut pixels);
+        crate::gates::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -2624,7 +3308,7 @@ impl Renderer {
             0,
             0x1908,
             256,
-            256,
+            512,
             0,
             0x1908,
             0x1401,
@@ -2645,6 +3329,682 @@ impl Renderer {
             });
         }
     }
+
+    fn front_page(&mut self, ui: &UiState) {
+        use crate::lobby::{Lobby, Page, INFO, STYLES};
+        let state = ui.front;
+        self.ui.clear();
+        let gold = [1., 0.8, 0.36];
+        let mint = [0.49, 0.93, 0.78];
+        let light = [0.94, 0.97, 0.9];
+        let dim = [0.63, 0.77, 0.78];
+        let ink = [0.055, 0.12, 0.16];
+        for i in 0..24 {
+            let t = i as f32 / 24.;
+            self.rect(
+                0.,
+                i as f32 * 12.,
+                512.,
+                12.,
+                [0.09 + 0.79 * t * t, 0.22 + 0.48 * t, 0.37 + 0.12 * t],
+            );
+        }
+        for i in 0..36 {
+            let x = ((i * 137 + 53) % 510) as f32;
+            let y = ((i * i * 13 + 12) % 102) as f32;
+            self.rect(x, y, 2., 2., [0.72, 0.82, 0.79]);
+        }
+        self.rect(403., 53., 46., 46., [1., 0.89, 0.57]);
+        self.rect(380., 88., 42., 4., [1., 0.83, 0.6]);
+        self.rect(369., 92., 24., 4., [1., 0.83, 0.6]);
+        for i in 0i32..64 {
+            let h = ((i - 48).abs() * 6)
+                .min((i - 61).abs() * 5 + 24)
+                .min((i - 37).abs() * 4 + 15)
+                .min(65);
+            let y = (108 + h) as f32;
+            self.rect(
+                (i * 8) as f32,
+                y,
+                8.,
+                240. - y,
+                if i <= 48 {
+                    [0.29, 0.44, 0.53]
+                } else {
+                    [0.21, 0.35, 0.43]
+                },
+            );
+            if h <= 15 {
+                self.rect((i * 8) as f32, y, 8., 9., [0.82, 0.88, 0.84]);
+            }
+        }
+        self.rect(0., 226., 512., 158., [0.11, 0.39, 0.44]);
+        for i in 0..35 {
+            self.rect(
+                ((71 * i) % 500) as f32,
+                227. + ((13 * i) % 38) as f32,
+                13.,
+                2.,
+                [0.27, 0.54, 0.55],
+            )
+        }
+        for (x, y, h) in [
+            (314., 245., 9.),
+            (350., 220., 7.),
+            (480., 250., 10.),
+            (506., 238., 8.),
+            (450., 220., 5.),
+            (12., 240., 9.),
+        ] {
+            self.rect(x - 4., y - h * 4., 8., h * 5., [0.26, 0.19, 0.14]);
+            for i in 0..4 {
+                let s = (3. - i as f32 * 0.62) * h;
+                self.rect(
+                    x - s,
+                    y - h * (3. + 1.7 * i as f32),
+                    2. * s,
+                    h * 1.8,
+                    [0.06, 0.23 + 0.025 * i as f32, 0.24],
+                );
+            }
+        }
+        self.rect(0., 275., 512., 109., [0.055, 0.16, 0.15]);
+        self.rect(302., 265., 215., 10., [0.22, 0.44, 0.26]);
+        self.rect(352., 256., 105., 10., [0.49, 0.66, 0.32]);
+        self.rect(371., 257., 70., 6., [0.18, 0.32, 0.2]);
+        self.preview_skin(405., 130.);
+        let name = ui.skins[state.skin]
+            .0
+            .trim_start_matches("Bedrock")
+            .chars()
+            .take(18)
+            .collect::<String>();
+        self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
+        self.text(26., 21., "BRICKRUST", ink, 4.4);
+        self.text(24., 18., "BRICKRUST", light, 4.4);
+        self.text(26., 60., "0.37   /   GREENWAY", gold, 1.35);
+        self.rect(18., 86., 297., 239., ink);
+        self.rect(18., 86., 297., 3., mint);
+        let mut rows: Vec<String> = Vec::new();
+        let mut active = state.row;
+        let (heading, note) = match state.page {
+            Page::Home => {
+                rows = vec![
+                    state
+                        .current
+                        .map_or("CONTINUE".into(), |k| format!("CONTINUE   W{}", k % 3 + 1)),
+                    "CREATE WORLD".into(),
+                    "MY WORLDS".into(),
+                    "CHANGE SKIN".into(),
+                    "EXIT TO STOCK OS".into(),
+                ];
+                ("PLAY", "A CHOOSE   D-PAD OR STICK TO MOVE")
+            }
+            Page::Library => {
+                for i in 0..3 {
+                    rows.push(state.last[i].map(Lobby::label).unwrap_or_else(|| {
+                        format!(
+                            "W{}  {}",
+                            i + 1,
+                            if state.free[i] {
+                                "EMPTY / NEW"
+                            } else {
+                                "RESERVED"
+                            }
+                        )
+                    }))
+                }
+                ("MY WORLDS", "A OPEN OR CREATE   B BACK")
+            }
+            Page::Setup => {
+                rows = vec![
+                    format!("SLOT       WORLD {}", state.index + 1),
+                    format!(
+                        "MODE       {}",
+                        if state.creative {
+                            "CREATIVE"
+                        } else {
+                            "SURVIVAL"
+                        }
+                    ),
+                    format!("TERRAIN    {}", STYLES[state.style]),
+                    if state.style == 0 {
+                        format!("SEED {:06}  +{}", state.seed, 10u64.pow(state.power))
+                    } else {
+                        "SEED       PRESET".into()
+                    },
+                    "CREATE AND PLAY".into(),
+                ];
+                (
+                    "NEW WORLD   /   512 X 512",
+                    if state.row == 3 && state.style == 0 {
+                        "L R STEP   LEFT RIGHT EDIT   A RANDOM"
+                    } else {
+                        "LEFT RIGHT CHANGE    A SELECT    B BACK"
+                    },
+                )
+            }
+            Page::Skins => {
+                let start = state.skin.saturating_sub(4);
+                rows = ui
+                    .skins
+                    .iter()
+                    .skip(start)
+                    .take(5)
+                    .filter(|(s, _)| s != "No skin")
+                    .map(|(s, _)| s.trim_start_matches("Bedrock").chars().take(22).collect())
+                    .collect();
+                active = state.skin - start;
+                if rows.is_empty() {
+                    ("NO SKINS IN DATA/SKINS", "B BACK")
+                } else {
+                    ("WARDROBE", "UP DOWN PREVIEW    A APPLY    B BACK")
+                }
+            }
+            Page::Loading => ("LOADING WORLD", "PLEASE WAIT   /   KEEP THE CARD INSERTED"),
+        };
+        self.text(33., 101., heading, mint, 1.45);
+        for (i, s) in rows.iter().enumerate() {
+            let y = 127. + i as f32 * 33.;
+            let selected = i == active;
+            self.rect(
+                30.,
+                y,
+                273.,
+                29.,
+                if selected {
+                    [0.15, 0.38, 0.36]
+                } else {
+                    [0.09, 0.19, 0.23]
+                },
+            );
+            if selected {
+                self.rect(30., y, 4., 29., gold)
+            }
+            self.text(
+                43.,
+                y + 8.,
+                s,
+                if state.page == Page::Home && i == 0 && state.current.is_none() {
+                    [0.44, 0.54, 0.55]
+                } else if selected {
+                    gold
+                } else {
+                    light
+                },
+                1.48,
+            );
+        }
+        if state.page == Page::Setup {
+            self.text(34., 299., INFO[state.style], dim, 1.14)
+        }
+        if state.page == Page::Home {
+            self.text(
+                34.,
+                299.,
+                &format!(
+                    "{} OF 3 WORLD SLOTS FREE",
+                    state.free.iter().filter(|b| **b).count()
+                ),
+                dim,
+                1.12,
+            )
+        }
+        if state.page == Page::Loading {
+            self.text(34., 175., "PREPARING TERRAIN...", gold, 1.45)
+        }
+        self.rect(0., 337., 512., 47., [0.035, 0.084, 0.11]);
+        self.text(
+            24.,
+            353.,
+            if state.error.is_empty() {
+                note
+            } else {
+                state.error
+            },
+            if state.error.is_empty() { light } else { gold },
+            1.52,
+        );
+    }
+    fn inset37(&mut self, x: f32, y: f32, w: f32, h: f32, fill: [f32; 3]) {
+        self.rect(x, y, w, h, [0.23; 3]);
+        self.rect(x + 2., y + 2., w - 2., h - 2., [0.99; 3]);
+        self.rect(x + 2., y + 2., w - 4., h - 4., fill);
+    }
+    fn frame37(&mut self, x: f32, y: f32, w: f32, h: f32) {
+        self.rect(x - 3., y, w + 6., h, [0.03; 3]);
+        self.rect(x, y - 3., w, h + 6., [0.03; 3]);
+        self.rect(x, y, w, h, [0.31; 3]);
+        self.rect(x, y, w - 4., h - 4., [1.; 3]);
+        self.rect(x + 4., y + 4., w - 8., h - 8., [0.77; 3]);
+    }
+    fn slot37(
+        &mut self,
+        x: f32,
+        y: f32,
+        size: f32,
+        st: crate::bag::Stack,
+        focus: bool,
+        base: [f32; 3],
+    ) {
+        self.inset37(
+            x,
+            y,
+            size,
+            size,
+            if focus { [0.33, 0.68, 0.31] } else { base },
+        );
+        if focus {
+            let gold = [1., 0.91, 0.44];
+            for d in [0., size - 2.] {
+                self.rect(x + d, y, 2., size, gold);
+                self.rect(x, y + d, size, 2., gold);
+            }
+        }
+        if st.count == 0 {
+            return;
+        }
+        self.item_icon(x + 4., y + 4., size - 8., size - 8., st.id as usize);
+        if st.wear > 0 {
+            self.tool_bar(x + 5., y + size - 7., size - 10., st)
+        } else if st.count > 1 {
+            let n = st.count.to_string();
+            let sc = if size >= 32. { 1.34 } else { 1.0 };
+            let a = x + size - 2. - n.len() as f32 * 6. * sc;
+            let b = y + size - 2. - 8. * sc;
+            self.text(a + 1., b + 1., &n, [0.07; 3], sc);
+            self.text(a, b, &n, [1.; 3], sc);
+        }
+    }
+    fn gear_hint37(&mut self, x: f32, y: f32, idx: usize) {
+        let rows: [[u16; 10]; 5] = [
+            [252, 258, 513, 513, 513, 609, 33, 258, 132, 120],
+            [390, 633, 513, 771, 258, 258, 258, 258, 258, 252],
+            [510, 258, 258, 258, 306, 306, 306, 306, 306, 462],
+            [204, 204, 204, 204, 204, 204, 462, 513, 561, 462],
+            [1023, 513, 513, 513, 513, 258, 258, 132, 72, 48],
+        ];
+        for (j, bits) in rows[idx].iter().enumerate() {
+            for i in 0..10 {
+                if bits & (1 << i) != 0 {
+                    self.rect(
+                        x + 8. + 2. * i as f32,
+                        y + 8. + 2. * j as f32,
+                        2.,
+                        2.,
+                        [0.20; 3],
+                    );
+                }
+            }
+        }
+    }
+    fn arrow37(&mut self, x: f32, y: f32) {
+        let c = [0.50; 3];
+        self.rect(x, y - 3., 16., 6., c);
+        for j in 0..6 {
+            let size = 12. - j as f32 * 2.;
+            self.rect(x + 13. + j as f32, y - size, 1., size * 2., c);
+        }
+    }
+    fn board37(&mut self, w: &World, focus: usize, from_grid: bool) {
+        use crate::layout::{allowed, center};
+        let width = w.grid_width();
+        let ink = [0.25; 3];
+        self.frame37(83., 9., 350., 332.);
+        self.inset37(131., 21., 108., 144., [0.; 3]);
+        self.preview_skin(185., 29.);
+        for (k, st) in w.gear.worn.iter().enumerate() {
+            if st.count == 0 {
+                continue;
+            }
+            let metal = crate::gear::METAL[crate::gear::material(*st)];
+            let dark = metal.map(|x| x * 0.69);
+            let shine = metal.map(|x| (x * 1.32).min(1.));
+            match k {
+                0 => {
+                    self.rect(167., 27., 36., 11., metal);
+                    self.rect(167., 27., 36., 3., shine);
+                    for x in [167., 199.] {
+                        self.rect(x, 35., 4., 20., dark);
+                    }
+                }
+                1 => {
+                    self.rect(168., 61., 34., 46., metal);
+                    self.rect(177., 61., 16., 7., dark);
+                    self.rect(172., 73., 26., 3., shine);
+                    self.rect(168., 100., 34., 6., dark);
+                    for x in [153., 201.] {
+                        self.rect(x, 60., 16., 17., metal);
+                        self.rect(x, 60., 16., 3., shine);
+                    }
+                }
+                2 => {
+                    self.rect(169., 109., 32., 6., dark);
+                    for x in [169., 186.] {
+                        self.rect(x, 115., 15., 23., metal);
+                        self.rect(x, 131., 15., 4., dark);
+                    }
+                }
+                3 => {
+                    for x in [168., 186.] {
+                        self.rect(x, 139., 16., 18., metal);
+                        self.rect(x, 154., 16., 4., dark);
+                    }
+                }
+                _ => {
+                    self.rect(198., 79., 26., 39., [0.58; 3]);
+                    self.rect(201., 82., 20., 33., [0.43, 0.24, 0.13]);
+                    self.rect(201., 94., 20., 5., [0.73; 3]);
+                }
+            }
+        }
+        self.text(
+            if width == 3 { 257. } else { 273. },
+            24.,
+            if width == 3 { "TABLE 3X3" } else { "CRAFTING" },
+            ink,
+            1.75,
+        );
+        self.arrow37(
+            if width == 3 { 365. } else { 349. },
+            if width == 3 { 91. } else { 78. },
+        );
+        let mut current = crate::bag::Stack::default();
+        for i in 0..=50 {
+            if !allowed(i, width) {
+                continue;
+            }
+            let (px, py) = center(i, width);
+            let size = if width == 3 && (41..50).contains(&i) {
+                30.
+            } else {
+                36.
+            };
+            let (x, y) = (px as f32 - size / 2., py as f32 - size / 2.);
+            let st = match i {
+                0..=35 => w.bag.slots[i],
+                36..=40 => w.gear.worn[i - 36],
+                41..=49 => w.grid.cells[i - 41],
+                _ => w.grid.output(width).unwrap_or_default(),
+            };
+            if i == focus {
+                current = st
+            }
+            self.slot37(x, y, size, st, i == focus, [0.55; 3]);
+            if (36..=40).contains(&i) && st.count == 0 {
+                self.gear_hint37(x, y, i - 36);
+            }
+            if i < 9 && i == w.bag.hotbar as usize {
+                self.rect(x + 3., y + 37., 30., 2., [0.16, 0.40, 0.22]);
+            }
+        }
+        if width == 2 {
+            self.text(
+                287.,
+                137.,
+                &format!("ARM {}   XP {}", w.gear.armor(), w.gear.xp),
+                ink,
+                1.1,
+            );
+        }
+        let name = if current.count > 0 {
+            format!("{} X{}", crate::bag::name(current.id), current.count)
+        } else if focus == 50 {
+            "RESULT".into()
+        } else if focus >= 41 {
+            "INGREDIENT".into()
+        } else if focus >= 36 {
+            crate::gear::LABELS[focus - 36].into()
+        } else {
+            format!("SLOT {}   /   36", focus + 1)
+        };
+        self.rect(54., 347., 404., 34., [0.045, 0.07, 0.08]);
+        self.text(65., 351., &name, [1., 0.88, 0.5], 1.12);
+        let held = w.bag.cursor;
+        if held.count > 0 {
+            self.item_icon(255., 348., 16., 16., held.id as usize);
+            self.text(
+                275.,
+                351.,
+                &format!("{} X{}", crate::bag::name(held.id), held.count),
+                [1.; 3],
+                1.,
+            );
+        } else {
+            self.text(
+                331.,
+                351.,
+                if width == 3 {
+                    "TABLE IN RANGE"
+                } else {
+                    "PERSONAL GRID"
+                },
+                [0.63, 0.95, 0.82],
+                1.,
+            );
+        }
+        let hint = if focus == 50 {
+            "A TAKE    R1 SEND TO BAG    Y PACK    L1 BOOK"
+        } else if focus >= 41 || from_grid {
+            "A STACK   X ONE   L1 BOOK   Y PACK   B BACK"
+        } else if focus >= 36 {
+            "A REMOVE    R1 REPAIR 5 XP    B CLOSE"
+        } else if (141..=153).contains(&current.id) {
+            "Y EQUIP   A MOVE   R1 REPAIR 5 XP   B CLOSE"
+        } else if w.creative {
+            "A MOVE   X HALF   Y QUICK   L1 ITEMS   B CLOSE"
+        } else {
+            "A MOVE   X HALF   Y QUICK   L1 GRID   B CLOSE"
+        };
+        self.text(65., 367., hint, [0.94; 3], 1.06);
+    }
+    fn book37(&mut self, w: &World, ui: &UiState) {
+        let b = ui.browser;
+        let ink = [0.18; 3];
+        self.frame37(23., 41., 466., 299.);
+        let stack = |idx: usize| match RECIPES[idx].output {
+            crate::content::Output::Item(id, count) => crate::bag::Stack {
+                id: id as u16,
+                count,
+                wear: 0,
+            },
+            crate::content::Output::Tool(k) => crate::bag::Stack {
+                id: 240 + k as u16,
+                count: 1,
+                wear: 0,
+            },
+            crate::content::Output::Heal(_) => crate::bag::Stack {
+                id: 15,
+                count: 1,
+                wear: 0,
+            },
+        };
+        self.text(
+            37.,
+            55.,
+            &format!(
+                "{}   {}/{}",
+                if b.ready { "READY" } else { "RECIPES" },
+                if b.rows.is_empty() { 0 } else { ui.cursor + 1 },
+                b.rows.len()
+            ),
+            ink,
+            1.28,
+        );
+        let start = ui.cursor / 30 * 30;
+        for (j, &idx) in b.rows.iter().skip(start).take(30).enumerate() {
+            let enabled = w.craft_ready(idx).is_ok();
+            self.slot37(
+                37. + (j % 5) as f32 * 37.,
+                78. + (j / 5) as f32 * 37.,
+                37.,
+                stack(idx),
+                start + j == ui.cursor,
+                if enabled {
+                    [0.53, 0.60, 0.53]
+                } else {
+                    [0.59, 0.36, 0.35]
+                },
+            );
+        }
+        self.text(37., 311., &format!("FIND  {}", b.query), ink, 1.07);
+        if let Some(&idx) = b.rows.get(ui.cursor) {
+            let recipe = &RECIPES[idx];
+            self.text(246., 55., recipe.name, ink, 1.22);
+            self.text(
+                247.,
+                81.,
+                if recipe.bench {
+                    "WORKBENCH"
+                } else {
+                    "MATERIALS"
+                },
+                ink,
+                1.03,
+            );
+            for i in 0..9 {
+                let st = if let Some(&(id, count)) = recipe.cost.get(i) {
+                    crate::bag::Stack {
+                        id: id as u16,
+                        count,
+                        wear: 0,
+                    }
+                } else {
+                    Default::default()
+                };
+                let have = if w.bag.enabled {
+                    w.bag.total(st.id)
+                } else {
+                    w.inventory.get(st.id as usize).copied().unwrap_or(0)
+                };
+                self.slot37(
+                    248. + (i % 3) as f32 * 33.,
+                    98. + (i / 3) as f32 * 33.,
+                    33.,
+                    st,
+                    false,
+                    if have < st.count {
+                        [0.61, 0.35, 0.33]
+                    } else {
+                        [0.53; 3]
+                    },
+                );
+            }
+            self.arrow37(361., 147.);
+            self.slot37(399., 124., 46., stack(idx), false, [0.45, 0.56, 0.48]);
+            for (i, &(id, count)) in recipe.cost.iter().take(5).enumerate() {
+                let have = if w.bag.enabled {
+                    w.bag.total(id as u16)
+                } else {
+                    w.inventory.get(id as usize).copied().unwrap_or(0)
+                };
+                self.text(
+                    249.,
+                    208. + i as f32 * 16.,
+                    &format!("{}   {}/{}", crate::bag::name(id as u16), have, count),
+                    if have >= count {
+                        [0.06, 0.32, 0.17]
+                    } else {
+                        [0.53, 0.08, 0.04]
+                    },
+                    1.04,
+                );
+            }
+            self.text(
+                247.,
+                303.,
+                w.craft_ready(idx).err().unwrap_or("A  CRAFT ONE"),
+                ink,
+                1.01,
+            );
+        } else {
+            self.text(245., 114., "NO MATCHES", ink, 1.14);
+        }
+        self.rect(22., 347., 468., 22., [0.05, 0.08, 0.09]);
+        self.text(
+            35.,
+            354.,
+            "L1 FILTER    Y FIND    A CRAFT    R1 BATCH    X BAG    B CLOSE",
+            [1.; 3],
+            1.07,
+        );
+    }
+    fn chest37(&mut self, w: &World, ui: &UiState) {
+        let Some(slots) = w.container_slots(ui.object) else {
+            return;
+        };
+        let n = slots.len();
+        let size = if n > 27 { 28. } else { 36. };
+        let left = (512. - size * 9.) / 2.;
+        let x = left - 12.;
+        self.frame37(x, 13., size * 9. + 24., 326.);
+        let ink = [0.22; 3];
+        self.text(
+            left,
+            24.,
+            if n > 27 { "LARGE CHEST" } else { "CHEST" },
+            ink,
+            1.25,
+        );
+        for (i, &st) in slots.iter().enumerate() {
+            self.slot37(
+                left + (i % 9) as f32 * size,
+                40. + (i / 9) as f32 * size,
+                size,
+                st,
+                i == ui.cursor,
+                [0.55; 3],
+            );
+        }
+        let y = if n > 27 { 224. } else { 171. };
+        self.text(left, y - 14., "INVENTORY", ink, 1.1);
+        for i in 0..36 {
+            self.slot37(
+                left + (i % 9) as f32 * size,
+                y + crate::layout::row(i) as f32 * size + if i < 9 { 5. } else { 0. },
+                size,
+                w.bag.slots[i],
+                ui.cursor == n + i,
+                [0.55; 3],
+            );
+        }
+        let held = if w.bag.cursor.count > 0 {
+            w.bag.cursor
+        } else if ui.cursor < n {
+            slots[ui.cursor]
+        } else {
+            w.bag.slots[(ui.cursor - n).min(35)]
+        };
+        self.rect(40., 345., 432., 36., [0.04, 0.08, 0.09]);
+        self.text(
+            57.,
+            350.,
+            &format!(
+                "{} {}  X{}",
+                if w.bag.cursor.count > 0 {
+                    "HELD"
+                } else {
+                    "SLOT"
+                },
+                if held.count == 0 {
+                    "EMPTY"
+                } else {
+                    crate::bag::name(held.id)
+                },
+                held.count
+            ),
+            [1., 0.85, 0.54],
+            1.07,
+        );
+        self.text(
+            57.,
+            367.,
+            "A MOVE   X HALF   R1 QUICK   Y SORT   L1 STORE   B BACK",
+            [1.; 3],
+            1.08,
+        );
+    }
+
     fn preview_skin(&mut self, x: f32, y: f32) {
         let arm = if self.player_skin.slim { 3. } else { 4. };
         for (u, v, px, py, w, h) in [
@@ -2716,7 +4076,13 @@ impl Renderer {
             }
         }
     }
-    fn new_creature(&mut self, a: &crate::actors::Actor, player: [f32; 5], hit: f32) {
+    fn new_creature(
+        &mut self,
+        a: &crate::actors::Actor,
+        player: [f32; 5],
+        hit: f32,
+        head: Option<f32>,
+    ) {
         let yaw = a.yaw;
         let gait = a.walk.sin() * 0.55;
         let tint = if hit > 0. { [1., 0.35, 0.3] } else { [1.; 3] };
@@ -2729,10 +4095,9 @@ impl Renderer {
         };
         if a.kind <= 3 {
             let look = (-(player[0] - a.pos[0])).atan2(-(player[2] - a.pos[2]));
-            let turn = (look - yaw)
-                .sin()
-                .atan2((look - yaw).cos())
-                .clamp(-0.7, 0.7);
+            let turn = head
+                .unwrap_or_else(|| crate::actors::relative_head(look, yaw))
+                .clamp(-0.65, 0.65);
             self.rig_box(
                 a,
                 [0., 1.55, 0.],
@@ -2771,42 +4136,99 @@ impl Renderer {
                     tint,
                 );
             }
-            for (i, x) in [-0.3375, 0.3375].iter().enumerate() {
-                let angle = if a.kind == 2 {
-                    -0.9
-                } else if a.cooldown > 0.8 {
-                    -1.2
-                } else if i == 0 {
-                    -gait
-                } else {
-                    gait
+            if a.kind == 2 {
+                let cloth = match self.villager_variant {
+                    1 => [1., 0.72, 0.55],
+                    2 => [0.54, 0.96, 0.88],
+                    3 => [0.74, 0.66, 1.],
+                    4 => [1., 0.8, 0.53],
+                    5 => [0.73, 0.8, 0.95],
+                    6 => [0.44, 0.97, 0.61],
+                    _ => [1.; 3],
                 };
+                let robe = std::array::from_fn(|i| cloth[i] * tint[i]);
                 self.rig_box(
                     a,
-                    [*x, 1., 0.],
-                    [0.225, 0.675, 0.225],
-                    if i == 0 { [40., 16.] } else { [32., 48.] },
+                    [0., 0.78, 0.],
+                    [0.49, 0.53, 0.285],
+                    [16., 16.],
+                    [8., 12., 4.],
+                    slot,
+                    0.,
+                    0.,
+                    yaw,
+                    robe,
+                );
+                for x in [-0.292, 0.292] {
+                    self.rig_box(
+                        a,
+                        [x, 1.15, -0.08],
+                        [0.17, 0.35, 0.21],
+                        [16., 16.],
+                        [8., 12., 4.],
+                        slot,
+                        0.48,
+                        1.3,
+                        yaw,
+                        robe,
+                    );
+                }
+                self.rig_box(
+                    a,
+                    [0., 1.032, -0.236],
+                    [0.71, 0.175, 0.17],
+                    [16., 16.],
+                    [8., 12., 4.],
+                    slot,
+                    0.,
+                    0.,
+                    yaw,
+                    robe,
+                );
+                self.rig_box(
+                    a,
+                    [0., 1.04, -0.267],
+                    [0.16, 0.145, 0.147],
+                    [40., 16.],
                     [4., 12., 4.],
                     slot,
-                    angle,
-                    1.3375,
+                    0.,
+                    0.,
                     yaw,
                     tint,
                 );
-            }
-            if a.kind == 2 {
                 self.rig_box(
                     a,
-                    [0., 1.43, -0.28],
-                    [0.11, 0.22, 0.15],
-                    [0., 0.],
+                    [-0.274 * turn.sin(), 1.446, -0.274 * turn.cos()],
+                    [0.105, 0.19, 0.124],
+                    [8., 8.],
                     [2., 4., 2.],
                     slot,
                     0.,
                     0.,
-                    yaw,
+                    yaw + turn,
                     tint,
                 );
+            } else {
+                for (i, x) in [-0.3375, 0.3375].iter().enumerate() {
+                    let angle = if a.cooldown > 0.8 {
+                        1.66
+                    } else {
+                        1.32 + if i == 0 { gait * 0.18 } else { -gait * 0.18 }
+                    };
+                    self.rig_box(
+                        a,
+                        [*x, 1., 0.],
+                        [0.215, 0.675, 0.215],
+                        if i == 0 { [40., 16.] } else { [32., 48.] },
+                        [4., 12., 4.],
+                        slot,
+                        angle,
+                        1.31,
+                        yaw,
+                        tint,
+                    );
+                }
             }
         } else {
             let chicken = a.kind == 6;
@@ -2851,7 +4273,7 @@ impl Renderer {
                 tint,
             );
             for i in 0..if chicken { 2 } else { 4 } {
-                let x = if i % 2 == 0 { -0.2 } else { 0.2 };
+                let x = if i % 2 == 0 { -1. } else { 1. } * if chicken { 0.092 } else { 0.2 };
                 let z = if chicken {
                     0.
                 } else if i < 2 {
@@ -2995,6 +4417,8 @@ impl Renderer {
             return;
         }
         let mut a = crate::actors::Actor {
+            young: 0,
+            rest: 0,
             kind: 2,
             health: 20,
             pos: [0.; 3],
@@ -3062,21 +4486,33 @@ impl Renderer {
             );
             return;
         }
-        let mut a = crate::actors::Actor {
+        self.local_avatar(emote, [0.35, 0., -3.], std::f32::consts::PI, 0., 0, 0.);
+    }
+    fn local_avatar(
+        &mut self,
+        emote: (u8, f32),
+        pos: [f32; 3],
+        yaw: f32,
+        walk: f32,
+        held: u8,
+        swing: f32,
+    ) {
+        let a = crate::actors::Actor {
+            young: 0,
+            rest: 0,
             kind: 2,
             health: 20,
-            pos: [0.; 3],
+            pos,
             vy: 0.,
             phase: 0.,
             cooldown: 0.,
             respawn: 0.,
-            yaw: 0.,
-            walk: 0.,
+            yaw,
+            walk,
         };
-        a.pos = [0.35, 0., -3.];
+        let gait = walk.sin() * 0.48;
         let slim = self.player_skin.slim;
         let arm = if slim { 3. } else { 4. };
-        let yaw = std::f32::consts::PI;
         let sit = emote.0 == 3;
         let wave = (emote.1 * 9.).sin() * 0.35;
         self.rig_box(
@@ -3136,7 +4572,7 @@ impl Renderer {
                 if i == 0 { [0., 16.] } else { [16., 48.] },
                 [4., 12., 4.],
                 1,
-                if sit { -1.4 } else { 0. },
+                if sit { 1.4 } else { sign * gait },
                 0.675,
                 yaw,
                 [1.; 3],
@@ -3144,21 +4580,43 @@ impl Renderer {
             let angle = match emote.0 {
                 0 => {
                     if i == 0 {
-                        -2.2 + wave
+                        2.2 + wave
                     } else {
                         0.
                     }
                 }
-                1 => -2.8 + wave,
+                1 => 2.8 + wave,
                 2 => {
                     if i == 0 {
-                        -1.55
+                        1.55
                     } else {
                         0.
                     }
                 }
-                _ => 0.,
+                _ if i == 0 && held != 0 => {
+                    0.38 + 0.85
+                        * (swing * std::f32::consts::PI / crate::hand_animation::DURATION).sin()
+                }
+                _ => -sign * gait,
             };
+            if i == 0 && held != 0 {
+                let x = sign * (0.225 + arm * 0.028);
+                let z = -0.64 * angle.sin();
+                self.held_geometry(
+                    held,
+                    [
+                        pos[0] + x * yaw.cos() + z * yaw.sin(),
+                        pos[1] + 1.3375 - 0.64 * angle.cos(),
+                        pos[2] - x * yaw.sin() + z * yaw.cos(),
+                    ],
+                    yaw,
+                    if item_sprite(held).is_some() {
+                        0.51
+                    } else {
+                        0.27
+                    },
+                );
+            }
             self.rig_box(
                 &a,
                 [sign * (0.225 + arm * 0.028), 1., 0.],
@@ -3178,7 +4636,7 @@ impl Renderer {
                 if i == 0 { [0., 32.] } else { [0., 48.] },
                 [4., 12., 4.],
                 1,
-                if sit { -1.4 } else { 0. },
+                if sit { 1.4 } else { sign * gait },
                 0.675,
                 yaw,
                 [1.; 3],
@@ -3219,6 +4677,40 @@ fn block_uv(id: usize, t: [f32; 2]) -> [f32; 2] {
         (ox + (tile % 4) as f32 * 16. + 0.5 + t[0] * 15.) / 256.,
         (oy + (tile / 4) as f32 * 16. + 0.5 + t[1] * 15.) / 128.,
     ]
+}
+fn stream_color(x: usize, y: usize, frame: usize, flow: bool) -> [u8; 4] {
+    let u = (x + if flow { 0 } else { frame / 2 }) & 15;
+    let v = (y + 32 - if flow { frame } else { frame / 2 }) & 15;
+    let wave = if flow {
+        (u + ((v / 4 + u / 4) & 1)) % 8
+    } else {
+        (v + ((u / 2 + v / 4) & 3)) % 8
+    };
+    let glint = if wave == 0 && ((u + v) / 3) % 3 != 0 {
+        44
+    } else {
+        0
+    };
+    let n = (((u * 7) ^ (v * 13)) & 15) as u8;
+    [30 + n + glint, 112 + n + glint, 193 + n + glint, 255]
+}
+pub fn check_stream() {
+    let atlas = object_atlas();
+    for (tile, flow) in [(7, false), (15, true)] {
+        for f in 0..32 {
+            for y in 0..16 {
+                for x in 0..16 {
+                    let c = stream_color(x, y, f, flow);
+                    assert!(c[2] > c[1] && c[1] > c[0] && c[2] >= 193 && c[3] == 255);
+                    let offset = ((tile / 4 * 16 + y) * 64 + tile % 4 * 16 + x) * 4;
+                    if f == 0 {
+                        assert_eq!(c, &atlas[offset..offset + 4]);
+                    }
+                }
+            }
+        }
+    }
+    println!("V027_WATER_BOTH_TILES_32_FRAMES_PASS");
 }
 fn object_atlas() -> Vec<u8> {
     let mut b = vec![255u8; 64 * 64 * 4];
@@ -3285,12 +4777,10 @@ fn object_atlas() -> Vec<u8> {
                     }
                     1.
                 }
-                23 => {
-                    if (px + py / 3) % 8 == 0 {
-                        1.18
-                    } else {
-                        0.9
-                    }
+                23 | 31 => {
+                    let i = (y * 64 + x) * 4;
+                    b[i..i + 4].copy_from_slice(&stream_color(px, py, 0, id == 31));
+                    continue;
                 }
                 _ => 1.,
             };
@@ -3412,31 +4902,37 @@ impl Renderer {
         (self.gl.DrawArrays)(4, 0, self.imported.len() as i32);
         self.imported.clear();
         (self.gl.BindTexture)(0x0de1, self.texture);
-        (self.gl.Uniform1f)(self.uv_scale, 0.5);
+        (self.gl.Uniform1f)(self.uv_scale, 0.25);
     }
     unsafe fn animate_water(&mut self, time: f32) {
         let f = ((time * 10.) as usize) % 32;
         if f == self.water_frame {
             return;
         }
-        if let Some(p) = &self.assets {
-            for (i, tile) in [(0, 23usize), (1, 31usize)] {
+        // Keep source and current animated even when no external art is installed.
+        for (i, tile) in [23usize, 31].into_iter().enumerate() {
+            let local = tile - 16;
+            let mut generated = [0u8; 1024];
+            let pixels = if let Some(p) = &self.assets {
                 let offset = (i * 32 + f) * 1024;
-                let local = tile - 16;
-                let x = 192 + (local % 4) * 16;
-                let y = 64 + (local / 4) * 16;
-                (self.gl.TexSubImage2D)(
-                    0x0de1,
-                    0,
-                    x as i32,
-                    y as i32,
-                    16,
-                    16,
-                    0x1908,
-                    0x1401,
-                    p.water[offset..offset + 1024].as_ptr() as _,
-                );
-            }
+                &p.water[offset..offset + 1024]
+            } else {
+                for (index, pixel) in generated.chunks_exact_mut(4).enumerate() {
+                    pixel.copy_from_slice(&stream_color(index % 16, index / 16, f, i == 1));
+                }
+                &generated[..]
+            };
+            (self.gl.TexSubImage2D)(
+                0x0de1,
+                0,
+                (192 + local % 4 * 16) as i32,
+                (64 + local / 4 * 16) as i32,
+                16,
+                16,
+                0x1908,
+                0x1401,
+                pixels.as_ptr() as _,
+            );
         }
         self.water_frame = f;
     }
@@ -3465,7 +4961,13 @@ impl Renderer {
                 }
             }
         };
+        if w.bag.enabled && w.bag.active().id == 190 && w.bag.active().count > 0 {
+            add([w.player[0], w.player[1] + 1.35, w.player[2]], 16.);
+        }
         for p in &w.lights {
+            if (p[0] as f32 - w.player[0]).abs() > 25. || (p[2] as f32 - w.player[2]).abs() > 25. {
+                continue;
+            }
             add(
                 [p[0] as f32 + 0.5, p[1] as f32 + 0.65, p[2] as f32 + 0.5],
                 if w.get(p[0], p[1], p[2]) == 20 {
@@ -3493,10 +4995,13 @@ impl Renderer {
         if id == 0 {
             return;
         }
-        if item_sprite(id).is_some() {
+        if item_sprite(id).is_some()
+            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217)
+        {
             self.held_sprite(id, center, yaw, scale * 1.8);
             return;
         }
+
         let center = if id == 20 {
             [center[0], center[1] + 0.20, center[2]]
         } else {
@@ -3553,16 +5058,33 @@ impl Renderer {
                         uv: if id == 39 {
                             [-1., -1.]
                         } else {
-                            block_uv(tile as usize, t)
+                            block_uv(
+                                if (214..=217).contains(&id) {
+                                    368 + id as usize - 214
+                                } else if matches!(id,155..=170|177..=186|201..=206) {
+                                    288 + id as usize - 155
+                                } else if (126..=137).contains(&id) {
+                                    256 + id as usize - 126
+                                } else {
+                                    tile as usize
+                                },
+                                t,
+                            )
                         },
                     });
                 }
             }
         }
     }
+    fn sprite_uv(&self, id: u8) -> Option<[f32; 2]> {
+        if self.assets.is_none() && (240..=242).contains(&id) {
+            return Some([64. + (id - 240) as f32 * 16., 224.]);
+        }
+        item_sprite(id)
+    }
     fn held_sprite(&mut self, id: u8, center: [f32; 3], yaw: f32, scale: f32) {
-        let [ox, oy] = item_sprite(id).unwrap_or([128., 0.]);
-        if self.assets.is_none() {
+        let [ox, oy] = self.sprite_uv(id).unwrap_or([128., 0.]);
+        if self.assets.is_none() && oy < 128. {
             self.actor_cube(center, [0.07, scale, 0.05], [0.45, 0.3, 0.15], yaw);
             self.actor_cube(
                 [center[0], center[1] + scale * 0.35, center[2]],
@@ -3710,10 +5232,28 @@ fn bed_geometry(o: &crate::objects::Object, cx: i32, cz: i32, original: bool) ->
     out
 }
 impl Renderer {
-    unsafe fn draw_rain(&mut self, w: &World, camera: [f32; 5]) {
+    unsafe fn draw_rain(&mut self, w: &World, camera: [f32; 5], climate: u8) {
         self.ui.clear();
-        let right = [camera[3].cos() * 0.014, 0., camera[3].sin() * 0.014];
-        for (a, b) in crate::lifestyle::rain_segments(w, camera, w.game_time) {
+        let realm = crate::realms::realm(w);
+        let width = if realm == 0 { 0.014 } else { 0.038 };
+        let right = [camera[3].cos() * width, 0., camera[3].sin() * width];
+        for (idx, (mut a, b)) in crate::lifestyle::rain_segments(
+            w,
+            camera,
+            w.game_time * if realm == 0 { 1. } else { 0.21 },
+        )
+        .into_iter()
+        .enumerate()
+        {
+            if climate == 1 && idx % 3 == 0 {
+                continue;
+            }
+            if realm != 0 {
+                a[1] = a[1].max(b[1] - 0.078);
+            }
+            if climate == 2 {
+                a[0] += if realm == 0 { 0.12 } else { 0.025 };
+            }
             let p = [
                 [a[0] - right[0], a[1], a[2] - right[2]],
                 [a[0] + right[0], a[1], a[2] + right[2]],
@@ -3723,7 +5263,7 @@ impl Renderer {
             for k in [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0] {
                 self.ui.push(Vertex {
                     p: p[k],
-                    c: [0.47, 0.64, 0.8],
+                    c: [[0.47, 0.64, 0.8], [1., 0.57, 0.22], [0.95, 0.99, 1.]][realm as usize],
                     uv: [-1., -1.],
                 });
             }
@@ -3795,8 +5335,7 @@ pub fn bed_self_test() {
     println!("V012_BED_MESH_16X32X9_LEGS4_PILLOW_OUTER_END_4FACING_CHUNK_BOUNDARY_PASS");
 }
 
-fn door_geometry(o: &crate::objects::Object) -> Vec<Vertex> {
-    let mut out = Vec::with_capacity(72);
+fn door_geometry(o: &crate::objects::Object, out: &mut Vec<Vertex>) {
     let (lo, hi) = o.door(false).bounds();
     for upper in 0..2 {
         for (face, corners) in FACES.iter().enumerate() {
@@ -3816,7 +5355,6 @@ fn door_geometry(o: &crate::objects::Object) -> Vec<Vertex> {
             }
         }
     }
-    out
 }
 
 /// Clip-space visibility tests use the actual projection used by draw(), including edge intersections.
@@ -3856,4 +5394,306 @@ pub fn frustum_self_test() {
         }
     }
     println!("V021_ACTUAL_PROJECTION_FRUSTUM_ROTATION_PITCH_ASPECT_EDGE_CONSERVATIVE_PASS");
+}
+impl Renderer {
+    unsafe fn skies(&mut self, w: &World, camera: [f32; 5], weather: u8, light: f32) {
+        use std::f32::consts::TAU;
+        let time = w.game_time;
+        let realm = crate::realms::realm(w);
+        let phase = time * TAU / 600.;
+        let day = (phase.sin() * 2. + 0.5).clamp(0., 1.);
+        let mix = |a: [f32; 3], b: [f32; 3], t: f32| -> [f32; 3] {
+            std::array::from_fn(|i| a[i] * (1. - t) + b[i] * t)
+        };
+        let mut high = mix([0.034, 0.047, 0.145], [0.12, 0.43, 0.81], day);
+        let mut low = mix([0.16, 0.18, 0.34], [0.73, 0.89, 1.], day);
+        low = mix(low, [1., 0.52, 0.29], (1. - phase.sin().abs() * 3.).max(0.));
+        if realm == 1 {
+            high = [0.16, 0.045, 0.20];
+            low = [0.94, 0.32, 0.16];
+        }
+        if realm == 2 {
+            high = mix(high, [0.04, 0.48, 0.56], 0.29);
+            low = mix(low, [0.49, 0.92, 1.], 0.35);
+        }
+        if weather > 0 && realm != 1 {
+            let c = if weather == 2 {
+                [0.22, 0.28, 0.40]
+            } else {
+                [0.49, 0.60, 0.68]
+            };
+            high = mix(high, c, 0.55);
+            low = mix(low, c, 0.68);
+        }
+        self.ui.clear();
+        let mut panel = |points: [[f32; 2]; 4], a, b| {
+            for k in [0, 1, 2, 0, 2, 3] {
+                self.ui.push(Vertex {
+                    p: [points[k][0], points[k][1], 0.],
+                    uv: [-1., -1.],
+                    c: if k < 2 { a } else { b },
+                });
+            }
+        };
+        let horizon = (-camera[4].tan() * 1.428).clamp(-2., 2.);
+        panel(
+            [[-1., 1.], [1., 1.], [1., -1.], [-1., -1.]],
+            mix(high, low, ((horizon + 0.5) * 0.58).clamp(0., 1.)),
+            low,
+        );
+        let aspect = self.width as f32 / self.height as f32;
+        let mut billboard = |x: f32, y: f32, z: f32, sx: f32, sy: f32, color: [f32; 3]| {
+            let f = x * camera[3].sin() - z * camera[3].cos();
+            let depth = f * camera[4].cos() + y * camera[4].sin();
+            if depth <= 0.05 {
+                return;
+            }
+            let px = (x * camera[3].cos() + z * camera[3].sin()) * 1.428 / (depth * aspect);
+            let py = (y * camera[4].cos() - f * camera[4].sin()) * 1.428 / depth;
+            let (u, v) = (sx / (depth * aspect), sy / depth);
+            if px.abs() > 1. + u || py.abs() > 1. + v {
+                return;
+            }
+            panel(
+                [
+                    [px - u, py + v],
+                    [px + u, py + v],
+                    [px + u, py - v],
+                    [px - u, py - v],
+                ],
+                color,
+                color,
+            );
+        };
+        if day < 0.95 && weather == 0 {
+            for i in 1..=115 {
+                let phi = i as f32 * 2.39996;
+                let h = (i as f32 - 0.4) / 116.;
+                let r = (1. - h * h).sqrt();
+                let s = if i % 8 == 0 { 0.005 } else { 0.0026 };
+                billboard(
+                    phi.sin() * r,
+                    h,
+                    phi.cos() * r,
+                    s,
+                    s,
+                    mix([0.83, 0.92, 1.], high, day),
+                );
+            }
+        }
+        if weather != 2 {
+            let sign = if phase.sin() < 0. { -1. } else { 1. };
+            let sun = if sign > 0. {
+                [1., 0.91, 0.57]
+            } else {
+                [0.82, 0.94, 1.]
+            };
+            let sx = 0.53 * phase.cos() * sign;
+            let sy = phase.sin() * sign;
+            let sz = -0.848 * phase.cos() * sign;
+            billboard(sx, sy, sz, 0.109, 0.109, mix(sun, low, 0.53));
+            billboard(sx, sy, sz, 0.087, 0.087, sun);
+            billboard(sx, sy, sz, 0.065, 0.065, mix(sun, [1.; 3], 0.65));
+        }
+        for i in 0..29 {
+            let a = i as f32 * 2.398 + time * TAU / 600.;
+            let (x, z) = (a.sin(), a.cos());
+            let y = 0.18 + ((i * 47) % 17) as f32 * 0.04;
+            let c = mix(
+                low,
+                if weather == 0 {
+                    [1.; 3]
+                } else {
+                    [0.29, 0.31, 0.42]
+                },
+                if realm == 1 { 0.12 } else { light * 0.55 },
+            );
+            billboard(x, y, z, 0.13, 0.025, c);
+            billboard(x, y + 0.034, z, 0.074, 0.018, c);
+        }
+        (self.gl.Disable)(0x0b71);
+        (self.gl.Disable)(0x0b44);
+        (self.gl.Uniform1f)(self.light, 1.);
+        (self.gl.Uniform1f)(self.local_light, 0.);
+        (self.gl.Uniform1f)(self.opacity, 1.);
+        (self.gl.Uniform4fv)(self.fog, 1, [0.; 4].as_ptr());
+        let identity = [
+            1f32, 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.,
+        ];
+        (self.gl.UniformMatrix4fv)(self.mvp, 1, 0, identity.as_ptr());
+        (self.gl.BindBuffer)(0x8892, self.scratch);
+        (self.gl.BufferData)(
+            0x8892,
+            (self.ui.len() * 32) as isize,
+            self.ui.as_ptr() as _,
+            0x88e0,
+        );
+        self.attribs();
+        (self.gl.DrawArrays)(4, 0, self.ui.len() as i32);
+        self.ui.clear();
+        (self.gl.Enable)(0x0b71);
+        (self.gl.Enable)(0x0b44);
+    }
+}
+impl Renderer {
+    fn worn_model(&mut self, w: &World, walk: f32) {
+        let yaw = -w.player[3];
+        let (s, c) = yaw.sin_cos();
+        let pt = |x: f32, y: f32, z: f32| {
+            [
+                w.player[0] + x * c + z * s,
+                w.player[1] + y,
+                w.player[2] - x * s + z * c,
+            ]
+        };
+        for (i, item) in w.gear.worn.iter().enumerate() {
+            if item.count == 0 {
+                continue;
+            }
+            let color = crate::gear::METAL[crate::gear::material(*item)];
+            let trim = color.map(|v| v * 0.55);
+            match i {
+                0 => {
+                    self.actor_cube(pt(0., 1.73, 0.), [0.52, 0.18, 0.52], color, yaw);
+                    self.actor_cube(pt(0., 1.64, 0.), [0.53, 0.04, 0.53], trim, yaw);
+                    for k in [-1., 1.] {
+                        self.actor_cube(pt(k * 0.24, 1.53, 0.035), [0.04, 0.2, 0.39], color, yaw);
+                    }
+                }
+                1 => {
+                    self.actor_cube(pt(0., 1.03, 0.), [0.485, 0.62, 0.268], color, yaw);
+                    self.actor_cube(pt(0., 0.76, 0.), [0.492, 0.085, 0.28], trim, yaw);
+                    self.actor_cube(
+                        pt(0., 0.76, -0.15),
+                        [0.10, 0.08, 0.03],
+                        [1., 0.72, 0.25],
+                        yaw,
+                    );
+                    for k in [-1., 1.] {
+                        self.actor_cube(pt(k * 0.342, 1.30, 0.), [0.25, 0.16, 0.26], color, yaw);
+                    }
+                }
+                2 | 3 => {
+                    for k in [-1., 1.] {
+                        let a = k * walk.sin() * 0.48;
+                        let (sn, cs) = a.sin_cos();
+                        let start = self.ui.len();
+                        let (y, size) = if i == 2 {
+                            (0.47, [0.234, 0.422, 0.246])
+                        } else {
+                            (0.123, [0.241, 0.232, 0.28])
+                        };
+                        self.actor_cube(
+                            [k * 0.113, y, if i == 3 { -0.015 } else { 0. }],
+                            size,
+                            color,
+                            0.,
+                        );
+                        for v in &mut self.ui[start..] {
+                            let [x, y, z] = v.p;
+                            v.p = pt(
+                                x,
+                                0.675 + (y - 0.675) * cs - z * sn,
+                                (y - 0.675) * sn + z * cs,
+                            );
+                        }
+                    }
+                }
+                _ => {
+                    let (x, h, z) = if w.gear.guard {
+                        (0.14, 1.11, -0.45)
+                    } else {
+                        (0.50, 0.77, -0.19)
+                    };
+                    self.actor_cube(pt(x, h, z), [0.49, 0.74, 0.085], [0.4, 0.21, 0.11], yaw);
+                    self.actor_cube(
+                        pt(x, h, z - 0.047),
+                        [0.095, 0.735, 0.018],
+                        [0.68, 0.75, 0.78],
+                        yaw,
+                    );
+                }
+            }
+        }
+    }
+    fn guard_view(&mut self, raised: bool) {
+        let (x, y) = if raised { (-0.34, 1.44) } else { (-0.7, 1.03) };
+        let yaw = 0.39f32;
+        for n in -2..=2 {
+            let dx = n as f32 * 0.108;
+            self.actor_cube(
+                [x + dx * yaw.cos(), y, -1.23 - dx * yaw.sin()],
+                [0.106, 0.69, 0.05],
+                if n % 2 == 0 {
+                    [0.54, 0.29, 0.13]
+                } else {
+                    [0.65, 0.38, 0.17]
+                },
+                yaw,
+            );
+        }
+        for dy in [-0.35, 0., 0.35] {
+            self.actor_cube(
+                [x, y + dy, -1.20],
+                [0.56, 0.052, 0.06],
+                [0.63, 0.72, 0.77],
+                yaw,
+            );
+        }
+        self.actor_cube([x, y, -1.18], [0.065, 0.70, 0.045], [0.68, 0.78, 0.81], yaw);
+        self.actor_cube([x, y, -1.13], [0.085; 3], [0.93, 0.63, 0.14], yaw);
+    }
+    fn bow_view(&mut self, q: f32) {
+        let x = 0.48 - 0.29 * q;
+        let y = 1.45 + 0.16 * q;
+        for side in [-1., 1.] {
+            for i in 0..=12 {
+                let t = i as f32 / 12.;
+                let h = t * (0.49 - q * 0.07);
+                self.actor_cube(
+                    [
+                        x + 0.042 * t,
+                        y + h * side,
+                        -1.33 + t * t * (0.29 + q * 0.08),
+                    ],
+                    [0.036, 0.048, 0.06],
+                    if i < 3 {
+                        [0.4, 0.24, 0.12]
+                    } else if i == 12 {
+                        [1., 0.75, 0.32]
+                    } else {
+                        [0.72, 0.4, 0.19]
+                    },
+                    0.22,
+                );
+            }
+            for i in 0..=32 {
+                let t = i as f32 / 32.;
+                self.actor_cube(
+                    [
+                        x + 0.042 * t,
+                        y + t * side * (0.49 - q * 0.07),
+                        -1.04 + q * (0.4 - 0.32 * t),
+                    ],
+                    [0.008, 0.018, 0.017],
+                    [0.95, 0.92, 0.8],
+                    0.,
+                );
+            }
+        }
+        if q > 0. {
+            self.actor_cube(
+                [x - 0.03, y, -1.58 + q * 0.4],
+                [0.022, 0.022, 1.12],
+                [0.89, 0.64, 0.36],
+                0.,
+            );
+            self.actor_cube(
+                [x - 0.03, y, -2.14 + q * 0.4],
+                [0.047, 0.047, 0.10],
+                [0.8, 0.87, 0.95],
+                0.,
+            );
+        }
+    }
 }

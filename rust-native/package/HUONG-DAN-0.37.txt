@@ -1,0 +1,122 @@
+BRICKRUST 0.37.0 ALPHA   /   VILLAGE
+Trimui Brick Pro TG4040 • Stock OS • Linux ARM64 • Chơi ngoại tuyến
+
+CÀI BẢN THỬ
+1. Chọn START > SAVE AND EXIT trên bản cũ. Sao lưu world trước. Nên sao lưu toàn bộ Apps/BrickRust trên thẻ.
+2. Giải nén ZIP trên PC. Chép gộp thư mục Apps vào gốc thẻ và thay các tệp trùng tên. Giữ nguyên data, resources, skins, input.cfg. Bộ texture và skin riêng không có trong ZIP.
+3. Tháo thẻ an toàn, mở Apps > BrickRust 0.37. Đường khởi chạy là /mnt/SDCARD/Apps/BrickRust/launch.sh.
+4. CONTINUE giữ địa hình cũ. Muốn thử địa hình mới, chọn CREATE WORLD → ô trống → CREATIVE → VILLAGE → CREATE AND PLAY.
+
+SKIN VÀ TEXTURE
+Đây là bản cập nhật chép gộp. Giữ nguyên Apps/BrickRust/data và resources. Ảnh hướng dẫn trong ZIP dùng bộ tích hợp. Khi dùng bộ riêng, xem logs/runtime.log và tìm profile=local skins=2 expansion=true. Nếu thấy profile=builtin hoặc No skin, kiểm tra trong data có bedrock.brpack, expansion.brtex và hai tệp .brskin trong skins. Giữ nguyên cách bố trí trước đó nếu dùng resources. Khối cổng, rồng và hiệu ứng là thiết kế riêng. Đừng xóa app cũ trước khi chép.
+
+THỬ NHANH 0.37
+1. Vào làng, tới cửa một căn nhà. Với tay trống nhấn L2 nhiều lần, quan sát FPS rồi đợi 5 giây. Thử bước qua và đóng từ bên kia. Trạng thái cửa được gom vào lần lưu nền sau khi ngừng thao tác. Hãy thoát bằng menu để lưu đầy đủ.
+2. Nhấn Y xem nhân vật, bốn ô giáp và tay phụ. Ba hàng trên chứa 27 món, hàng tách bên dưới là 9 phím nhanh. Dùng D-pad sang ô chế tạo 2×2, hoặc đứng gần bàn để mở 3×3. A cầm/đặt, X tách, L1 xem sách. Nhắm vào rương rồi nhấn L2 để so sánh các hàng đồ và thử chuyển bằng R1.
+3. Trong Creative, nhấn X mở danh mục, nhấn tiếp X để đổi nhóm đến CREATURES. Hoặc nhấn Y tìm EGG. Chọn ô nhanh bằng L1/R1, bấm A lấy vật phẩm. Chọn các ô riêng cho SHEEP SPAWN EGG, PIG SPAWN EGG và NAME TAG. B thoát.
+4. Chọn trứng, nhắm mặt trên nền đặc có chỗ trống cách bạn vài bước. Bấm L2 một lần để sinh thú. Chọn đúng trứng, nhắm vào con cùng loài để sinh con non nếu bên cạnh còn chỗ. Có cả gà và bò. Classic dùng B thay L2. Tối đa 32 nhân vật và sinh vật trên bản đồ đang chơi. Nếu đầy, hãy dùng world FLAT GRASS mới để thử.
+5. Chọn NAME TAG, ngắm vào cừu trong phạm vi 3 ô, nhấn L2. R1 điền sẵn jeb_ rồi Y áp dụng. Trên màn hình chữ hiển thị in hoa. Lông chuyển màu theo thời gian. Đổi tên khác để trả màu ban đầu. D-pad di chuyển trên bàn phím, A nhập, X xóa một ký tự, L1 xóa hết, B hủy. Nhãn hiện khi nhắm vào con vật. Tên tối đa 16 ký tự. BrickRust dùng thẻ trực tiếp trong Creative, chưa có thao tác đặt tên bằng đe.
+6. Chọn START → SAVE TO MAIN MENU → CONTINUE. Kiểm tra tên, lông, cửa, đồ đạc và rương. Trứng và thẻ trong Creative dùng lại được.
+
+THỬ BA CỔNG TRONG MỘT WORLD
+Chọn CREATE WORLD > ô trống > CREATIVE hoặc SURVIVAL > TERRAIN: GATE CAMP > CREATE AND PLAY. Chọn nhanh GATE CAMP bằng cách nhấn trái ba lần từ VILLAGE. Đứng ở X 256, Z 256, nhìn về phía Z giảm. Cổng lúc bắt đầu đều chưa kích hoạt.
+Phím dùng đồ là L2 (bố trí Xbox) hoặc B (Classic). L1/R1 chuyển ô. Dùng nút theo chữ trên máy. Trong Creative hãy tắt bay khi thử nhảy vào giếng.
+• Bên trái, Nether. Chọn FLINT AND STEEL ở ô đầu, trỏ vào cạnh obsidian bên trong khung rồi bấm dùng. Bước vào vùng tím. Survival đứng yên trong cổng 4 giây. Có thể dựng khung ở nơi khác theo trục X hoặc Z. Khung ngoài rộng 4, cao 5, ruột trống 2 × 3. Bốn góc tùy chọn. Đào cạnh khung sẽ tắt cổng.
+• Chính giữa, The End. Chọn END EYE ở ô thứ hai. Bấm dùng riêng từng ô trong 12 ô END FRAME. Mỗi cạnh có 3 ô, bỏ 4 góc. Giữ trống 9 ô giữa. Khi đủ 12 mắt, nhảy vào vùng sao. Trong Survival mỗi lần dùng trừ một mắt. Cổng về mở sẵn để bạn có thể rút lui.
+• Bên phải, The Sift. Chuyển sang ô tay trống. Bấm dùng từng khối âm theo thứ tự đèn vàng SUN (trái) → DUSK hình thoi (phải) → đèn xanh MOON (giữa). Bấm sai sẽ đặt lại chuỗi. Đi vòng qua đèn rồi bước vào màn xanh. Đây là quy tắc thử nghiệm do BrickRust thiết kế.
+• Về Overworld. Ở End và Sift, điểm đến gần X 256, Y 14, Z 260. Cổng trở về ở X 256, Y 14, Z 252. Bước vào màn đứng hoặc nhảy vào giếng. START > FIND RETURN GATE nhắc tọa độ. Đặt thử một khối gần điểm đến, lưu rồi mở lại bằng CONTINUE trước khi quay về.
+
+TRÙM EMBERWING
+• Tạo GATE CAMP mới để có cung ô 7, kiếm sắt ô 8, tay trống ô 9 và 32 mũi tên trong túi. World cũ không tự nhận thêm đồ. Chọn Survival để nhận sát thương hoặc Creative để tập ngắm.
+• Qua giếng giữa. Đứng gần đảo trung tâm, ngắm đầu rồng màu đồng. Giữ R2 rồi thả để bắn, Classic dùng X. Cung kéo hết lực gây 9 điểm, trúng đầu cộng 4. Theo dõi thanh máu 126 và cảnh báo trên màn hình.
+• Thấy vòng cam hoặc DODGE NOW thì chạy ra ngoài hoặc giơ khiên đúng hướng. Rồng đáp xuống thì chọn kiếm, tới gần và giữ nút đánh. Ở nửa máu, đòn bổ nhào nhanh và rộng hơn. Thắng nhận 120 XP một lần. Có thể rút qua giếng về X 256, Y 14, Z 252 kể cả giữa trận.
+• Kiểm tra SAVE TO MAIN MENU → CONTINUE ở giữa trận và sau chiến thắng. Game lưu máu và trạng thái hạ trùm, khi mở lại sẽ bắt đầu nhịp bay mới. Trùm chưa có tính năng triệu hồi lại.
+
+CẶP CỔNG NETHER 8:1
+• Tâm bản đồ là X 256, Z 256. Tính riêng X và Z của ô tím dưới cùng bên có tọa độ nhỏ. Lấy tọa độ Overworld trừ 256, chia 8, làm tròn xuống rồi cộng 256. Chiều ngược nhân 8 thay vì chia. Không nhân chia cao độ.
+• Trong Gate Camp, cổng X 247 Z 247 ghép gần X 254 Z 254. Dựng cổng nữa ở X 311 Z 247 để thử đến gần X 262 Z 254. Chênh 64 khối ở Overworld tương ứng 8 khối ở Nether. Nhảy lên bậc obsidian nếu cần. Dùng START → FIND RETURN GATE xem cổng đã ghép gần nhất.
+• Mỗi world có tối đa 128 cặp. Nếu chỗ đến bị che, game tìm vị trí trống gần đó hoặc báo GATE BLOCKED. Hai lối vào trùng kết quả quy đổi có thể lệch vài khối để giữ hai điểm về. Cặp lưu theo vùng xuất phát.
+• Khi tự dựng khung mới từ phía Nether, dùng X và Z từ 224 đến 287 vì bản đồ hữu hạn. Ngoài khoảng này hãy quay lại qua cổng đã ghép. Lối thoát cũ X 256 Z 252 vẫn dùng được.
+
+CỔNG NGOÀI GATE CAMP
+Ở vùng Overworld chính mới tạo với GENERATE có phòng ngầm quanh X 352, Y 3, Z 242. Tìm lối xuống từ phía Z lớn hơn. Dùng END EYE khi không nhắm vào khung để xem hướng tới mốc này. FLAT GRASS, bản đồ đã nâng cấp và các vùng phụ không tự sinh thêm phòng ngầm. Ở các nơi này có thể dựng khung thủ công. Mốc hướng dẫn cố định vẫn hiện khi dùng mắt.
+• Mở X hoặc Y > L1 để xem công thức. FLINT AND STEEL cần 1 IRON INGOT và 1 FLINT. Ghép 2 COBBLE, 1 COAL và 1 GLASS để lấy 2 OBSIDIAN. Mỗi 4 END FRAME cần 2 OBSIDIAN và 1 GLASS. Mỗi 4 END EYE cần 1 GLASS và 1 SUN SHARD từ FIRE OPAL. Đây là công thức riêng của BrickRust.
+• Để dựng cổng Sift khác, đặt RUNE PILLAR theo khung 4 × 5 trong mặt phẳng X/Y. Nhìn về phía Z giảm. Đặt ba khối SUN LANTERN, MOON LANTERN và DUSK MOSAIC từ trái sang phải, cách mặt phẳng khung hai ô về phía Z tăng, ngang bậc đầu tiên trên đáy khung. Đặt đèn trái thẳng hàng với cột trái. Kích hoạt lần lượt trái, phải, giữa bằng tay trống.
+• Mỗi world có một Nether, một End và một Sift riêng. End và Sift dùng bến cố định. Nether ghép cặp theo tọa độ. Lối trở về đưa bạn gần nơi đã vào khi còn chỗ đứng. Chỉ mô phỏng bản đồ đang chơi. Giữ các tệp gate-*.txt, active-world.txt, last-region-*.txt cùng toàn bộ data. Vùng cũ và công trình cũ vẫn ở đúng tệp của chúng.
+• Nether có mái đá và dung nham tĩnh gây sát thương. End có đảo và trụ, rơi xuống vực được cứu trong Survival. Sift có rừng tinh thể. Mỗi chiều có địa hình riêng. Chưa có đầy đủ hệ sinh vật, công trình và phần kết.
+Cổng Sift và trùm Emberwing là thiết kế riêng của BrickRust.
+
+MENU CHÍNH
+Dùng D-pad hoặc cần trái, A chọn, B trở lại. CHANGE SKIN cho xem nhân vật. Chỉ hiện Alex và Steve từ data/skins/BedrockAlex.brskin và data/skins/BedrockSteve.brskin hoặc data/resources/skins. Phím hướng đổi người, A lưu. Nếu từng chọn mẫu đã bỏ, game ưu tiên Alex. Khi thiếu cả hai tệp, tủ đồ báo trống và dùng mô hình dự phòng để chơi. Giữ nguyên data/skins khi cập nhật.
+MY WORLDS hiển thị ba ô. Chọn ô đã chơi để vào vùng dùng gần nhất. Ô trống mở trình tạo world. Game không xóa hay ghi đè ô cũ khi tạo. Nếu kín cả ba, hãy dùng world cũ hoặc thử trên một bản sao ứng dụng với data riêng.
+CREATE WORLD → chọn ô trống → CREATIVE (xây tự do) hoặc SURVIVAL (thu thập, chế tạo, sinh tồn) → chọn địa hình → CREATE AND PLAY. Lên/xuống chọn dòng, trái/phải đổi giá trị.
+• GENERATE tạo địa hình từ seed 1–999999. Ở dòng seed dùng L/R đổi bước, trái/phải chỉnh số, A lấy số ngẫu nhiên.
+• FLAT GRASS là bãi cỏ phẳng, thuận tiện thử xây dựng.
+• VILLAGE (mặc định), MARKET, RIVER WILDS và SUNMEADOW chọn điểm xuất phát trên cùng một loại bản đồ nối liền có 11 trạm. Tạo hai world khác ô vẫn cho hai bản lưu độc lập.
+START > SAVE TO MAIN MENU lưu và quay về chọn world. CONTINUE để vào lại. START > WORLD MAP mở bản đồ. Thoát hẳn ở menu chính bằng EXIT TO STOCK OS.
+
+ĐIỀU KHIỂN XBOX TRÊN TRIMUI
+Đọc chữ trên nút Brick. Vị trí A/B, X/Y khác tay Xbox. Cần trái di chuyển, cần phải nhìn. Máy 6 trục dùng bố trí Xbox với cặp trục 2 và 5 cho cò, nếu hai cần đang dùng 0/1 và 3/4.
+• A nhảy hoặc bơi lên. B giữ để đi rón rén, hạn chế bước khỏi mép cao hoặc lặn xuống. Creative nhấn A hai lần nhanh để bật/tắt bay, giữ A lên hoặc B xuống.
+• R2 (RT) đào, đánh, kéo cung. L2 (LT) đặt, mở, giao dịch, ăn, dùng đồ và đỡ khi có khiên. L1/R1 (LB/RB) đổi ô. Giữ L1 + R1 để chạy. Có thể thử nhấn cần trái nếu máy nhận L3.
+• X mở chế tạo trong Survival hoặc danh mục trong Creative. Y mở túi. Trong menu, A chọn, B quay lại, X và Y theo gợi ý mỗi màn. Thao tác với rương và bàn chế tạo ở ngoài world dùng L2.
+• D-pad trái mở cử chỉ, phải mở túi, lên đổi góc nhìn, xuống thả 1 vật phẩm đang chọn. Chỉ dùng hướng xuống khi có ý định bỏ đồ. SELECT + R1 đổi góc nhìn, cũng có thể thử R3.
+• START tạm dừng. SELECT trợ giúp. Giữ START + SELECT hai giây để thoát. Nếu cò không hoạt động, giữ SELECT rồi nhấn L1 khi chơi để đổi sang CLASSIC. Game lưu lựa chọn trong data/pad-layout.txt. Nhấn lại để trở về Xbox. CLASSIC dùng X đào và B đặt/dùng, D-pad mở cử chỉ.
+Đối chiếu thao tác trên tay cầm từ https://www.minecraft.net/en-us/article/minecraft-controls . Sơ đồ riêng cho BrickRust. Thiết bị thật chưa kiểm tra cò, nút nhấn cần hay tốc độ.
+
+XÂY NHANH BẰNG TAY CẦM
+Trong MARKET tạo mới, đi về phía đông từ HUB. Rương vật liệu ở X 203, Y 14, Z 205. Mở bằng L2, dùng R chuyển nhanh. Lấy TRAIL RESIN, PLANKS, GLASS và COBBLE. Nếu túi chật, thử từng mẫu.
+Đứng ở Z 205, quay về bắc (Z giảm), trỏ vào khối đánh dấu bên dưới tại Y 14, Z 203. Cầm TRAIL RESIN, bấm L2 một lần. Khi đúng vật phẩm, HUD sẽ hiện tên mẫu và chi phí.
+• X 206   MOSS INLAY   Nhà gỗ, cần 67 PLANKS và 4 GLASS.
+• X 213   COPPER BAND   Đài quan sát có bậc lên, cần 42 COBBLE.
+• X 220   TIDE GLASS   Nhà kính, cần 33 PLANKS và 38 GLASS.
+• X 227   SUNSTONE   Cổng, cần 10 COBBLE và 5 PLANKS.
+Survival tiêu thụ thêm 1 TRAIL RESIN mỗi lần. Creative chỉ cần cầm đúng vật phẩm. Khi thành công, khối đánh dấu được thay thế bằng công trình. Có thể đào từng khối như bình thường.
+Trên world cũ hoặc khi xây ở vị trí khác, tự đặt một trong bốn khối đánh dấu. Chọn mặt đất phẳng, chắc và trống 5 × 5, chừa khoảng cao 7 khối. Cổng chỉ chiếm 5 × 1. Khối đánh dấu ở giữa cạnh gần nhất. Mẫu kéo dài theo hướng nhìn, tự xoay theo bốn hướng chính. Tránh chỗ hồi sinh, động vật và vật cản. Bãi mẫu và các cặp thú mới chỉ sinh khi tạo Crossroads lần đầu. Bản cũ vẫn xây được cả 4 mẫu.
+
+THẾ GIỚI NỐI LIỀN
+Đi bộ giữa làng, chợ, đồng cỏ và bờ sông. Đường đất nối tới cửa các nhà. Địa hình chuyển dần qua các vùng. World cũ giữ nguyên các vùng cũ khi cập nhật bằng ZIP.
+Bản đồ hữu hạn 512 × 512, cao 48 khối. Game giữ các khối trong RAM và chỉ dựng đồ họa gần người chơi. Bản đồ làng có 25 nhân vật và sinh vật, gồm thêm hai hươu gần 257, 280 và hai thỏ gần 122, 112. Giới hạn chung 32. Khi đạt giới hạn, game từ chối sinh thêm con.
+Tọa độ dưới đây theo thứ tự X, Z. Bắc là Z giảm, đông là X tăng.
+• OVERWORLD / HUB 192, 208. Rương tiếp tế tại 190, 14, 205, cạnh bàn chế tạo và lò. L2 mở rương, R chuyển nhanh. Lấy TRAVEL MAP, TRAIL RESIN, PINE NUT. Chọn TRAVEL MAP bằng L/R để xem sơ đồ. Chấm đỏ là bạn, chấm vàng báo hướng nhìn. Nhấn L2 khi nhìn vào khoảng trống để mở danh sách trạm trong Crossroads.
+• WILLOW VALE 96, 208. Đi về phía tây trên Z 208. Có bốn nhà, quầy giao dịch, giường và rương.
+• RIVER WILDS 96, 102. Từ làng đi về bắc theo X 96. Theo Z 96 về phía đông qua cầu, cửa hang ở X 146. Dùng CAVE LENS để tìm hướng.
+• RED MESA 96, 304. Từ làng đi về nam trên X 96. Thử leo lên đài quan sát phía tây nam.
+• PINE COAST 288, 304. Đi về đông theo Z 304. Đến X 288 rẽ về nam ra cầu tàu hoặc đi về bắc về phía trang trại.
+• SUNMEADOW 288, 188. Rương tại 286, 14, 184. Có 96 cây và năm cặp vật nuôi. Đường ngang Z 208 đưa bạn từ trang trại về HUB.
+
+PHÍA ĐÔNG VÀ PHÍA NAM
+Cầm TRAVEL MAP, L2 vào khoảng trống. Chọn trạm bằng phím hướng. A bật hoặc tắt dấu chỉ đường vàng. X đi nhanh tới trạm. Creative đi từ bất kỳ đâu. Survival đứng trên đường gần trạm, trong bán kính 6 khối, gần cao độ Y 14. Nếu bị chặn, thử dọn đường ở điểm đến. Trạm Sunmeadow nằm tại 288, 208. Mốc theo dõi không lưu khi đổi world.
+• MISTWOOD 432, 96. Rừng phía đông bắc.
+• HIGH PASS 432, 208. Đèo phía đông Hub.
+• BEACON BAY 432, 432. Hải đăng ở góc đông nam.
+• TWIN ISLES 288, 432. Cặp đảo phía nam.
+• AMBER HILL 96, 432. Đồi cối xay gió.
+Mỗi trạm mới có một rương ở X + 4, Y 14, Z + 2 nếu còn chỗ trong giới hạn rương. Bản đồ cũ giữ nguyên địa hình và công trình phía trong ranh giới cũ, nên đường mới có thể không nối tới đường đã có.
+
+THỬ MOD NATIVE
+• Hươu ở gần cổng phía bắc HUB. Chọn ô trống và nhấn L2 vào hươu trưởng thành để nhận TRAIL RESIN. Thời gian nghỉ mặc định 50 giây. Cầm PINE NUT để dụ hai con trưởng thành tới gần. Dùng L2 với 2 hạt khi cả hai đã sẵn sàng và có đất trống. Con non đi theo đàn và lớn sau 120 giây mô phỏng. Mỗi lần cho ăn giảm tối đa 30 giây.
+• Trong Survival, Y mở túi, L vào danh sách chế tạo. Tìm theo tên hoặc dùng lưới 2×2. Mỗi đơn vị chiếm một ô, có thể đảo vị trí.
+4 MOSS INLAY  =  1 TRAIL RESIN + 1 PLANKS
+4 COPPER BAND  =  1 TRAIL RESIN + 1 IRON INGOT
+4 TIDE GLASS  =  1 TRAIL RESIN + 1 GLASS
+4 SUNSTONE  =  1 TRAIL RESIN + 1 COBBLE (ID 12)
+4 TRAIL RESIN  =  1 WOOD + 1 STICK + 1 WOOL + 1 WHEAT
+3 PINE NUT  =  1 TRAIL RESIN + 1 LEAVES
+2 CAMP BREAD  =  1 PINE NUT + 2 WHEAT
+2 VALLEY MIX  =  1 PINE NUT + 1 RUBY BERRY + 1 TOMATO
+• Bốn khối trang trí đều đặc, kể cả TIDE GLASS. Trong Creative, thử tìm tên mới trong CATALOG. Chọn một khối, đặt bằng L2, đào bằng R2. Trong Survival, giữ L2 khi đói để ăn ba món cuối.
+
+CÁCH THAY ĐỔI MOD
+Gói mặc định là Apps/BrickRust/mods/Trail.brmod. Thoát game trước khi đổi. Tạo thư mục Apps/BrickRust/data/mods trên thẻ nếu chưa có. Để thử hươu trắng chỉ trong World 2, chép Snow-Stag.brmod vào đó và đổi tên thành world-2.brmod. Mở BrickRust-0.36-test.html trên PC để tự tạo mod và chọn world khi xuất tệp. Có thể dùng mỗi world một gói. Đổi đuôi tệp đã chép thành .off để tắt, rồi khởi động lại.
+BRMOD1 là định dạng dữ liệu riêng của BrickRust. Không chạy JavaScript, DLL, .mcpack hoặc .mcaddon. Tối đa 4096 byte UTF-8. Kiểm tra dòng BRMOD1 trong logs/runtime.log. Game ưu tiên world-1.brmod, world-2.brmod hoặc world-3.brmod theo world hiện tại, rồi active.brmod chung, Trail.brmod và cuối cùng là cấu hình tích hợp. Tệp lỗi sẽ được bỏ qua. Các chiều và vùng thuộc cùng world cùng dùng một mod.
+Có 8 ID cố định từ 214 đến 221. Đổi mod sẽ đổi cách hiển thị và công dụng của các ID này trong những world dùng mod đó, kể cả đồ đã đặt. Vai trò xây dựng giữ theo ID, ngay cả khi bạn đổi tên khối hay nhựa cây. Chỉ chỉnh tệp riêng trong data/mods.
+Mỗi dòng gồm ID | tên | màu RGB | họa tiết | điểm thức ăn | số lượng tạo | danh sách ID nguyên liệu. Tên dùng chữ hoa ASCII, số và khoảng trắng, tối đa 14 ký tự. Họa tiết cho khối là tile, band, star, brick. Họa tiết vật phẩm là gem, nut, loaf, bowl. Điểm thức ăn từ 0 đến 10, khối dùng 0. Sản lượng 1–16. Tối đa 4 nguyên liệu, không dùng dụng cụ có độ bền. Giữ nguyên công thức ID 218. Các công thức còn lại phải có nguyên liệu thuộc mod, không trùng hoặc phụ thuộc vòng.
+Dòng cuối gồm herd | tên | màu RGB | ID mồi | ID quà | giây nghỉ | tốc độ đi theo (%). Mồi và quà thuộc 218–221. Thời gian nghỉ 10–90, tốc độ 50–150.
+
+LƯU VÀ PHỤC HỒI
+Save 31. Mỗi bản đồ đầy đủ khoảng 12 MiB. Nên dành trống ít nhất 256 MiB cho vài bản đồ, tệp tạm và sao lưu. Lần đầu nâng cấp tệp 30, game tạo bản v30-backup.bin. Khi có nhật ký thay đổi, game còn giữ bản đã ghép v30-backup.recovered.bin. Các lần tự lưu nhỏ có thể tạo tệp .pages ghi phần thay đổi kể từ bản .bin đầy đủ. Mỗi lần thoát bằng SAVE AND EXIT hoặc đổi world, game ghi bản đầy đủ. Nếu có tệp .pages, hãy giữ cùng tệp .bin khi sao lưu hoặc chuyển máy. Game từ chối nạp tệp thay đổi bị hỏng. Nếu gặp lỗi, giữ nguyên thư mục data để kiểm tra. Muốn quay về 0.36, phục hồi cả app và dữ liệu đã sao lưu trước khi cập nhật.
+
+TRƯỚC KHI BÁO LỖI
+Thử START > SAVE AND EXIT sau khi đặt khối, cất đồ và cho hươu ăn. Mở lại để kiểm tra. Chạy qua giao lộ, trang trại, cầu, rồi thử đi Ember và quay lại. Nếu tụt FPS, ghi lại tọa độ, thời tiết và số FPS sau khoảng một phút. Giữ logs/runtime.log và logs/runtime.previous.log.
+Ảnh là khung hình ARM64 Mesa trong môi trường kiểm thử. FPS trên ảnh không phản ánh tốc độ máy thật. PowerVR, âm thanh, nút vật lý, tốc độ thẻ và hiệu năng TG4040 của 0.37 chưa thử trên thiết bị.

@@ -14,10 +14,12 @@ use crate::{
     content::STACK_MAX,
     world::{World, X, Y, Z},
 };
-pub const MAX_ACTORS: usize = 12;
+pub const MAX_ACTORS: usize = 32;
 pub const BYTES: usize = 1 + MAX_ACTORS * 40;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Actor {
+    pub young: u8,
+    pub rest: u8,
     pub kind: u8,
     pub health: u8,
     pub pos: [f32; 3],
@@ -32,31 +34,46 @@ impl Actor {
     pub fn max_health(&self) -> u8 {
         match self.kind {
             6 => 4,
+            7 => 6,
+            8 => 12,
             0 => 20,
             4 => 8,
             1 => 20,
-            5 => 10,
+            5 | 9 | 10 => 10,
             _ => 20,
         }
     }
-    pub fn height(&self) -> f32 {
-        match self.kind {
-            0 => 1.7,
-            1 => 1.99,
-            2 | 3 => 1.9,
-            4 => 1.3,
-            5 => 0.9,
-            _ => 0.8,
+    pub fn scale(&self) -> f32 {
+        if self.young > 0 {
+            0.58
+        } else {
+            1.
         }
     }
+    pub fn height(&self) -> f32 {
+        self.scale()
+            * match self.kind {
+                9 | 10 => 1.45,
+                0 => 1.7,
+                1 => 1.99,
+                2 | 3 => 1.9,
+                4 => 1.3,
+                5 => 0.9,
+                7 => 0.86,
+                8 => 0.64,
+                _ => 0.8,
+            }
+    }
     pub fn radius(&self) -> f32 {
-        match self.kind {
-            0 => 0.3,
-            1 => 0.3,
-            2 | 3 => 0.3,
-            4 | 5 => 0.45,
-            _ => 0.3,
-        }
+        self.scale()
+            * match self.kind {
+                9 | 10 => 0.45,
+                0 => 0.3,
+                1 => 0.3,
+                2 | 3 => 0.3,
+                4 | 5 | 8 => 0.45,
+                _ => 0.3,
+            }
     }
     pub fn name(&self) -> &'static str {
         match self.kind {
@@ -66,6 +83,10 @@ impl Actor {
             3 => "ZOMBIE",
             4 => "SHEEP",
             5 => "PIG",
+            7 => "RIVER HARE",
+            8 => "CAVE BEETLE",
+            9 => "MEADOW COW",
+            10 => &crate::addons::active().herd.name,
             _ => "CHICKEN",
         }
     }
@@ -85,7 +106,12 @@ fn point(w: &World, index: usize, salt: u64) -> [f32; 3] {
         let y = w.top(x, z);
         let distance =
             (x as f32 + 0.5 - w.player[0]).powi(2) + (z as f32 + 0.5 - w.player[2]).powi(2);
-        if distance > 36. && matches!(w.get(x, y, z), 1 | 2 | 3 | 4 | 12) {
+        if distance > 36.
+            && matches!(
+                w.get(x, y, z),
+                1 | 2 | 3 | 4 | 12 | 67 | 68 | 70 | 71 | 79 | 80
+            )
+        {
             return [x as f32 + 0.5, (y + 1) as f32, z as f32 + 0.5];
         }
     }
@@ -102,7 +128,10 @@ pub fn safe_hostile_point(w: &World, index: usize, salt: u64) -> Option<[f32; 3]
         if (p[0] - w.player[0]).hypot(p[2] - w.player[2]) < 24.
             || (p[0] - w.spawn[0]).hypot(p[2] - w.spawn[2]) < 16.
             || y >= Y - 3
-            || !matches!(w.get(x, y - 1, z), 1 | 2 | 3 | 4 | 12)
+            || !matches!(
+                w.get(x, y - 1, z),
+                1 | 2 | 3 | 4 | 12 | 67 | 68 | 70 | 71 | 79 | 80
+            )
             || w.blocked(p)
         {
             continue;
@@ -119,7 +148,10 @@ pub fn safe_hostile_point(w: &World, index: usize, salt: u64) -> Option<[f32; 3]
         {
             continue;
         }
-        if (w.game_time < 300. || w.game_time >= 540.) && !w.sheltered([p[0], p[1] + 2., p[2]]) {
+        if crate::realms::realm(w) != 1
+            && (w.game_time < 300. || w.game_time >= 540.)
+            && !w.sheltered([p[0], p[1] + 2., p[2]])
+        {
             continue;
         }
         if w.actors.iter().enumerate().any(|(j, a)| {
@@ -155,7 +187,7 @@ impl World {
     }
 }
 pub fn initial(w: &World) -> Vec<Actor> {
-    (0..MAX_ACTORS)
+    (0..12)
         .map(|i| {
             let kind = match i {
                 0..=3 => 0,
@@ -167,13 +199,15 @@ pub fn initial(w: &World) -> Vec<Actor> {
                 _ => 6,
             };
             Actor {
+                young: 0,
+                rest: 0,
                 kind,
                 health: match kind {
                     6 => 4,
                     0 => 20,
                     4 => 8,
                     1 => 20,
-                    5 => 10,
+                    5 | 9 | 10 => 10,
                     _ => 20,
                 },
                 pos: point(w, i, 0),
@@ -296,6 +330,13 @@ impl World {
         found
     }
     pub fn strike_legacy(&mut self, index: usize) -> Result<&'static str, &'static str> {
+        self.hit_power(index, None)
+    }
+    fn hit_power(
+        &mut self,
+        index: usize,
+        ranged: Option<u8>,
+    ) -> Result<&'static str, &'static str> {
         let a = self.actors.get(index).ok_or("NO CREATURE")?;
         if a.health == 0 {
             return Err("NO CREATURE");
@@ -303,8 +344,14 @@ impl World {
         if a.kind == 2 {
             return Err("VILLAGER - PRESS B TO TRADE");
         }
-        let tool = crate::tools::active(self).copied();
-        let damage = if self.creative {
+        let tool = if ranged.is_some() {
+            None
+        } else {
+            crate::tools::active(self).copied()
+        };
+        let damage = if let Some(power) = ranged {
+            power
+        } else if self.creative {
             100
         } else if let Some(t) = tool {
             t.damage
@@ -313,7 +360,7 @@ impl World {
         } else {
             1
         };
-        let animal = a.kind >= 4;
+        let animal = matches!(a.kind, 4..=7 | 9 | 10);
         let (loot, count) = if a.kind == 4 {
             (29usize, 1u16)
         } else if animal {
@@ -346,8 +393,12 @@ impl World {
         }
         let a = &mut self.actors[index];
         a.health = a.health.saturating_sub(damage);
-        a.cooldown = if a.kind >= 4 { 2.0 } else { 0.4 };
-        if !self.creative && self.tools[2] > 0 {
+        a.cooldown = if matches!(a.kind, 4..=7 | 9 | 10) {
+            2.0
+        } else {
+            0.4
+        };
+        if !self.creative && !self.bag.enabled && self.tools[2] > 0 {
             self.tools[2] -= 1
         }
         self.dirty = true;
@@ -390,9 +441,9 @@ impl World {
             .filter(|a| {
                 a.health > 0
                     && if self.economy.enabled {
-                        a.kind == 3
+                        matches!(a.kind, 3 | 8)
                     } else {
-                        matches!(a.kind, 0 | 1 | 3)
+                        matches!(a.kind, 0 | 1 | 3 | 8)
                     }
             })
             .map(|a| a.pos)
@@ -404,14 +455,40 @@ impl World {
             .filter(|(_, a)| a.health > 0)
             .map(|(j, a)| (j, a.pos, a.radius()))
             .collect();
+        let mut adults = [None; MAX_ACTORS];
+        for (slot, a) in adults.iter_mut().zip(&self.actors) {
+            if a.health > 0 && a.young == 0 {
+                *slot = Some((a.kind, a.pos));
+            }
+        }
         let mut list = std::mem::take(&mut self.actors);
         let mut hurt = false;
         let mut respawned = false;
         for (i, a) in list.iter_mut().enumerate() {
             if a.health == 0 {
+                self.tags[i].clear();
                 a.respawn = (a.respawn - dt).max(0.);
                 if a.respawn == 0. {
-                    if self.life.enabled && matches!(a.kind, 0 | 1 | 3) {
+                    if matches!(a.kind, 7 | 8) && (6004040..7004040).contains(&self.seed) {
+                        let p = if a.kind == 8 {
+                            [154.5 + (i.saturating_sub(11) % 6) as f32 * 7., 14., 96.5]
+                        } else {
+                            [101.5 + (i % 5) as f32 * 2., 14., 96.5]
+                        };
+                        if solid(self, p, a.radius(), a.height())
+                            || crate::mobs::distance(
+                                p,
+                                [self.player[0], self.player[1], self.player[2]],
+                            ) < 8.
+                            || peers
+                                .iter()
+                                .any(|(_, b, _)| crate::mobs::distance(*b, p) < 1.)
+                        {
+                            a.respawn = 5.;
+                            continue;
+                        }
+                        a.pos = p;
+                    } else if self.life.enabled && matches!(a.kind, 0 | 1 | 3) {
                         if let Some(p) = safe_hostile_point(self, i, self.game_time as u64) {
                             a.pos = p;
                         } else {
@@ -421,15 +498,28 @@ impl World {
                     } else {
                         a.pos = point(self, i, self.game_time as u64);
                     }
+                    a.young = 0;
+                    a.rest = 0;
                     a.health = a.max_health();
                     a.vy = 0.;
                     a.cooldown = 1.
                 }
                 continue;
             }
+            // Freeze distant navigation while retaining nearby combat and trader timers.
+            if self.economy.enabled
+                && (a.pos[0] - self.player[0]).powi(2) + (a.pos[2] - self.player[2]).powi(2)
+                    > 48. * 48.
+                && a.vy == 0.
+            {
+                a.cooldown = (a.cooldown - dt).max(0.);
+                continue;
+            }
             a.phase = (a.phase + dt * 0.7).rem_euclid(std::f32::consts::TAU);
             a.cooldown = (a.cooldown - dt).max(0.);
             if (a.kind == 3 || self.bag.enabled && a.kind == 1)
+                && crate::realms::realm(self) != 1
+                && !self.raining
                 && (self.game_time < 300. || self.game_time >= 540.)
                 && a.cooldown == 0.
             {
@@ -448,7 +538,7 @@ impl World {
             let dz = self.player[2] - a.pos[2];
             let distance = (dx * dx + dz * dz).sqrt();
             let mut hostile = if self.bag.enabled {
-                matches!(a.kind, 0 | 1 | 3)
+                matches!(a.kind, 0 | 1 | 3 | 8)
                     && !self.creative
                     && distance < 25.
                     && self.visible(
@@ -462,7 +552,7 @@ impl World {
                     && self.game_time < 540.
                     && distance < 14.
             };
-            if self.economy.enabled && !self.creative && matches!(a.kind, 0 | 1 | 3) {
+            if self.economy.enabled && !self.creative && matches!(a.kind, 0 | 1 | 3 | 8) {
                 let r = &mut self.routes[i];
                 r.memory = (r.memory - dt).max(0.);
                 if hostile {
@@ -493,11 +583,31 @@ impl World {
                     vz = dz / distance.max(0.01) * factor;
                 }
             }
-            if a.kind >= 4 && distance < 5. && a.cooldown > 0. {
+            if matches!(a.kind, 4..=7 | 9 | 10) && distance < 5. && a.cooldown > 0. {
                 vx = -(dx / distance.max(0.01)) * 2.4;
                 vz = -(dz / distance.max(0.01)) * 2.4;
             }
-            let work_target = if a.kind == 2 && self.economy.enabled {
+            let work_target = if a.kind == 2
+                && self.economy.enabled
+                && self.seed >= 3004040
+                && !self.raining
+                && (200.0..250.).contains(&self.game_time.rem_euclid(600.))
+            {
+                let q = if (6004040..7004040).contains(&self.seed) {
+                    [96.5 + (i % 3) as f32 * 2., 14., 95.5]
+                } else {
+                    [
+                        92.5 + (i % 4) as f32 * 2.,
+                        14.,
+                        if i < 4 { 92.5 } else { 100.5 },
+                    ]
+                };
+                if solid(self, q, a.radius(), a.height()) {
+                    None
+                } else {
+                    Some(q)
+                }
+            } else if a.kind == 2 && self.economy.enabled {
                 self.work_target(i, a.pos)
             } else {
                 None
@@ -536,7 +646,7 @@ impl World {
                 // Hold a heading for four seconds rather than orbit continuously around the player.
                 if !working
                     && !hostile
-                    && !(a.kind >= 4 && a.cooldown > 0.)
+                    && !(matches!(a.kind, 4..=7 | 9 | 10) && a.cooldown > 0.)
                     && !(a.kind == 2
                         && threats
                             .iter()
@@ -552,9 +662,103 @@ impl World {
                         vz = angle.cos() * if a.kind == 2 { 1.3 } else { 1.15 };
                     }
                 }
+                // Animals follow visible food only after danger has passed. Keep a personal space radius.
+                let mut goal = None;
+                if matches!(a.kind, 4..=7 | 9 | 10) && a.cooldown <= 0. {
+                    let food = self.bag.active().id;
+                    let lure = (a.kind == 10 && food == crate::addons::active().herd.lure)
+                        || matches!(
+                            (a.kind, food),
+                            (4 | 9, 66) | (5, 75 | 76 | 77) | (6, 88 | 78) | (7, 187 | 75)
+                        );
+                    if let Some(t) = threats
+                        .iter()
+                        .filter(|p| crate::mobs::distance(**p, a.pos) < 5.)
+                        .min_by(|p, q| {
+                            crate::mobs::distance(**p, a.pos)
+                                .total_cmp(&crate::mobs::distance(**q, a.pos))
+                        })
+                    {
+                        let d = crate::mobs::distance(*t, a.pos).max(0.1);
+                        vx = 2.15 * (a.pos[0] - t[0]) / d;
+                        vz = 2.15 * (a.pos[2] - t[2]) / d;
+                    } else if lure
+                        && distance < 10.
+                        && (self.player[1] - a.pos[1]).abs() < 3.
+                        && self.visible(
+                            [a.pos[0], a.pos[1] + 0.65, a.pos[2]],
+                            [self.player[0], self.player[1] + 0.8, self.player[2]],
+                        )
+                    {
+                        if distance < 1.7 {
+                            vx = 0.;
+                            vz = 0.;
+                        } else {
+                            let speed = if a.kind == 10 {
+                                crate::addons::active().herd.speed * 1.85
+                            } else {
+                                1.85
+                            };
+                            vx = dx / distance * speed;
+                            vz = dz / distance * speed;
+                            goal = Some([self.player[0], self.player[1], self.player[2]]);
+                        }
+                    } else if a.young > 0 {
+                        if let Some((_, p)) = adults
+                            .iter()
+                            .flatten()
+                            .filter(|(kind, _)| *kind == a.kind)
+                            .min_by(|(_, p), (_, q)| {
+                                crate::mobs::distance(*p, a.pos)
+                                    .total_cmp(&crate::mobs::distance(*q, a.pos))
+                            })
+                        {
+                            let d = crate::mobs::distance(*p, a.pos);
+                            if d > 1.8 && d < 14. {
+                                vx = (p[0] - a.pos[0]) * 1.65 / d;
+                                vz = (p[2] - a.pos[2]) * 1.65 / d;
+                                goal = Some(*p);
+                            }
+                        }
+                    }
+                }
+                if a.kind == 2
+                    && !working
+                    && !threats
+                        .iter()
+                        .any(|p| crate::mobs::distance(*p, a.pos) < 8.)
+                    && (self.raining || (300.0..540.0).contains(&self.game_time))
+                {
+                    if self.sheltered([a.pos[0], a.pos[1] + 1.8, a.pos[2]]) {
+                        vx = 0.;
+                        vz = 0.;
+                    } else if let Some(b) = self
+                        .objects
+                        .iter()
+                        .filter(|o| {
+                            o.kind == 18
+                                && (o.p[0] - a.pos[0] as i32).abs() < 16
+                                && (o.p[2] - a.pos[2] as i32).abs() < 16
+                                && self.sheltered([
+                                    o.p[0] as f32 + 0.5,
+                                    o.p[1] as f32 + 1.8,
+                                    o.p[2] as f32 + 0.5,
+                                ])
+                        })
+                        .min_by_key(|o| {
+                            (o.p[0] - a.pos[0] as i32).abs() + (o.p[2] - a.pos[2] as i32).abs()
+                        })
+                    {
+                        goal = Some([b.p[0] as f32 + 0.5, b.p[1] as f32, b.p[2] as f32 + 0.5]);
+                        vx = 1.6;
+                        vz = 0.;
+                    }
+                }
                 let speed = (vx * vx + vz * vz).sqrt();
                 if speed > 0.01 && !self.water_at(a.pos) {
-                    let target = if working {
+                    let target = if let Some(g) = goal {
+                        g
+                    } else if working {
                         work_target.unwrap()
                     } else if hostile && !(a.kind == 1 && distance < 4.) {
                         self.routes[i].last
@@ -581,6 +785,19 @@ impl World {
             }
             let oldpos = a.pos;
             // Axis separation slides along walls; stepping cannot climb through the player.
+            if a.kind == 7
+                && (vx.abs() + vz.abs()) > 0.3
+                && a.vy == 0.
+                && (a.phase * 9.).sin() > 0.6
+                && solid(
+                    self,
+                    [a.pos[0], a.pos[1] - 0.06, a.pos[2]],
+                    a.radius(),
+                    0.05,
+                )
+            {
+                a.vy = 3.5;
+            }
             for (axis, velocity) in [(0, vx), (2, vz)] {
                 if velocity == 0. {
                     continue;
@@ -649,7 +866,7 @@ impl World {
                 a.vy = 0.
             }
             if hostile
-                && (!self.bag.enabled || a.kind == 3)
+                && (!self.bag.enabled || matches!(a.kind, 3 | 8))
                 && distance < 1.5
                 && (self.player[1] - a.pos[1]).abs() < 1.6
                 && a.cooldown == 0.
@@ -666,10 +883,7 @@ impl World {
                     ray_box(eye, dir, p.map(|n| n as f32), p.map(|n| n as f32 + 1.))
                 });
                 if obstruction.map(|d| d >= len).unwrap_or(true) {
-                    self.health = self
-                        .health
-                        .saturating_sub(if self.bag.enabled { 3 } else { 2 });
-                    hurt = true;
+                    hurt |= self.defend(if self.bag.enabled { 3 } else { 2 }, eye);
                     a.cooldown = 1.2;
                     if self.health == 0 {
                         self.return_home();
@@ -743,6 +957,8 @@ pub fn encode(actors: &[Actor]) -> Vec<u8> {
         let p = 1 + i * 40;
         bytes[p] = a.kind;
         bytes[p + 1] = a.health;
+        bytes[p + 2] = a.young;
+        bytes[p + 3] = a.rest;
         for (j, v) in [
             a.pos[0], a.pos[1], a.pos[2], a.vy, a.phase, a.cooldown, a.respawn, a.yaw, a.walk,
         ]
@@ -757,12 +973,12 @@ pub fn encode(actors: &[Actor]) -> Vec<u8> {
 pub fn decode(data: &[u8]) -> Result<Vec<Actor>, &'static str> {
     let stride = if data.len() == 193 {
         32
-    } else if data.len() == BYTES {
+    } else if data.len() == BYTES || data.len() == 961 || data.len() == 481 {
         40
     } else {
         return Err("invalid actor bytes");
     };
-    let cap = if stride == 32 { 6 } else { MAX_ACTORS };
+    let cap = (data.len() - 1) / stride;
     if data[0] as usize > cap {
         return Err("invalid actor count");
     }
@@ -777,6 +993,8 @@ pub fn decode(data: &[u8]) -> Result<Vec<Actor>, &'static str> {
             }
         }
         let a = Actor {
+            young: data[p + 2],
+            rest: data[p + 3],
             kind: data[p],
             health: data[p + 1],
             pos: [v[0], v[1], v[2]],
@@ -787,7 +1005,17 @@ pub fn decode(data: &[u8]) -> Result<Vec<Actor>, &'static str> {
             yaw: v[7],
             walk: v[8],
         };
-        if a.kind > if stride == 32 { 1 } else { 6 }
+        if a.kind
+            > if stride == 32 {
+                1
+            } else if cap >= 24 {
+                10
+            } else {
+                6
+            }
+            || a.young > 120
+            || a.rest > 90
+            || ((a.young > 0 || a.rest > 0) && !matches!(a.kind, 4..=7 | 9 | 10))
             || a.health > a.max_health()
             || a.pos[0] < a.radius()
             || a.pos[0] > X as f32 - a.radius()
@@ -855,10 +1083,10 @@ impl World {
 }
 pub fn self_test() -> Result<(), String> {
     let mut w = World::generate(4040);
-    assert_eq!(w.actors.len(), MAX_ACTORS);
+    assert_eq!(w.actors.len(), 12);
     assert_eq!(decode(&encode(&w.actors)).unwrap(), w.actors);
     let mut bad = encode(&w.actors);
-    bad[0] = 13;
+    bad[0] = (MAX_ACTORS + 1) as u8;
     assert!(decode(&bad).is_err());
     let mut nan = encode(&w.actors);
     nan[5..9].copy_from_slice(&f32::NAN.to_le_bytes());
@@ -866,6 +1094,8 @@ pub fn self_test() -> Result<(), String> {
     let p = [48.5, 30., 57.5];
     w.player = [48.5, 30., 60.5, 0., 0.];
     w.actors = vec![Actor {
+        young: 0,
+        rest: 0,
         kind: 0,
         health: 4,
         pos: p,
@@ -993,11 +1223,22 @@ pub fn self_test() -> Result<(), String> {
 
 impl World {
     pub fn strike(&mut self, i: usize) -> Result<&'static str, &'static str> {
+        self.strike_power(i, None)
+    }
+    pub fn strike_power(
+        &mut self,
+        i: usize,
+        ranged: Option<u8>,
+    ) -> Result<&'static str, &'static str> {
         let p = self.actors.get(i).ok_or("NO CREATURE")?.pos;
         let kind = self.actors[i].kind;
         let drop_pos = [p[0], p[1] + 0.7, p[2]];
         let message = self.loot_transaction(drop_pos, |w| {
-            let message = w.strike_legacy(i)?;
+            let message = w.hit_power(i, ranged)?;
+            if !w.creative && w.life.enabled && w.actors[i].health == 0 {
+                w.gear
+                    .earn(if matches!(kind, 4..=7 | 9 | 10) { 2 } else { 5 });
+            }
             if w.life.enabled && !w.creative && w.actors[i].health == 0 && matches!(kind, 3 | 4 | 6)
             {
                 w.species_loot(kind, drop_pos)?;

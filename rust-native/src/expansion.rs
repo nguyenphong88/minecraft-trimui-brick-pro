@@ -31,6 +31,109 @@ pub const ITEMS: &[(u16, &str)] = &[
     (91, "BONE MEAL"),
 ];
 pub fn name(id: u16) -> Option<&'static str> {
+    if (225..=229).contains(&id) {
+        return Some(
+            [
+                "PIG SPAWN EGG",
+                "SHEEP SPAWN EGG",
+                "CHICKEN SPAWN EGG",
+                "COW SPAWN EGG",
+                "NAME TAG",
+            ][(id - 225) as usize],
+        );
+    }
+    if (222..=224).contains(&id) {
+        return Some(["FLINT AND STEEL", "END EYE", "END FRAME"][(id - 222) as usize]);
+    }
+    if let Some(it) = crate::addons::item(id) {
+        return Some(&it.label);
+    }
+    if (193..=213).contains(&id) {
+        return Some(
+            [
+                "FRESH EGG",
+                "FRIED EGG",
+                "FRESH MILK",
+                "FARM SHEARS",
+                "RUBY BERRY",
+                "TOMATO",
+                "TOMATO SOUP",
+                "BERRY TART",
+                "COMPOST BOX",
+                "HAY BALE",
+                "ORCHARD TILE",
+                "BLUE TIMBER",
+                "SUN WEAVE",
+                "BARN BRICK",
+                "CUSTARD",
+                "BERRY MILK",
+                "BEET STEW",
+                "SEED CAKE",
+                "FIELD LUNCH",
+                "OAT BISCUIT",
+                "ROAST TOMATO",
+            ][(id - 193) as usize],
+        );
+    }
+    if (187..=192).contains(&id) {
+        return Some(
+            [
+                "WILD MINT",
+                "MINT TEA",
+                "HILL PIE",
+                "RIVER LANTERN",
+                "CAVE LENS",
+                "MINT LOAF",
+            ][(id - 187) as usize],
+        );
+    }
+    if (177..=186).contains(&id) {
+        return Some(crate::content::NAMES[(id - 82) as usize]);
+    }
+    if (155..=170).contains(&id) {
+        return Some(crate::content::NAMES[(id - 76) as usize]);
+    }
+    if (171..=176).contains(&id) {
+        return Some(
+            [
+                "JADE",
+                "ROOT STEW",
+                "MELON TART",
+                "TRAIL RATION",
+                "HARVEST LOAF",
+                "TRAVEL MAP",
+            ][(id - 171) as usize],
+        );
+    }
+    if id == 125 {
+        return Some("RAW GOLD");
+    }
+    if (141..=154).contains(&id) {
+        return Some(
+            [
+                "WOOL HELM",
+                "WOOL VEST",
+                "WOOL LEGGINGS",
+                "WOOL BOOTS",
+                "IRON HELM",
+                "IRON VEST",
+                "IRON LEGGINGS",
+                "IRON BOOTS",
+                "GEM HELM",
+                "GEM VEST",
+                "GEM LEGGINGS",
+                "GEM BOOTS",
+                "SHIELD",
+                "BOW",
+            ][(id - 141) as usize],
+        );
+    }
+    if (126..=137).contains(&id) {
+        return Some(crate::content::NAMES[(id - 59) as usize]);
+    }
+    if (138..=140).contains(&id) {
+        return Some(["SUN SHARD", "MOON SHARD", "ORE FINDER"][(id - 138) as usize]);
+    }
     ITEMS
         .iter()
         .find(|(n, _)| *n == id)
@@ -62,6 +165,27 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
+    if (222..=229).contains(&id) {
+        return Some([((id - 222) * 16) as f32, 400.]);
+    }
+    if (214..=221).contains(&id) {
+        return Some([((id - 214) * 16) as f32, 368.]);
+    }
+    if (155..=213).contains(&id) {
+        return Some([
+            ((id - 155) % 16) as f32 * 16.,
+            288. + ((id - 155) / 16) as f32 * 16.,
+        ]);
+    }
+    if id == 125 {
+        return Some([240., 240.]);
+    }
+    if (141..=154).contains(&id) {
+        return Some([(id - 141) as f32 * 16., 272.]);
+    }
+    if (126..=140).contains(&id) {
+        return Some([((id - 126) as f32) * 16., 256.]);
+    }
     if let Some(p) = crate::tools::sprite(id) {
         return Some(p);
     }
@@ -90,6 +214,33 @@ pub fn fallback_atlas(p: &mut [u8]) {
                     p[k + j] = (c[j] * shade * 255.) as u8;
                 }
                 p[k + 3] = 255;
+                // Small fallback tools for a fresh install. External atlases override these.
+                if n == 66 || n == 84 {
+                    let dx = (x as i32 - 8).abs();
+                    let yy = y as i32;
+                    let c = if n == 66 {
+                        if dx == 0 && yy > 1 {
+                            [255, 216, 104, 255]
+                        } else if dx > 0 && dx <= 3 && yy > dx && yy < dx + 9 && (yy - dx) % 3 != 0
+                        {
+                            [232, 166, 54, 255]
+                        } else {
+                            [0; 4]
+                        }
+                    } else if yy == 2 && dx <= 2 {
+                        [176, 108, 44, 255]
+                    } else if (yy > 2 && yy < 7 && dx == 2)
+                        || (yy >= 7 && yy < 13 && dx == 4)
+                        || (yy == 13 && dx < 4)
+                    {
+                        [161, 219, 241, 255]
+                    } else if (7..13).contains(&yy) && dx < 4 {
+                        [70, 138, 172, 255]
+                    } else {
+                        [0; 4]
+                    };
+                    p[k..k + 4].copy_from_slice(&c);
+                }
             }
         }
     }

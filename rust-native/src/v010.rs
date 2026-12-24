@@ -8,8 +8,7 @@ fn stack(id: u16, n: u16) -> Stack {
     }
 }
 pub fn arena() -> World {
-    let mut w = World::generate(4040);
-    w.blocks.fill(0);
+    let mut w = World::blank(4040);
     w.objects.clear();
     w.actors.clear();
     w.fluid = crate::water::Fluid::default();

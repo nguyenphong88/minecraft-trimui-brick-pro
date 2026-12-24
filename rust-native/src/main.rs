@@ -1,4 +1,5 @@
 mod actors;
+mod addons;
 mod assets;
 mod audio;
 mod background_save;
@@ -8,28 +9,42 @@ mod container_world;
 mod containers;
 mod content;
 mod crafting_grid;
+mod crossroads;
+mod delta;
 mod door_model;
 mod expansion;
 mod farm_texture_data;
 mod farming;
 mod foliage;
+mod frontier;
 mod game;
+mod gates;
+mod gear;
 mod graphics;
+mod greenway;
 mod hand_animation;
+mod hatch;
 mod held;
+mod highlands;
+mod homestead;
 mod input;
 mod inventory_v013;
+mod layout;
 mod lifestyle;
+mod lobby;
 mod mobs;
 mod navigation;
 mod objects;
 mod platform;
 mod production;
 mod production_food_data;
+mod realms;
 mod registry;
 mod render_policy;
 mod reported_v015;
+mod rift;
 mod settings;
+mod settlers;
 mod skin;
 mod storage;
 mod survival;
@@ -37,7 +52,11 @@ mod tools;
 mod trading;
 mod v010;
 mod v020;
+mod village;
 mod water;
+mod wilds;
+mod wing;
+mod workshop;
 mod world;
 mod world_life;
 use audio::{Audio, Sound};
@@ -103,6 +122,50 @@ fn notify(text: &mut String, timer: &mut Instant, s: &str) {
 }
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
+    if let Some(path) = value(&args, "--test-gates") {
+        gates::test(Path::new(&path))?;
+        hatch::test(&Path::new(&path).join("eggs"))?;
+        greenway::test(&Path::new(&path).join("village"))?;
+        return Ok(());
+    }
+    if let Some(path) = value(&args, "--test-lobby") {
+        lobby::test(Path::new(&path))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v032") {
+        highlands::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        settlers::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        crossroads::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v031") {
+        homestead::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v030") {
+        workshop::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v029") {
+        wilds::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v028") {
+        village::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v027") {
+        gear::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v026") {
+        realms::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
+    if value(&args, "--self-test-phase").as_deref() == Some("v025") {
+        frontier::test(Path::new(&value(&args, "--self-test").unwrap()))?;
+        return Ok(());
+    }
     if value(&args, "--self-test-phase").as_deref() == Some("v024-leaf") {
         let p =
             PathBuf::from(value(&args, "--self-test").unwrap_or_else(|| "/tmp/contracts".into()));
@@ -297,7 +360,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.24.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.37.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -305,22 +368,69 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     println!("INPUT_MAPPING {:?}", mapping);
     let data = PathBuf::from(value(&args, "--data-dir").unwrap_or("data".into()));
     std::fs::create_dir_all(&data)?;
+    addons::init(&data);
+    let lobby_demo = value(&args, "--fixture-lobby");
+    let start_title = lobby_demo.is_some()
+        || !args
+            .iter()
+            .any(|s| s.starts_with("--fixture") || s == "--no-help" || s == "--frames");
+    addons::select(if start_title {
+        0
+    } else {
+        storage::active(&data)?
+    });
     let mut settings = settings::Settings::load(&data)?;
+    if args.iter().any(|s| s == "--fixture-front-camp") {
+        settings.front_camera = true;
+        settings.third_person = true;
+    }
     if args.iter().any(|s| s == "--fixture-third-person") {
         settings.third_person = true;
     }
+    let art = if data.join("bedrock.brpack").is_file()
+        || !data.join("resources/bedrock.brpack").is_file()
+    {
+        data.clone()
+    } else {
+        data.join("resources")
+    };
     let mut skins = skin::Catalog::load(&data);
+    println!(
+        "BRICKRUST_ART profile={} skins={} expansion={} water=animated",
+        if art.join("bedrock.brpack").is_file() {
+            "local"
+        } else {
+            "builtin"
+        },
+        skins.entries.len(),
+        art.join("expansion.brtex").is_file()
+    );
     println!("SKIN_CURRENT {}", skins.entries[skins.selected].0);
-    let mut slot = storage::active(&data)?;
+    let mut front = lobby::Lobby::new(&data, skins.selected);
+    let mut slot = if start_title {
+        0
+    } else {
+        storage::active(&data)?
+    };
     let mut save = storage::slot_path(&data, slot);
-    let mut w = if save.exists() {
+    let mut w = if start_title
+        || args
+            .iter()
+            .any(|s| s == "--fixture-highlands" || s == "--fixture-road" || s == "--fixture-gate")
+    {
+        World::blank(4040)
+    } else if save.exists() {
         println!("LOAD_EXISTING_WORLD {}", save.display());
         World::load(&save)?
     } else {
         println!("GENERATE_NEW_WORLD seed=4040");
         World::generate(4040)
     };
-    let modern = !args.iter().any(|a| a.starts_with("--fixture-"))
+    let journey = args
+        .iter()
+        .any(|a| a == "--fixture-travel" || a == "--fixture-v026");
+    let modern = journey
+        || !args.iter().any(|a| a.starts_with("--fixture-"))
         || args.iter().any(|a| a == "--fixture-v010");
     if modern {
         w.enable_slots();
@@ -485,6 +595,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         for kind in 0..7 {
             w.actors.push(actors::Actor {
+                young: 0,
+                rest: 0,
                 kind,
                 health: match kind {
                     0 | 6 => 4,
@@ -642,7 +754,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(name) = value(&args, "--fixture-v015-grid") {
         crafting_grid::fixture(&mut w, &name);
     }
-    if !args.iter().any(|a| a.starts_with("--fixture")) {
+    if !start_title && (journey || !args.iter().any(|a| a.starts_with("--fixture"))) {
         w.enable_containers()?;
         w.enable_economy();
         let refresh_spawn = w.loaded_version < 16 || !save.exists() || !w.life.enabled;
@@ -756,6 +868,93 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             })
         );
     }
+    if let Some(name) = value(&args, "--fixture-v025") {
+        frontier::scene(&mut w, &mut settings, &name);
+    }
+    if let Some(scene) = value(&args, "--fixture-v026") {
+        settings.weather_mode = if scene == "storm" { 2 } else { 1 };
+        settings.rain = false;
+        if scene == "stars" {
+            w.game_time = 426.;
+            w.player[4] = 0.72;
+        }
+        if scene == "sunrise" {
+            w.game_time = 34.;
+            w.player[3] = 0.55;
+            w.player[4] = 0.32;
+        }
+        if scene == "storm" {
+            w.player[4] = 0.25;
+        }
+        if scene == "gallery" {
+            w = crate::v010::arena();
+            w.actors.clear();
+            w.creative = true;
+            w.player = [60.5, 10., 65.5, 0., -0.1];
+            for i in 0..12 {
+                w.set(58 + i % 5, 10 + i / 5, 60, 67 + i as u8);
+            }
+            for i in 0..9 {
+                w.bag.slots[i] = bag::Stack {
+                    id: 132 + i as u16,
+                    count: 1,
+                    wear: 0,
+                };
+            }
+            w.sync_bag();
+        }
+        println!(
+            "EXPEDITION_SCENE {} seed={} realm={} weather={}",
+            scene,
+            w.seed,
+            realms::realm(&w),
+            realms::conditions(&w, realms::weather(&w, &settings))
+        );
+    }
+    if let Some(scene) = value(&args, "--fixture-v027") {
+        gear::scene(&mut w, &mut settings, &scene);
+        println!("V027_FIELD {}", scene);
+    }
+    if let Some(name) = value(&args, "--fixture-v029") {
+        wilds::scene(&mut w, &mut slot, &mut settings, &name);
+    }
+    if let Some(name) = value(&args, "--fixture-v028") {
+        village::scene(&mut w, &mut slot, &mut settings, &name);
+    }
+    let work_demo = value(&args, "--fixture-workshop");
+    if let Some(name) = work_demo.as_deref() {
+        w = workshop::setup(name);
+        println!("WORKSHOP_CAPTURE {}", name);
+    }
+    if let Some(name) = value(&args, "--fixture-meadow") {
+        homestead::scene(&mut w, &mut slot, &mut settings, &name);
+    }
+    if let Some(n) = value(&args, "--fixture-road") {
+        crossroads::scene(&mut w, &mut slot, &mut settings, &n);
+    }
+    if let Some(n) = value(&args, "--fixture-highlands") {
+        crossroads::scene(&mut w, &mut slot, &mut settings, "map");
+        w.creative = false;
+        w.bag.hotbar = 0;
+        w.sync_bag();
+        if let Ok(i) = n.parse::<usize>() {
+            highlands::ride(&mut w, i)?;
+            w.player[4] = if i == 8 { 0.39 } else { 0.12 };
+        }
+        println!("HIGHLANDS_CAPTURE {}", n);
+    }
+    if let Some(n) = value(&args, "--fixture-gate") {
+        if data.join("world.bin").exists() {
+            return Err("gate fixture expects fresh sandbox".into());
+        }
+        slot = 0;
+        save = storage::slot_path(&data, slot);
+        w = gates::fixture(&data, &n)?;
+    }
+    let pet_scene = value(&args, "--fixture-pets");
+    if pet_scene.is_some() {
+        w = hatch::demo();
+    }
     let start_position = w.player;
     unsafe {
         if SDL_Init(0x20 | 0x200 | 0x1) != 0 {
@@ -816,16 +1015,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if dw <= 0 || dh <= 0 || dw > 4096 || dh > 4096 {
             return Err("invalid GL drawable size".into());
         }
-        let mut renderer = graphics::Renderer::new(&w, dw, dh, &data.join("bedrock.brpack"))?;
+        let mut renderer = graphics::Renderer::new(&w, dw, dh, &art.join("bedrock.brpack"))?;
         let sound = if args.iter().any(|s| s == "--mute") {
             Audio::silent()
         } else {
             Audio::open()
         };
         println!("GAME_READY drawable={}x{}", dw, dh);
+        let mut simulation = frontier::Clock::default();
         let mut last = Instant::now();
         let mut frame = 0u64;
-        let mut menu = if scenario || args.iter().any(|s| s == "--no-help") {
+        let mut menu = if start_title {
+            Menu::Title
+        } else if scenario || args.iter().any(|s| s == "--no-help") {
             Menu::None
         } else {
             Menu::Help
@@ -847,7 +1049,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Menu::None,
             };
         }
+        let mut route: Option<usize> = None;
         let mut cursor = 0usize;
+        let mut browser = workshop::Browser::default();
+        if pet_scene.as_deref() == Some("tag") {
+            menu = Menu::Catalog;
+            browser.begin_tag(0, &w.tags[0]);
+        }
+        if pet_scene.as_deref() == Some("eggs") {
+            menu = Menu::Catalog;
+            browser.update(menu, &w, &mut cursor);
+            browser.group = 6;
+            browser.invalidate();
+        }
         if let Some(name) = value(&args, "--fixture-v017-trade") {
             cursor = match name.as_str() {
                 "buy" => 1,
@@ -855,10 +1069,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 _ => 0,
             };
         }
+        if work_demo.as_deref() == Some("search") {
+            browser.update(menu, &w, &mut cursor);
+            browser.query = "MINT".into();
+            browser.invalidate();
+        }
         let mut shown_skin = usize::MAX;
         let mut trader = 0usize;
         let mut active_object = 0usize;
         let mut creature_tour = 0usize;
+        let mut front_axis = (0, 0);
+        let mut front_last = Instant::now();
         let mut old_camera_key = false;
         let mut emote: Option<(u8, f32)> = if args.iter().any(|a| a == "--fixture-v011-sit") {
             Some((3, 2.))
@@ -874,12 +1095,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         let mut old = [false; 15];
         let mut vy = 0.;
         let mut grounded = false;
+        let mut gates_state = gates::Transit::default();
+        let mut xbox_device = false;
+        let mut classic = std::fs::read_to_string(data.join("pad-layout.txt"))
+            .unwrap_or_default()
+            .trim()
+            == "classic";
+        let mut triggers = input::Triggers::default();
+        let mut flying = false;
+        let mut flight_slot = slot;
+        let mut jump_tap: Option<Instant> = None;
+        let mut old_camera_button = false;
         let mut step_distance = 0f32;
         let mut tour = 0usize;
         let mut combo = None;
         let mut saver = background_save::Saver::default();
         let mut fixture_save_gate: Option<std::sync::mpsc::Sender<()>> = None;
         let mut last_save = Instant::now();
+        let mut last_door: Option<Instant> = None;
         let mut last_input_sample = Instant::now();
         let mut fps_at = Instant::now();
         let mut fps_frames = 0;
@@ -904,6 +1137,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         loop {
             let frame_at = Instant::now();
             saver.poll(&mut w, &save)?;
+            if !w.dirty {
+                last_door = None;
+            }
             if STOP.load(Ordering::Relaxed) {
                 break;
             }
@@ -927,6 +1163,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         if mapping.apply_device_profile(&name, axes) {
                             println!("LEGACY_TRIMUI_LOOK_MAPPING_MIGRATED 2/3 -> 3/4; config file preserved")
                         }
+                        xbox_device = input::xbox_axes(&mapping, axes);
+                        println!(
+                            "V034_PAD trigger_axes={} classic={} LT=2 RT=5",
+                            xbox_device, classic
+                        );
                         println!("JOYSTICK_PROFILE name={} axes={} buttons={} hats={} raw_axes={:?} effective_look={}/{}",name,axes,SDL_JoystickNumButtons(session.joystick),SDL_JoystickNumHats(session.joystick),raw_axes(session.joystick),mapping.look_x,mapping.look_y)
                     }
                 }
@@ -935,6 +1176,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 session.joystick = ptr::null_mut()
             }
             let j = session.joystick;
+            if j.is_null() {
+                xbox_device = false;
+            }
+            let mut xbox = xbox_device && !classic;
             let mut mx = 0;
             let mut my = 0;
             let mouse = SDL_GetRelativeMouseState(&mut mx, &mut my);
@@ -989,7 +1234,27 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let emote_key = key(23);
             let emote_pressed = emote_key && !old_emote_key;
             old_emote_key = emote_key;
-            if menu == Menu::None && (hat_pressed != 0 || emote_pressed) {
+            let free_play = menu == Menu::None && w.sleep.is_none();
+            let mut pad_camera = false;
+            if xbox && free_play {
+                if hat == 4 && hat_pressed == 4 && w.bag.enabled && w.bag.cursor.count == 0 {
+                    match w.drop_inventory_slot(w.bag.hotbar as usize, true) {
+                        Ok(()) => {
+                            sound.play(Sound::Place);
+                            notify(&mut toast, &mut toast_at, "DROPPED ONE")
+                        }
+                        Err(e) => notify(&mut toast, &mut toast_at, e),
+                    }
+                }
+                pad_camera = hat == 1 && hat_pressed == 1;
+            }
+            if menu == Menu::None
+                && ((if xbox {
+                    hat == 8 && hat_pressed == 8
+                } else {
+                    hat_pressed != 0
+                }) || emote_pressed)
+            {
                 menu = Menu::Emotes;
                 cursor = input::emote_from_hat(hat).unwrap_or(0);
                 nav_last = Instant::now();
@@ -1011,6 +1276,44 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 hat & 2 != 0 || key(79),
                 key(6),
             ];
+            let mut sneaking = false;
+            let pad_play = xbox && menu == Menu::None && free_play;
+            let lt_rt = triggers.read(
+                pad_play,
+                if pad_play {
+                    [axis(j, 2), axis(j, 5)]
+                } else {
+                    [-1., -1.]
+                },
+            );
+            if pad_play {
+                sneaking = input::play_keys(&mut keys, lt_rt, mouse, key(27), key(42));
+                if hat == 2 && hat_pressed == 2 {
+                    keys[3] = true;
+                }
+            }
+            if let Some(n) = value(&args, "--fixture-v027") {
+                if n == "aim" {
+                    keys[1] = true;
+                }
+                if n == "guard" || n == "gate" {
+                    keys[2] = true;
+                }
+                if n == "equip" {
+                    keys[3] = frame == 0;
+                }
+                if n == "repair" {
+                    keys[7] = frame == 0;
+                }
+            }
+            if let Some(n) = value(&args, "--fixture-v025") {
+                keys[2] = frame == 0 && matches!(n.as_str(), "trail" | "peel");
+                keys[1] = n.starts_with("dig");
+                if n == "repairdone" {
+                    cursor = 9;
+                    keys[7] = frame == 0;
+                }
+            }
             if let Some(name) = value(&args, "--fixture-v019-life") {
                 if matches!(
                     name.as_str(),
@@ -1146,6 +1449,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 keys[7] = frame == 4;
                 keys[2] = matches!(frame, 5 | 8);
             }
+            if args.iter().any(|a| a == "--fixture-atlas") {
+                keys[2] = frame == 1;
+                keys[1] = frame == 3;
+                if frame == 3 {
+                    cursor = 8;
+                }
+            }
+            if args.iter().any(|a| a == "--fixture-travel") {
+                keys[0] = frame == 1;
+            }
             if scenario {
                 keys[0] = frame == 1;
                 keys[1] = (16..=44).contains(&frame);
@@ -1220,7 +1533,26 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     keys[7] = frame == 0 || frame == 2;
                 }
             }
-            let edge = std::array::from_fn::<bool, 15, _>(|i| keys[i] && !old[i]);
+            if frame == 0 {
+                if let Some(name) = work_demo.as_deref() {
+                    keys[match name {
+                        "keyboard" | "sort" => 3,
+                        "deposit" | "ready" => 6,
+                        "copy" => 4,
+                        "batch" => 7,
+                        _ => 0,
+                    }] = true;
+                }
+            }
+            if let Some(name) = lobby_demo.as_deref() {
+                keys.fill(false);
+                if let Some(&k) = lobby::events(name).get(frame as usize) {
+                    if k < 15 {
+                        keys[k] = true
+                    }
+                }
+            }
+            let mut edge = std::array::from_fn::<bool, 15, _>(|i| keys[i] && !old[i]);
             old = keys;
             if keys[4] && keys[5] {
                 let since = combo.get_or_insert(Instant::now());
@@ -1230,7 +1562,126 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 combo = None
             }
-            let camera_key = key(62);
+            if menu == Menu::Title {
+                if front.page == lobby::Page::Loading {
+                    match front.play(&data) {
+                        Ok((target, next)) => {
+                            slot = target;
+                            save = storage::slot_path(&data, slot);
+                            w = next;
+                            gates_state = gates::Transit::default();
+                            renderer.set_skin(&skins.entries[skins.selected].1);
+                            shown_skin = skins.selected;
+                            renderer.rebuild_scene(&w)?;
+                            route = None;
+                            hit_flash = None;
+                            emote = None;
+                            held_override = 0;
+                            step_distance = 0.;
+                            vy = 0.;
+                            grounded = false;
+                            mine_target = None;
+                            mine_progress = 0.;
+                            place_wait = 0.;
+                            attack_wait = 0.;
+                            simulation.reset();
+                            last = Instant::now();
+                            last_save = Instant::now();
+                            menu = Menu::None;
+                            cursor = 0;
+                            toast.clear();
+                            println!(
+                                "LOBBY_PLAY slot={} creative={} seed={} skin={}",
+                                slot, w.creative, w.seed, skins.selected
+                            );
+                        }
+                        Err(e) => {
+                            println!("LOBBY_OPEN_FAILED {}", e);
+                            front = lobby::Lobby::new(&data, skins.selected);
+                            front.error = "OPEN FAILED - CHECK LOGS";
+                            sound.play(Sound::Denied)
+                        }
+                    }
+                } else {
+                    let dy = (keys[11] || axis(j, mapping.move_y) > 0.60) as i32
+                        - (keys[10] || axis(j, mapping.move_y) < -0.60) as i32;
+                    let dx = (keys[13] || axis(j, mapping.move_x) > 0.60) as i32
+                        - (keys[12] || axis(j, mapping.move_x) < -0.60) as i32;
+                    if (dy, dx) != (0, 0)
+                        && ((dy, dx) != front_axis
+                            || front_last.elapsed() >= Duration::from_millis(190))
+                    {
+                        if front.page == lobby::Page::Skins {
+                            front.skin = (front.skin as i32 + dy + dx)
+                                .rem_euclid(skins.entries.len() as i32)
+                                as usize;
+                        } else {
+                            front.move_by(dy, dx);
+                        }
+                        sound.play(Sound::Click);
+                        front_last = Instant::now();
+                    }
+                    front_axis = (dy, dx);
+                    if front.page == lobby::Page::Setup && front.row == 3 && front.style == 0 {
+                        if edge[6] {
+                            front.power = (front.power + 1) % 6
+                        }
+                        if edge[7] {
+                            front.power = (front.power + 5) % 6
+                        }
+                    }
+                    if edge[2] {
+                        front.back(skins.selected);
+                        sound.play(Sound::Click)
+                    }
+                    if edge[0] {
+                        if front.confirm(&mut skins, &data) {
+                            break;
+                        }
+                        sound.play(Sound::Click)
+                    }
+                    if edge[9] {
+                        break;
+                    }
+                }
+                edge.fill(false);
+                keys.fill(false);
+            }
+            let layout_toggle = xbox_device
+                && matches!(menu, Menu::None | Menu::Help)
+                && keys[4]
+                && keys[6]
+                && (edge[4] || edge[6]);
+            if layout_toggle {
+                let tmp = data.join("pad-layout.tmp");
+                let layout = if classic { "xbox" } else { "classic" };
+                if std::fs::write(&tmp, layout)
+                    .and_then(|_| std::fs::rename(tmp, data.join("pad-layout.txt")))
+                    .is_ok()
+                {
+                    classic = !classic;
+                    xbox = !classic;
+                    notify(
+                        &mut toast,
+                        &mut toast_at,
+                        if xbox {
+                            "XBOX  LT USE  RT MINE"
+                        } else {
+                            "CLASSIC  B USE  X MINE"
+                        },
+                    );
+                } else {
+                    notify(&mut toast, &mut toast_at, "LAYOUT NOT SAVED");
+                }
+                menu = Menu::None;
+                edge.fill(false);
+                keys.fill(false);
+                sneaking = false;
+                triggers = input::Triggers::default();
+            }
+            let camera_button = xbox && button(j, 10);
+            let camera_key = key(62) || pad_camera || (camera_button && !old_camera_button);
+            old_camera_button = camera_button;
             if (camera_key && !old_camera_key || edge[7] && keys[4])
                 && matches!(menu, Menu::None | Menu::Help | Menu::Sleep)
             {
@@ -1243,7 +1694,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 println!("CAMERA_MODE_CHANGED {}", settings.camera_mode());
             }
             old_camera_key = camera_key;
-            if edge[4] && !keys[7] {
+            if edge[4]
+                && !keys[7]
+                && menu == Menu::Inventory
+                && w.bag.enabled
+                && w.creative
+                && !keys[5]
+            {
+                match w.duplicate_stack(cursor) {
+                    Ok(()) => sound.play(Sound::Click),
+                    Err(e) => notify(&mut toast, &mut toast_at, e),
+                }
+            } else if edge[4] && !keys[7] {
                 menu = if menu == Menu::Help {
                     Menu::None
                 } else {
@@ -1261,12 +1723,56 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 cursor = 0;
                 sound.play(Sound::Click)
             }
+            browser.update(menu, &w, &mut cursor);
+            if matches!(menu, Menu::Catalog | Menu::Craft) {
+                let changed = browser.input(&edge, &mut cursor);
+                if let Some(i) = browser.tag.filter(|_| !browser.typing) {
+                    if edge[3] {
+                        let msg = hatch::name(&mut w, i, &browser.query).unwrap_or_else(|e| e);
+                        notify(&mut toast, &mut toast_at, msg);
+                    }
+                    menu = Menu::None;
+                    cursor = 0;
+                    browser = Default::default();
+                }
+                if changed {
+                    if edge[0..8].iter().any(|k| *k) {
+                        sound.play(Sound::Click);
+                    }
+                    edge[..8].fill(false);
+                    edge[14] = false;
+                }
+                browser.update(menu, &w, &mut cursor);
+            } else if menu == Menu::Chest && w.containers.enabled && (edge[3] || edge[6]) {
+                let deposit = edge[6];
+                match w.chest_tidy(active_object, deposit) {
+                    Ok(n) => {
+                        notify(
+                            &mut toast,
+                            &mut toast_at,
+                            &if deposit {
+                                format!("STORED {} ITEMS", n)
+                            } else {
+                                "CHEST SORTED".into()
+                            },
+                        );
+                        sound.play(Sound::Click);
+                    }
+                    Err(e) => notify(&mut toast, &mut toast_at, e),
+                }
+                edge[..8].fill(false);
+            }
             if edge[3] && menu == Menu::CraftGrid {
                 menu = Menu::Inventory;
                 cursor = 0;
             } else if edge[3] {
                 if menu == Menu::Inventory && w.bag.enabled {
-                    match w.inventory_action(cursor, 5) {
+                    let res = if cursor >= 36 || gear::slot(w.bag.slots[cursor].id).is_some() {
+                        w.equip(cursor)
+                    } else {
+                        w.inventory_action(cursor, 5)
+                    };
+                    match res {
                         Ok(()) => sound.play(Sound::Click),
                         Err(e) => notify(&mut toast, &mut toast_at, e),
                     }
@@ -1285,7 +1791,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             if edge[14] {
-                menu = Menu::Craft;
+                menu = if pad_play && w.creative {
+                    Menu::Catalog
+                } else {
+                    Menu::Craft
+                };
                 cursor = 0;
                 sound.play(Sound::Click)
             }
@@ -1301,10 +1811,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 notify(&mut toast, &mut toast_at, "SAVED");
                 println!("MANUAL_SAVE_OK")
             }
+            let elapsed = last.elapsed().as_secs_f32();
             let dt = if frames.is_some() {
                 1. / 30.
             } else {
-                last.elapsed().as_secs_f32().min(0.05)
+                elapsed.min(0.05)
             };
             last = Instant::now();
             hand_animation.tick(
@@ -1314,6 +1825,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             );
 
             if menu != Menu::None {
+                simulation.reset();
+                w.gear.reset_action();
                 eating.cancel();
                 if menu == Menu::Emotes {
                     if let Some(i) = input::emote_from_hat(hat) {
@@ -1342,12 +1855,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     let len = match menu {
                         Menu::Inventory => {
                             if w.bag.enabled {
-                                36
+                                41
                             } else {
                                 24
                             }
                         }
-                        Menu::Catalog => bag::CATALOG.len(),
+                        Menu::Catalog => browser.rows.len().max(1),
                         Menu::Chest => {
                             if w.containers.enabled {
                                 w.container_slots(active_object).map_or(27, |s| s.len()) + 36
@@ -1362,14 +1875,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 3
                             }
                         }
-                        Menu::Craft => content::CRAFT_BOOK.len(),
+                        Menu::Craft => browser.rows.len().max(1),
                         Menu::CraftGrid => 46,
-                        Menu::Pause => 8,
+                        Menu::Pause => 9,
                         Menu::Settings => 8,
                         Menu::Skins => skins.entries.len(),
                         Menu::Trade => 3,
                         Menu::Emotes => 4,
-                        Menu::Worlds => 3,
+                        Menu::Worlds => 11,
+                        Menu::Atlas => highlands::STOPS.len(),
                         _ => 1,
                     };
                     let stride = if w.containers.enabled && menu == Menu::Chest {
@@ -1389,8 +1903,31 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     } else {
                         1
                     };
-                    cursor = if menu == Menu::CraftGrid {
-                        crafting_grid::navigate(cursor, w.grid_width(), side, nav)
+                    cursor = if browser.typing {
+                        browser.navigate(side, nav);
+                        cursor
+                    } else if matches!(menu, Menu::Inventory | Menu::CraftGrid) && w.bag.enabled {
+                        let origin = if menu == Menu::Inventory {
+                            cursor
+                        } else if cursor < 10 {
+                            41 + cursor
+                        } else {
+                            cursor - 10
+                        };
+                        let j = layout::nav(origin, w.grid_width(), side, nav);
+                        if j >= 41 {
+                            menu = Menu::CraftGrid;
+                            j - 41
+                        } else if j >= 36 || menu == Menu::Inventory {
+                            menu = Menu::Inventory;
+                            j
+                        } else {
+                            j + 10
+                        }
+                    } else if menu == Menu::Chest && w.containers.enabled {
+                        layout::chest(cursor, len - 36, side, nav)
+                    } else if menu == Menu::Craft {
+                        (cursor as i32 + nav * 5 + side).clamp(0, len as i32 - 1) as usize
                     } else {
                         (cursor as i32 + nav * stride + side).clamp(0, len as i32 - 1) as usize
                     };
@@ -1403,7 +1940,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         toast.clear();
                         menu = Menu::None;
                     }
-                    if menu == Menu::Inventory {
+                    if matches!(menu, Menu::Inventory | Menu::CraftGrid) {
                         w.close_inventory();
                     }
                     if menu == Menu::Skins {
@@ -1421,6 +1958,58 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         menu = Menu::None
                     }
                     sound.play(Sound::Click)
+                } else if menu == Menu::Atlas && (edge[0] || edge[1]) {
+                    if edge[0] {
+                        route = if route == Some(cursor) {
+                            None
+                        } else {
+                            Some(cursor)
+                        };
+                        notify(
+                            &mut toast,
+                            &mut toast_at,
+                            if route.is_none() {
+                                "ROUTE CLEARED"
+                            } else {
+                                "FOLLOW THE GOLD MARKER"
+                            },
+                        );
+                        sound.play(Sound::Click);
+                        menu = Menu::None;
+                    } else {
+                        match highlands::ride(&mut w, cursor) {
+                            Ok(name) => {
+                                vy = 0.;
+                                grounded = true;
+                                hit_flash = None;
+                                route = None;
+                                simulation.reset();
+                                renderer.rebuild_scene(&w)?;
+                                menu = Menu::None;
+                                sound.play(Sound::Craft);
+                                notify(&mut toast, &mut toast_at, name);
+                            }
+                            Err(err) => {
+                                sound.play(Sound::Denied);
+                                notify(&mut toast, &mut toast_at, err);
+                            }
+                        }
+                    }
+                } else if menu == Menu::Craft && edge[7] && w.bag.enabled {
+                    if let Some(&index) = browser.rows.get(cursor) {
+                        match w.craft_batch(index, 16) {
+                            Ok(n) => {
+                                notify(
+                                    &mut toast,
+                                    &mut toast_at,
+                                    &format!("{} X{} BATCHES", content::RECIPES[index].name, n),
+                                );
+                                sound.play(Sound::Craft);
+                                browser.invalidate();
+                            }
+                            Err(e) => notify(&mut toast, &mut toast_at, e),
+                        }
+                    }
                 } else if menu == Menu::CraftGrid && edge[6] {
                     menu = Menu::Craft;
                     cursor = 0;
@@ -1438,6 +2027,34 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 } else if menu == Menu::Catalog && (edge[6] || edge[7]) {
                     w.rotate_hotbar(if edge[7] { 1 } else { -1 });
+                } else if menu == Menu::Inventory
+                    && w.bag.enabled
+                    && (edge[7]
+                        && !keys[6]
+                        && w.bag.cursor.count == 0
+                        && (cursor >= 36 || (141..=154).contains(&w.bag.slots[cursor].id))
+                        || cursor >= 36 && (edge[0] || edge[1]))
+                {
+                    let repair = edge[7];
+                    match if repair {
+                        w.mend(cursor)
+                    } else {
+                        w.equip(cursor)
+                    } {
+                        Ok(()) => {
+                            sound.play(Sound::Craft);
+                            notify(
+                                &mut toast,
+                                &mut toast_at,
+                                if repair {
+                                    "REPAIRED - 5 XP"
+                                } else {
+                                    "GEAR REMOVED"
+                                },
+                            );
+                        }
+                        Err(e) => notify(&mut toast, &mut toast_at, e),
+                    }
                 } else if w.life.enabled && menu == Menu::Inventory && keys[6] && edge[1] {
                     match w.drop_inventory_slot(cursor, false) {
                         Ok(()) => {
@@ -1551,7 +2168,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     sound.play(Sound::Click)
                 } else if edge[0] {
                     match menu {
-                        Menu::Catalog => match w.catalog_give(cursor) {
+                        Menu::Catalog => match browser
+                            .rows
+                            .get(cursor)
+                            .ok_or("NO MATCH")
+                            .and_then(|&i| w.catalog_give(i))
+                        {
                             Ok(()) => sound.play(Sound::Click),
                             Err(e) => notify(&mut toast, &mut toast_at, e),
                         },
@@ -1567,21 +2189,44 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 sound.play(Sound::Denied)
                             }
                         }
-                        Menu::Craft => match w.craft(content::CRAFT_BOOK[cursor]) {
-                            Ok(name) => {
-                                notify(&mut toast, &mut toast_at, &format!("CRAFTED {name}"));
-                                sound.play(Sound::Craft);
-                                println!(
-                                    "CRAFT_OK recipe={} inventory={:?} tools={:?}",
-                                    cursor, w.inventory, w.tools
-                                )
+                        Menu::Craft => {
+                            match browser.rows.get(cursor).ok_or("NO RECIPE").and_then(|&i| {
+                                if w.bag.enabled {
+                                    w.craft_batch(i, 1).map(|_| content::RECIPES[i].name)
+                                } else {
+                                    w.craft(i)
+                                }
+                            }) {
+                                Ok(name) => {
+                                    notify(&mut toast, &mut toast_at, &format!("CRAFTED {name}"));
+                                    sound.play(Sound::Craft);
+                                    println!(
+                                        "CRAFT_OK recipe={} inventory={:?} tools={:?}",
+                                        cursor, w.inventory, w.tools
+                                    )
+                                }
+                                Err(msg) => {
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    sound.play(Sound::Denied)
+                                }
                             }
-                            Err(msg) => {
-                                notify(&mut toast, &mut toast_at, msg);
-                                sound.play(Sound::Denied)
-                            }
-                        },
+                        }
                         Menu::Pause => match cursor {
+                            8 => {
+                                saver.save_sync(&mut w, &save)?;
+                                lobby::remember(&data, slot);
+                                front = lobby::Lobby::new(&data, skins.selected);
+                                front_axis = (0, 0);
+                                menu = Menu::Title;
+                                cursor = 0;
+                                toast.clear();
+                                route = None;
+                                w = World::blank(4040);
+                                renderer.rebuild_scene(&w)?;
+                                flying = false;
+                                jump_tap = None;
+                                println!("LOBBY_RETURN");
+                            }
                             0 => menu = Menu::None,
                             1 => {
                                 saver.save_sync(&mut w, &save)?;
@@ -1608,9 +2253,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 notify(&mut toast, &mut toast_at, "RETURNED HOME");
                                 sound.play(Sound::Craft)
                             }
+                            4 if (24..27).contains(&slot) => {
+                                menu = Menu::Atlas;
+                                cursor = highlands::near(&w).unwrap_or(0);
+                            }
+                            4 if slot >= 27 => {
+                                notify(&mut toast, &mut toast_at, &rift::hint(&w));
+                                menu = Menu::None;
+                            }
                             4 => {
                                 menu = Menu::Worlds;
-                                cursor = slot as usize
+                                cursor = realms::cursor(slot)
                             }
                             7 => {
                                 settings.cycle_camera();
@@ -1650,9 +2303,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             sound.play(Sound::Click);
                         }
                         Menu::Skins => {
-                            skins.select(cursor, &data)?;
-                            notify(&mut toast, &mut toast_at, "SKIN APPLIED");
-                            println!("SKIN_SELECTED {}", skins.entries[cursor].0);
+                            if skins.entries[cursor].0 == "No skin" {
+                                notify(&mut toast, &mut toast_at, "MISSING SKIN FILES");
+                            } else {
+                                skins.select(cursor, &data)?;
+                                notify(&mut toast, &mut toast_at, "SKIN APPLIED");
+                                println!("SKIN_SELECTED {}", skins.entries[cursor].0);
+                            }
                             sound.play(Sound::Click);
                         }
                         Menu::Trade => {
@@ -1720,7 +2377,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             sound.play(Sound::Click);
                         }
                         Menu::Worlds => {
-                            let target = cursor as u8;
+                            let Some(target) = realms::target(slot, cursor) else {
+                                notify(&mut toast, &mut toast_at, "RETURN TO YOUR SURFACE FIRST");
+                                sound.play(Sound::Denied);
+                                continue;
+                            };
                             if target != slot {
                                 let target_path = storage::slot_path(&data, target);
                                 let refresh_spawn = std::fs::File::open(&target_path)
@@ -1733,12 +2394,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 saver.finish(&mut w, &save)?;
                                 match storage::switch(&data, slot, &mut w, target) {
                                     Ok(next) => {
+                                        if target % 3 != slot % 3 {
+                                            addons::select(target);
+                                            shown_skin = usize::MAX;
+                                        }
                                         renderer.rebuild_scene(&next)?;
                                         w = next;
                                         if modern {
                                             w.enable_slots();
                                         }
-                                        if !args.iter().any(|a| a.starts_with("--fixture")) {
+                                        if journey
+                                            || !args.iter().any(|a| a.starts_with("--fixture"))
+                                        {
                                             w.enable_containers()?;
                                             w.enable_economy();
                                             let old_policy = !w.life.enabled;
@@ -1747,7 +2414,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                                 w.prepare_hostile_spawns();
                                             }
                                         }
+                                        hit_flash = None;
+                                        held_override = 0;
+                                        simulation.reset();
                                         slot = target;
+                                        gates_state = gates::Transit::default();
+                                        route = None;
                                         save = storage::slot_path(&data, slot);
                                         vy = 0.;
                                         mine_target = None;
@@ -1755,7 +2427,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                         notify(
                                             &mut toast,
                                             &mut toast_at,
-                                            &format!("WORLD {} LOADED", slot + 1),
+                                            &if slot < 3 {
+                                                format!("WORLD {} LOADED", slot + 1)
+                                            } else {
+                                                format!(
+                                                    "{} LOADED",
+                                                    realms::NAMES[(slot / 3) as usize]
+                                                )
+                                            },
                                         );
                                         sound.play(Sound::Craft)
                                     }
@@ -1777,43 +2456,151 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
             } else {
-                if !args.iter().any(|s| s == "--fixture-v024-freeze-foliage") {
-                    for chunk in w.tick_foliage(dt) {
-                        renderer.edited(&w, chunk[0] * 16 + 8, chunk[1] * 16 + 8);
+                if let Some(k) = gates_state.tick(&w, dt) {
+                    saver.finish(&mut w, &save)?;
+                    let crossing = rift::route(&data, slot, &w, k)
+                        .and_then(|t| storage::switch(&data, slot, &mut w, t).map(|n| (t, n)));
+                    match crossing {
+                        Ok((t, next)) => {
+                            println!(
+                                "GATE_CROSS old={} target={} name={}",
+                                slot,
+                                t,
+                                gates::name(gates::kind(next.seed))
+                            );
+                            w = next;
+                            slot = t;
+                            save = storage::slot_path(&data, t);
+                            renderer.rebuild_scene(&w)?;
+                            route = None;
+                            hit_flash = None;
+                            emote = None;
+                            held_override = 0;
+                            vy = 0.;
+                            grounded = false;
+                            step_distance = 0.;
+                            flying = false;
+                            jump_tap = None;
+                            eating.cancel();
+                            mine_target = None;
+                            mine_progress = 0.;
+                            place_wait = 0.;
+                            simulation.reset();
+                            gates_state = gates::Transit {
+                                lock: true,
+                                ..Default::default()
+                            };
+                            notify(&mut toast, &mut toast_at, gates::name(gates::kind(w.seed)));
+                            sound.play(Sound::Chirp);
+                            last = Instant::now();
+                            old = keys;
+                        }
+                        Err(e) => {
+                            println!("GATE_CANCELLED {}", e);
+                            notify(&mut toast, &mut toast_at, "GATE BLOCKED - CHECK LOGS");
+                            sound.play(Sound::Denied);
+                        }
                     }
                 }
+                if gates_state.seconds > 0. && gates_state.seconds < 0.08 {
+                    notify(&mut toast, &mut toast_at, "GATE CHARGING - STAND STILL");
+                }
+                if slot >= 27 {
+                    let [x, y, z, _, _] = w.player;
+                    if gates::kind(w.seed) == 2 && y < 2. && !w.creative {
+                        w.return_home();
+                        vy = 0.;
+                        notify(&mut toast, &mut toast_at, "VOID RESCUE");
+                    } else if w.get(x as i32, y as i32, z as i32) == 121 && !w.creative {
+                        gates_state.heat -= dt;
+                        if gates_state.heat <= 0. {
+                            gates_state.heat = 0.6;
+                            w.health = w.health.saturating_sub(3);
+                            sound.play(Sound::Hurt);
+                            if w.health == 0 {
+                                w.return_home();
+                                vy = 0.;
+                            }
+                            w.dirty = true;
+                        }
+                    }
+                }
+                let can_guard = w.gear.worn[4].id == gear::SHIELD
+                    && (w.bag.active().count == 0
+                        || tools::active(&w).is_some_and(|t| t.kind == tools::Kind::Sword));
+                w.gear.guard = can_guard && keys[2] && !keys[1] && !w.creative;
+                for _ in 0..simulation.advance(if frames.is_some() { dt } else { elapsed }) {
+                    let dt = 0.05;
+                    if !args.iter().any(|s| s == "--fixture-v024-freeze-foliage") {
+                        for chunk in w.tick_foliage(dt) {
+                            renderer.edited(&w, chunk[0] * 16 + 8, chunk[1] * 16 + 8);
+                        }
+                    }
 
-                for chunk in w.tick_farming(dt) {
-                    renderer.invalidate(chunk[0], chunk[1]);
+                    for chunk in w.tick_farming(dt) {
+                        renderer.invalidate(chunk[0], chunk[1]);
+                    }
+                    let (picked, _) = w.tick_loose_items(dt);
+                    if picked > 0 {
+                        sound.play(Sound::Click);
+                        notify(&mut toast, &mut toast_at, "ITEM PICKED UP");
+                    }
+                    for c in w.tick_fluids(dt) {
+                        renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                    }
+                    if w.tick_breath(dt) {
+                        sound.play(Sound::Denied);
+                    }
+                    if w.tick_hunger(dt) {
+                        sound.play(Sound::Hurt);
+                    }
+                    w.raining = realms::weather(&w, &settings) > 0 && realms::realm(&w) == 0;
+                    w.tick(dt);
+                    if let Some(msg) = wing::tick(&mut w, dt) {
+                        if msg == "RESPAWN" {
+                            vy = 0.;
+                            flying = false;
+                        }
+                        sound.play(if msg.starts_with("HIT") {
+                            Sound::Hurt
+                        } else {
+                            Sound::Low
+                        });
+                        notify(&mut toast, &mut toast_at, msg);
+                    }
+                    let before = w.wing.hp;
+                    if let Some(i) = w.tick_shots(dt) {
+                        hit_flash = Some((i, 0.24));
+                        sound.play(Sound::Hit);
+                    }
+                    if before != w.wing.hp {
+                        sound.play(if w.wing.hp == 0 {
+                            Sound::Craft
+                        } else {
+                            Sound::Hit
+                        });
+                        notify(
+                            &mut toast,
+                            &mut toast_at,
+                            if w.wing.hp == 0 {
+                                "EMBERWING DOWN   +120 XP"
+                            } else {
+                                "ARROW HIT"
+                            },
+                        );
+                    }
+                    if !args.iter().any(|a| {
+                        a == "--fixture-v011-animal" || a == "--fixture-v015-freeze-actors"
+                    }) && w.tick_actors(dt)
+                    {
+                        sound.play(Sound::Hurt);
+                        notify(
+                            &mut toast,
+                            &mut toast_at,
+                            "CREATURE ATTACK - USE HERBAL HEAL",
+                        )
+                    };
                 }
-                let (picked, _) = w.tick_loose_items(dt);
-                if picked > 0 {
-                    sound.play(Sound::Click);
-                    notify(&mut toast, &mut toast_at, "ITEM PICKED UP");
-                }
-                for c in w.tick_fluids(dt) {
-                    renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
-                }
-                if w.tick_breath(dt) {
-                    sound.play(Sound::Denied);
-                }
-                if w.tick_hunger(dt) {
-                    sound.play(Sound::Hurt);
-                }
-                w.raining = settings.rain;
-                w.tick(dt);
-                if !args
-                    .iter()
-                    .any(|a| a == "--fixture-v011-animal" || a == "--fixture-v015-freeze-actors")
-                    && w.tick_actors(dt)
-                {
-                    sound.play(Sound::Hurt);
-                    notify(
-                        &mut toast,
-                        &mut toast_at,
-                        "CREATURE ATTACK - USE HERBAL HEAL",
-                    )
-                };
                 for c in std::mem::take(&mut w.visual_edits) {
                     renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
                 }
@@ -1838,7 +2625,26 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let norm = (forward * forward + strafe * strafe).sqrt().max(1.);
                 forward /= norm;
                 strafe /= norm;
-                if grounded && edge[0] {
+                if !xbox || !w.creative || slot != flight_slot {
+                    flying = false;
+                    jump_tap = None;
+                }
+                flight_slot = slot;
+                if xbox && w.creative && edge[0] {
+                    if jump_tap.is_some_and(|t| t.elapsed() < Duration::from_millis(340)) {
+                        flying = !flying;
+                        jump_tap = None;
+                        vy = 0.;
+                        notify(
+                            &mut toast,
+                            &mut toast_at,
+                            if flying { "FLIGHT ON" } else { "FLIGHT OFF" },
+                        );
+                    } else {
+                        jump_tap = Some(Instant::now());
+                    }
+                }
+                if !flying && grounded && edge[0] {
                     w.exhaustion(if keys[6] && keys[7] { 0.2 } else { 0.05 });
                     vy = 5.8;
                     grounded = false;
@@ -1846,7 +2652,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 let in_water = w.water_at([w.player[0], w.player[1] + 0.6, w.player[2]])
                     || w.water_at([w.player[0], w.player[1] + 0.05, w.player[2]]);
-                vy = if in_water {
+                vy = if flying {
+                    grounded = false;
+                    if keys[0] && w.player[1] < world::Y as f32 + 12. {
+                        5.
+                    } else if sneaking {
+                        -5.
+                    } else {
+                        0.
+                    }
+                } else if in_water && sneaking {
+                    -3.
+                } else if in_water {
                     if keys[0] {
                         2.5
                     } else {
@@ -1856,10 +2673,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     (vy - 15. * dt).max(-20.)
                 };
                 let yaw = w.player[3];
-                let sprinting = ((keys[6] && keys[7]) || key(225))
+                let sprinting = !sneaking
+                    && ((keys[6] && keys[7]) || key(225) || (xbox && button(j, 9)))
                     && (w.creative || w.hunger.food > 6)
                     && eating.elapsed == 0.;
-                let speed = if sprinting { 6.0 } else { 3.8 };
+                let speed = if sneaking && !flying {
+                    1.25
+                } else if w.gear.guard || w.gear.charge > 0. {
+                    1.45
+                } else if sprinting {
+                    6.0
+                } else {
+                    3.8
+                };
                 let speed = if in_water { speed * 0.55 } else { speed };
                 let speed = if eating.elapsed > 0. {
                     speed * 0.2
@@ -1876,6 +2702,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     let before = w.player[axis];
                     let mut next = [w.player[0], w.player[1], w.player[2]];
                     next[axis] += movement[axis];
+                    if axis != 1
+                        && sneaking
+                        && grounded
+                        && !flying
+                        && !in_water
+                        && !w.blocked([next[0], next[1] - 0.55, next[2]])
+                    {
+                        continue;
+                    }
                     let actor_blocked = axis != 1 && w.actor_blocks_player(next);
                     w.player[axis] = next[axis];
                     if actor_blocked || w.blocked(next) {
@@ -1957,6 +2792,53 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let eye = [w.player[0], w.player[1] + 1.62, w.player[2]];
                 let aim = world::direction(w.player[3], w.player[4]);
                 let creature = w.actor_target(eye, aim, 3.2);
+                if edge[2] && w.bag.enabled && matches!(w.bag.active().id, 225..=229) {
+                    let id = w.bag.active().id;
+                    if !w.creative {
+                        notify(&mut toast, &mut toast_at, "CREATIVE ONLY");
+                    } else if id == 229 {
+                        if let Some(i) = creature {
+                            browser.begin_tag(i, &w.tags[i]);
+                            menu = Menu::Catalog;
+                            cursor = 0;
+                            sound.play(Sound::Click);
+                        } else {
+                            notify(&mut toast, &mut toast_at, "AIM AT A CREATURE");
+                        }
+                    } else {
+                        let cell = w.ray(eye, aim).map(|h| h.1);
+                        match hatch::spawn(&mut w, id, cell, creature) {
+                            Ok(msg) => {
+                                hand_animation.request(hand_animation::Action::Use);
+                                sound.play(Sound::Chirp);
+                                notify(&mut toast, &mut toast_at, msg);
+                            }
+                            Err(e) => {
+                                sound.play(Sound::Denied);
+                                notify(&mut toast, &mut toast_at, e);
+                            }
+                        }
+                    }
+                    old = keys;
+                    continue;
+                }
+                let animal = creature.filter(|&i| w.herd_action(i));
+                if edge[2] {
+                    if let Some(i) = animal {
+                        match w.tend(i) {
+                            Ok(msg) => {
+                                sound.play(if w.actors[i].kind == 9 {
+                                    Sound::Low
+                                } else {
+                                    Sound::Chirp
+                                });
+                                hand_animation.request(hand_animation::Action::Use);
+                                notify(&mut toast, &mut toast_at, msg);
+                            }
+                            Err(e) => notify(&mut toast, &mut toast_at, e),
+                        }
+                    }
+                }
                 if edge[2] {
                     if let Some(i) = creature {
                         if w.actors[i].kind == 2 {
@@ -1968,7 +2850,38 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     }
                 }
-                if keys[1] && creature.is_some() && attack_wait <= 0. {
+                let aiming = w.bag.enabled && w.bag.active().id == gear::BOW;
+                if edge[6] || edge[7] {
+                    w.gear.charge = 0.;
+                }
+                match w.bow(keys[1], dt) {
+                    Ok(true) => {
+                        sound.play(Sound::Hit);
+                        hand_animation.request(hand_animation::Action::Attack);
+                    }
+                    Err(e) => {
+                        notify(&mut toast, &mut toast_at, e);
+                        sound.play(Sound::Denied);
+                    }
+                    _ => {}
+                }
+                let dragon = if !aiming && keys[1] && creature.is_none() {
+                    wing::sight(&w, eye, aim)
+                } else {
+                    0
+                };
+                if dragon > 0 && attack_wait <= 0. {
+                    attack_wait = 0.4;
+                    hand_animation.request(hand_animation::Action::Attack);
+                    let msg = wing::strike(&mut w, dragon, None);
+                    notify(&mut toast, &mut toast_at, msg);
+                    sound.play(if w.wing.hp == 0 {
+                        Sound::Craft
+                    } else {
+                        Sound::Hit
+                    });
+                }
+                if !aiming && keys[1] && creature.is_some() && attack_wait <= 0. {
                     attack_wait = 0.4;
                     hand_animation.request(hand_animation::Action::Attack);
                     match w.strike(creature.unwrap()) {
@@ -1984,23 +2897,62 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     }
                 }
-                let hit = if creature.is_some() {
+                let hit = if dragon > 0 || creature.is_some() {
                     None
                 } else {
                     w.ray(eye, aim)
                 };
-                let interactive = hit.is_some_and(|(p, _)| {
-                    w.farm_can_use(p)
-                        || matches!(w.get(p[0], p[1], p[2]), 9 | 47..=49)
-                        || w.object_at(p)
-                            .is_some_and(|i| matches!(w.objects[i].kind, 16..=19))
-                });
+                if slot < 30 && edge[2] && w.bag.enabled {
+                    if let Some(msg) =
+                        gates::use_on(&mut w, hit.map(|h| h.0), &mut gates_state.note)
+                    {
+                        if let Some(([x, _, z], _)) = hit {
+                            for i in -1..=1 {
+                                for j in -1..=1 {
+                                    renderer.invalidate(x / 16 + i, z / 16 + j)
+                                }
+                            }
+                        }
+                        sound.play(if msg.starts_with("1/3") {
+                            Sound::Low
+                        } else if msg.starts_with("2/3") {
+                            Sound::Chirp
+                        } else if msg.starts_with("RESET") {
+                            Sound::Denied
+                        } else {
+                            Sound::Craft
+                        });
+                        println!("GATE_ACTION {}", msg);
+                        notify(&mut toast, &mut toast_at, &msg);
+                        place_wait = 0.4;
+                        old = keys;
+                        continue;
+                    }
+                }
+                if slot < 27 && edge[2] && w.bag.active().count == 0 {
+                    if let Some(row) = hit.and_then(|(p, _)| gear::waypoint(&w, p, slot)) {
+                        menu = Menu::Worlds;
+                        cursor = row;
+                        w.gear.reset_action();
+                        sound.play(Sound::Click);
+                        continue;
+                    }
+                }
+                let interactive = animal.is_some()
+                    || hit.is_some_and(|(p, _)| {
+                        settlers::plan(&w, p).is_some()
+                            || w.farm_can_use(p)
+                            || w.garden_action(p)
+                            || matches!(w.get(p[0], p[1], p[2]), 9 | 47..=49 | 95..=97)
+                            || w.object_at(p)
+                                .is_some_and(|i| matches!(w.objects[i].kind, 16..=19))
+                    });
                 let food_use = keys[2]
                     && w.bag.enabled
                     && survival::food_profile(w.bag.active().id).is_some()
                     && !interactive;
-                if keys[1] && !food_use {
-                    if creature.is_none() {
+                if !aiming && keys[1] && !food_use {
+                    if dragon == 0 && creature.is_none() {
                         hand_animation.request(hand_animation::Action::Mine);
                     }
                 }
@@ -2015,8 +2967,84 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     Err(e) if edge[2] => notify(&mut toast, &mut toast_at, e),
                     _ => {}
                 }
-                let mut consumed = food_use;
+                if slot >= 27 && edge[2] && w.bag.active().id == 176 {
+                    notify(&mut toast, &mut toast_at, &rift::hint(&w));
+                    continue;
+                }
+                if slot < 27 && w.bag.enabled && w.bag.active().id == 176 && !interactive && edge[2]
+                {
+                    menu = if slot >= 24 {
+                        Menu::Atlas
+                    } else {
+                        Menu::Worlds
+                    };
+                    cursor = if slot < 24 {
+                        10
+                    } else {
+                        route.unwrap_or_else(|| highlands::near(&w).unwrap_or(0))
+                    };
+                    w.gear.reset_action();
+                    old = keys;
+                    continue;
+                }
+                let scan = w.bag.enabled && w.bag.active().id == 140 && !interactive && keys[2];
+                if scan && edge[2] {
+                    notify(&mut toast, &mut toast_at, &realms::find(&w));
+                    sound.play(Sound::Click);
+                }
+                let mut consumed = food_use || scan || w.gear.guard && !interactive;
                 if let Some((p, adjacent)) = hit {
+                    if !consumed && keys[2] && settlers::plan(&w, p).is_some() {
+                        consumed = true;
+                        if edge[2] {
+                            match settlers::build(&mut w, p) {
+                                Ok(msg) => {
+                                    for dx in [-6, 0, 6] {
+                                        for dz in [-6, 0, 6] {
+                                            renderer.edited(&w, p[0] + dx, p[2] + dz)
+                                        }
+                                    }
+                                    edits += 1;
+                                    sound.play(Sound::Craft);
+                                    notify(&mut toast, &mut toast_at, msg);
+                                }
+                                Err(msg) => {
+                                    sound.play(Sound::Denied);
+                                    notify(&mut toast, &mut toast_at, msg);
+                                }
+                            }
+                        }
+                    }
+                    if !consumed && keys[2] && w.garden_action(p) {
+                        consumed = true;
+                        if edge[2] {
+                            match w.garden_use(p) {
+                                Ok(msg) => {
+                                    renderer.edited(&w, p[0], p[2]);
+                                    edits += 1;
+                                    sound.play(Sound::Chirp);
+                                    hand_animation.request(hand_animation::Action::Use);
+                                    notify(&mut toast, &mut toast_at, msg);
+                                }
+                                Err(e) => notify(&mut toast, &mut toast_at, e),
+                            }
+                        }
+                    }
+                    if !consumed && keys[2] && frontier::action(&w, p).is_some() {
+                        consumed = true;
+                        if edge[2] {
+                            match frontier::use_tool(&mut w, p) {
+                                Ok(msg) => {
+                                    renderer.edited(&w, p[0], p[2]);
+                                    edits += 1;
+                                    sound.play(Sound::Dig);
+                                    notify(&mut toast, &mut toast_at, msg);
+                                    println!("FIELD_ACTION {}", msg);
+                                }
+                                Err(e) => notify(&mut toast, &mut toast_at, e),
+                            }
+                        }
+                    }
                     if !consumed && w.farm_can_use(p) {
                         consumed = true;
                         if keys[2] && (edge[2] || place_wait <= 0.) {
@@ -2053,7 +3081,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             }
                         }
                     }
-                    if !consumed && (47..=49).contains(&w.get(p[0], p[1], p[2])) && keys[2] {
+                    if !consumed && matches!(w.get(p[0], p[1], p[2]), 47..=49 | 95..=97) && keys[2]
+                    {
                         consumed = true;
                         if edge[2] {
                             notify(
@@ -2062,6 +3091,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 match w.get(p[0], p[1], p[2]) {
                                     47 => "TOOLSMITH JOBSITE",
                                     48 => "FLETCHER JOBSITE",
+                                    95 => "BAKER JOBSITE",
+                                    96 => "MASON JOBSITE",
+                                    97 => "HERBALIST JOBSITE",
                                     _ => "SHEPHERD JOBSITE",
                                 },
                             );
@@ -2108,13 +3140,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
                                         Err(msg) => notify(&mut toast, &mut toast_at, msg),
                                     },
-                                    19 => match w.toggle_door(i) {
-                                        Ok(()) => {
-                                            renderer.edited(&w, p[0], p[2]);
-                                            saver.save_sync(&mut w, &save)?;
+                                    19 => {
+                                        match w.toggle_door(i) {
+                                            Ok(()) => {
+                                                // Only the hinge moved. The door mesh is drawn in the dynamic batch.
+                                                last_door = Some(Instant::now());
+                                                sound.play(Sound::Click);
+                                                println!("DOOR_TOGGLE frame={} open={} autosave=deferred",frame,w.objects[i].flags&1);
+                                            }
+                                            Err(msg) => notify(&mut toast, &mut toast_at, msg),
                                         }
-                                        Err(msg) => notify(&mut toast, &mut toast_at, msg),
-                                    },
+                                    }
                                     _ => {}
                                 }
                             }
@@ -2123,7 +3159,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 let mut progress_for_ui = 0.;
                 if let Some((target, adjacent)) = hit {
-                    if keys[1] && !food_use {
+                    if !aiming && keys[1] && !food_use {
                         if mine_target != Some(target) {
                             mine_target = Some(target);
                             mine_progress = 0.
@@ -2137,6 +3173,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                         Ok(drop) => {
                                             w.exhaustion(0.005);
                                             renderer.edited(&w, target[0], target[2]);
+                                            if matches!(drop, 56 | 136 | 224 | 0) {
+                                                for i in -1..=1 {
+                                                    for j in -1..=1 {
+                                                        renderer.invalidate(
+                                                            target[0] / 16 + i,
+                                                            target[2] / 16 + j,
+                                                        )
+                                                    }
+                                                }
+                                            }
                                             edits += 1;
                                             sound.play(Sound::Dig);
                                             let message = if drop == 0 {
@@ -2249,6 +3295,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 })
             {
                 settings.rain = false;
+                if settings.weather_mode == 2 {
+                    settings.weather_mode = 0;
+                }
                 settings.save(&data)?;
                 menu = Menu::None;
                 saver.save_sync(&mut w, &save)?;
@@ -2269,7 +3318,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     renderer.invalidate(c[0], c[1]);
                 }
             }
-            let preview = if menu == Menu::Skins {
+            let preview = if menu == Menu::Title {
+                front.skin
+            } else if menu == Menu::Skins {
                 cursor.min(skins.entries.len() - 1)
             } else {
                 skins.selected
@@ -2278,7 +3329,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 renderer.set_skin(&skins.entries[preview].1);
                 shown_skin = preview;
             }
+            if edge[0] && matches!(menu, Menu::Catalog | Menu::Craft) {
+                browser.invalidate();
+            }
+            browser.update(menu, &w, &mut cursor);
             let ui = UiState {
+                xbox,
+                sneaking,
+                flying,
+                front: &front,
+                route,
+                browser: &browser,
                 menu,
                 cursor,
                 object: active_object,
@@ -2311,8 +3372,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 skins: &skins.entries,
                 settings: &settings,
             };
+            let mut climate = settings.clone();
+            climate.rain = realms::weather(&w, &settings) > 0;
             sound.configure_environment(
-                &settings,
+                &climate,
                 w.sheltered([w.player[0], w.player[1] + 1.62, w.player[2]]),
             );
             if let Some(name) = value(&args, "--fixture-v021-render") {
@@ -2327,7 +3390,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             let simulation_us = frame_at.elapsed().as_micros() as u64;
             let draw_at = Instant::now();
-            renderer.draw(&w, &ui);
+            // Synthetic menu key sequences need only their final observation. Device rendering is unchanged.
+            if lobby_demo.is_none() || frames.is_none() || frames == Some(frame + 1) {
+                renderer.draw(&w, &ui);
+            }
             let render_us = draw_at.elapsed().as_micros() as u64;
             if args.iter().any(|s| s == "--fixture-v021-render")
                 && (frame % 10 == 0 || frames == Some(frame + 1))
@@ -2346,7 +3412,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             if frame % 300 == 0 {
                 println!(
-                    "RENDER_STATS world=384x48x384 view={} chunks={} vertices={}",
+                    "RENDER_STATS world=512x48x512 view={} chunks={} vertices={}",
                     settings.view * 16,
                     renderer.drawn_chunks,
                     renderer.drawn_vertices
@@ -2402,8 +3468,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         .map_err(|_| "save fixture worker exited early")?;
                 }
             }
-            if last_save.elapsed() >= Duration::from_secs(45) && w.dirty && !saver.pending() {
+            if menu != Menu::Title
+                && (last_save.elapsed() >= Duration::from_secs(45)
+                    || last_door.is_some_and(|v| v.elapsed() >= Duration::from_secs(4)))
+                && w.dirty
+                && !saver.pending()
+            {
                 if saver.start(&mut w, &save)? {
+                    last_door = None;
                     last_save = Instant::now();
                 }
             }
@@ -2423,8 +3495,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 println!("FRAME_STALL frame={} menu={:?} wall_us={} work_us={} sleep_us={} save_pending={}",frame,menu,wall_us,before_sleep.as_micros(),sleep_at.elapsed().as_micros(),saver.pending());
             }
         }
-        saver.save_sync(&mut w, &save)?;
-        println!("WORLD_SAVED seed={} pos={:?} blocks_checksum={:016x} frames={} edits={} movement={:.4} inventory={:?} tools={:?} creative={} health={}",w.seed,w.player,world::checksum(&w.blocks),frame,edits,((w.player[0]-start_position[0]).powi(2)+(w.player[2]-start_position[2]).powi(2)).sqrt(),w.inventory,w.tools,w.creative,w.health);
+        if menu != Menu::Title {
+            saver.save_sync(&mut w, &save)?;
+            println!("WORLD_SAVED seed={} pos={:?} blocks_checksum={:016x} frames={} edits={} movement={:.4} inventory={:?} tools={:?} creative={} health={}",w.seed,w.player,world::checksum(&w.blocks),frame,edits,((w.player[0]-start_position[0]).powi(2)+(w.player[2]-start_position[2]).powi(2)).sqrt(),w.inventory,w.tools,w.creative,w.health);
+        } else {
+            println!("LOBBY_EXIT_NO_WORLD_WRITE")
+        }
         drop(sound);
         drop(renderer);
         drop(session);

@@ -264,10 +264,14 @@ impl World {
         for (p, c) in &mut self.containers.entries {
             if let Contents::Furnace { f, .. } = c {
                 let before = f.burn > 0;
+                let produced_before = f.output.count;
                 for _ in 0..ticks {
                     if f.tick().unwrap_or(false) {
                         self.dirty = true;
                     }
+                }
+                if !self.creative && f.output.count > produced_before {
+                    self.gear.earn((f.output.count - produced_before) as u32);
                 }
                 if ticks > 0 && f.burn > 0 {
                     self.dirty = true;

@@ -6,7 +6,7 @@ mkdir -p "$APP/logs" "$APP/data" || exit 1
 LOG="$APP/logs/runtime.log"
 if [ -f "$LOG" ]; then mv -f "$LOG" "$APP/logs/runtime.previous.log"; fi
 exec >>"$LOG" 2>&1
-printf 'BrickRust 0.10.0 ALPHA - native voxel prototype\n'
+printf 'BrickRust 0.37.0 ALPHA - native voxel prototype\n'
 date
 uname -a
 if [ -r /proc/device-tree/model ]; then tr -d '\000' </proc/device-tree/model; printf '\n'; fi
@@ -17,6 +17,7 @@ export LD_LIBRARY_PATH="/usr/trimui/lib:/usr/lib:/lib${LD_LIBRARY_PATH:+:$LD_LIB
 export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-alsa}"
 export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-mali}"
 export BRICKRUST_LOCK="$APP/data/session.lock"
+if [ ! -e "$APP/input.cfg" ]; then cp "$APP/input.default.cfg" "$APP/input.cfg" || exit 67; fi
 chmod +x "$APP/bin/brickrust" "$APP/bin/brickrust-supervisor" || exit 67
 if [ "${1:-}" = '--check' ]; then
  "$APP/bin/brickrust" --version

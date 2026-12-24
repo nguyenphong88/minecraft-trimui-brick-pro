@@ -1,0 +1,37 @@
+{
+  "version": "0.27.0-ALPHA",
+  "native_elf_sha256": "01a195b5570782557cd1ff0b25b153678602ea9d1415fa66ddee1fc434405ae2",
+  "save_version": 22,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "catalogue_items": 139,
+  "added_blocks": 0,
+  "added_items_including_blocks": 14,
+  "additional_recipes": 16,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v027-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.27.0-ALPHA.zip",
+  "sha256": "4f56da5374eb57f8d853594fca858503a04213dbc5e4eb2fab9d79a25c995f9d",
+  "checks": 12,
+  "captured_frames": 20,
+  "sd_writes": false,
+  "features": [
+    "12 armor pieces, shield, bow, 16 recipes",
+    "5 equipment slots, damage and repairs, experience",
+    "projectiles and directional guard",
+    "waystone travel and gear transfer",
+    "animated original water, actor rig and optional personal resources support"
+  ],
+  "physical_performance": "NOT TESTED"
+}

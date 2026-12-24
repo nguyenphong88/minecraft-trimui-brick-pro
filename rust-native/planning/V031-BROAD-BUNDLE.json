@@ -1,0 +1,57 @@
+{
+  "version": "0.31.0-ALPHA",
+  "native_elf_sha256": "8bf6228a7c47ad5461b7d61453eb306dd24183f59d4942f0d83e5944aa7c600a",
+  "save_version": 25,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow"
+  ],
+  "meadow_population": 12,
+  "fields": 96,
+  "district_actor_capacity": 24,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 198,
+  "added_blocks": 6,
+  "added_items_including_blocks": 21,
+  "additional_recipes": 17,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v031-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.31.0-ALPHA.zip",
+  "sha256": "28f93294cc9b5f001e63cf8ea4eeeeb1fb808c063c8f15730988b30f7a3b5927",
+  "checks": 15,
+  "captured_frames": 17,
+  "sd_writes": false,
+  "features": [
+    "Sunmeadow, two traders, 96 crops, starter supplies, five animal pairs",
+    "Breeding, growth, following, shears, milk and eggs",
+    "Four new crops, regrowing fruit, compost, cooking, hunger treatment",
+    "21 item IDs including six blocks, 17 recipes and two furnace conversions"
+  ],
+  "physical_performance": "NOT TESTED"
+}

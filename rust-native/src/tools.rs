@@ -228,12 +228,17 @@ pub fn sprite(id: u8) -> Option<[f32; 2]> {
 }
 pub fn active(w: &World) -> Option<&'static Tool> {
     if w.bag.enabled && w.bag.active().count > 0 {
-        get(w.bag.active().id)
+        crate::frontier::legacy(w.bag.active().id).or_else(|| get(w.bag.active().id))
     } else {
         None
     }
 }
 pub fn wear(w: &mut World, n: u16) {
+    spend_slot(w, n);
+    w.sync_bag();
+}
+// A mining transaction still has pending drops in the legacy inventory mirror.
+pub fn spend_slot(w: &mut World, n: u16) {
     if w.creative || active(w).is_none() {
         return;
     }
@@ -242,7 +247,6 @@ pub fn wear(w: &mut World, n: u16) {
     if s.wear == 0 {
         *s = Stack::default()
     }
-    w.sync_bag();
     w.dirty = true;
 }
 // Timing subset: normal dry, grounded player, no enchantments/effects.
@@ -253,14 +257,20 @@ pub fn mining(t: &Tool, id: u8) -> Result<f32, &'static str> {
         7 | 11 | 12 | 52 => (2., Kind::Pick, 0),
         13 => (3., Kind::Pick, 0),
         44 => (3., Kind::Pick, 1),
+        85 | 93 | 67 | 70 | 73..=78 => (1.8, Kind::Pick, 0),
+        94 => (2.3, Kind::Pick, 1),
+        84 | 90 | 91 => (1.2, Kind::Axe, 0),
+        68 | 71 => (0.45, Kind::Shovel, 0),
+        69 | 72 => (2.5, Kind::Pick, 1),
+        63 | 64 => (3., Kind::Pick, 2),
         53 | 54 => (5., Kind::Pick, 2),
         55 => (5., Kind::Pick, 0),
         56 => (50., Kind::Pick, 3),
         17 => (3.5, Kind::Pick, 0),
-        5 => (2., Kind::Axe, 0),
+        5 | 65 => (2., Kind::Axe, 0),
         8 | 9 | 16 | 47..=50 => (2.5, Kind::Axe, 0),
         1 => (0.6, Kind::Shovel, 0),
-        2 | 4 | 60 => (0.5, Kind::Shovel, 0),
+        2 | 4 | 60 | 66 => (0.5, Kind::Shovel, 0),
         6 | 62 => (0.2, Kind::Hoe, 0),
         _ => (0.5, Kind::Axe, 0),
     };

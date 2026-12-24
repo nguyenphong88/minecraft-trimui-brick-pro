@@ -47,7 +47,7 @@ pub fn connected(w: &World, p: [i32; 3]) -> bool {
         for offset in DIRS {
             let q = std::array::from_fn(|i| c[i] + offset[i]);
             let id = w.get(q[0], q[1], q[2]);
-            if id == 5 {
+            if matches!(id, 5 | 65) {
                 return true;
             }
             if !leaf(id) || d + 1 >= 4 {

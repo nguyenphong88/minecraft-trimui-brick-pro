@@ -15,7 +15,7 @@ pub struct Object {
     pub slots: [u16; 32],
 }
 impl Object {
-    fn new(p: [i32; 3], kind: u8) -> Self {
+    pub(crate) fn new(p: [i32; 3], kind: u8) -> Self {
         Self {
             facing: 0,
             p,
@@ -742,7 +742,7 @@ pub fn self_test(dir: &std::path::Path) -> std::io::Result<()> {
     q.objects[ci].timer = f32::NAN;
     assert!(q.save(&path).is_err());
     assert_eq!(fs::read(&path)?, beforefile);
-    let mut v4 = beforefile[..53 + crate::world::VOLUME + 64 + crate::actors::BYTES].to_vec();
+    let mut v4 = beforefile[..53 + crate::world::VOLUME + 64 + 481].to_vec();
     v4[8..12].copy_from_slice(&4u32.to_le_bytes());
     v4[52] = 2;
     for b in &mut v4[53..53 + crate::world::VOLUME] {

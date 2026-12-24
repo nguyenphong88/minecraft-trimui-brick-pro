@@ -12,6 +12,7 @@ pub struct Settings {
     pub ambience: bool,
     pub music: bool,
     pub rain: bool,
+    pub weather_mode: u8,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -23,6 +24,7 @@ impl Default for Settings {
             ambience: true,
             music: true,
             rain: false,
+            weather_mode: 0,
         }
     }
 }
@@ -47,6 +49,7 @@ impl Settings {
                 "volume" if n <= 100 => out.volume = n,
                 "ambience" if n <= 1 => out.ambience = n == 1,
                 "music" if n <= 1 => out.music = n == 1,
+                "weather_mode" if n <= 2 => out.weather_mode = n,
                 "rain" if n <= 1 => out.rain = n == 1,
                 "third_person" if n <= 1 => out.third_person = n == 1,
                 "front_camera" if n <= 1 => out.front_camera = n == 1,
@@ -62,12 +65,12 @@ impl Settings {
         let mut f = fs::File::create(&tmp)?;
         write!(
             f,
-            "view={}\nvolume={}\nambience={}\nmusic={}\nrain={}\nthird_person={}\nfront_camera={}\n",
+            "view={}\nvolume={}\nambience={}\nmusic={}\nrain={}\nweather_mode={}\nthird_person={}\nfront_camera={}\n",
             self.view,
             self.volume,
             self.ambience as u8,
             self.music as u8,
-            self.rain as u8,
+            self.rain as u8,self.weather_mode,
             self.third_person as u8,self.front_camera as u8
         )?;
         f.sync_all()?;
@@ -94,7 +97,18 @@ impl Settings {
             }
             2 => self.ambience = !self.ambience,
             3 => self.music = !self.music,
-            4 => self.rain = !self.rain,
+            4 => match (self.rain, self.weather_mode) {
+                (true, _) => {
+                    self.rain = false;
+                    self.weather_mode = 2;
+                }
+                (_, 2) => self.weather_mode = 0,
+                (_, 0) => self.weather_mode = 1,
+                _ => {
+                    self.weather_mode = 0;
+                    self.rain = true;
+                }
+            },
             _ => {}
         }
     }
@@ -104,7 +118,14 @@ impl Settings {
             format!("VOLUME: {} PCT", self.volume),
             format!("AMBIENCE: {}", if self.ambience { "ON" } else { "OFF" }),
             format!("MUSIC: {}", if self.music { "ON" } else { "OFF" }),
-            format!("WEATHER: {}", if self.rain { "RAIN" } else { "CLEAR" }),
+            format!(
+                "WEATHER: {}",
+                if self.rain {
+                    "WET"
+                } else {
+                    ["AUTO", "CLEAR", "STORM"][self.weather_mode as usize]
+                }
+            ),
             "TEST TOUR - A TELEPORT".into(),
             "SKINS".into(),
             "CREATURE TOUR".into(),

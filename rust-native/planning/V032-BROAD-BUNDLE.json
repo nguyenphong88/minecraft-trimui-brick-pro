@@ -1,0 +1,59 @@
+{
+  "version": "0.32.0-ALPHA",
+  "native_elf_sha256": "c6f010fa6dafda0652b53bae9b1d43a10a995bb3db7b54641cea5f483bf7ba0b",
+  "save_version": 26,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 21,
+  "connected_regions": 6,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 24,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 206,
+  "added_blocks": 4,
+  "added_items_including_blocks": 8,
+  "additional_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v032-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.32.0-ALPHA.zip",
+  "sha256": "c81f293255240f95e655311d3d9f9007a87d15fe2b4aec7aaaf85561d00493f6",
+  "checks": 16,
+  "captured_frames": 19,
+  "sd_writes": false,
+  "features": [
+    "Six connected regions in Crossroads and travel map HUD",
+    "BRMOD1 data loader, native recipes, blocks and herd",
+    "Separate classic slots and v25 backups"
+  ],
+  "physical_performance": "NOT TESTED"
+}

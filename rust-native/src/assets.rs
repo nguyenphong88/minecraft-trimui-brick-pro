@@ -539,6 +539,16 @@ pub fn self_test(path: &Path) -> io::Result<()> {
     }
     let sheep = p.models.iter().find(|m| m.id == 4).unwrap();
     assert_eq!(sheep.points.len(), 432);
+    for pair in sheep.points.chunks_exact(72) {
+        assert!(pair.iter().all(|v| v.bone == pair[0].bone));
+        let span = |cube: &[Point]| {
+            cube.iter()
+                .map(|v| v.p[0])
+                .fold(f32::NEG_INFINITY, f32::max)
+                - cube.iter().map(|v| v.p[0]).fold(f32::INFINITY, f32::min)
+        };
+        assert!(span(&pair[36..]) > span(&pair[..36]));
+    }
     let pig = p.models.iter().find(|m| m.id == 5).unwrap();
     assert_eq!(pig.points.len(), 288);
     for id in [0, 1] {

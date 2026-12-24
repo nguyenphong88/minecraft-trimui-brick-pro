@@ -1,0 +1,49 @@
+{
+  "version": "0.29.0-ALPHA",
+  "native_elf_sha256": "0e1a1b9e76eca0f4ab5ebd23887efd52f135b49804269c3f8dbff5d853cbc4ca",
+  "save_version": 24,
+  "world": [
+    384,
+    48,
+    384
+  ],
+  "dimensions": [
+    "Surface",
+    "Ember",
+    "Frost"
+  ],
+  "districts": [
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds"
+  ],
+  "district_actor_capacity": 24,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 177,
+  "added_blocks": 8,
+  "added_items_including_blocks": 14,
+  "additional_recipes": 12,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v029-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.29.0-ALPHA.zip",
+  "sha256": "82bd11c9d2f1f608b55f2a320ffc807d1e9a62105f3df26c58f57c957bc5cb22",
+  "checks": 14,
+  "captured_frames": 29,
+  "sd_writes": false,
+  "features": [
+    "River Wilds on all three worlds",
+    "Three trading stalls and riverside meeting points",
+    "Hare and cave beetle",
+    "14 catalogue entries including eight blocks, twelve recipes, portable light and cave lens",
+    "Pack counts, selected food or tool hint, bounded actor rendering and AI work"
+  ],
+  "physical_performance": "NOT TESTED"
+}

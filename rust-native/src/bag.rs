@@ -266,7 +266,7 @@ impl World {
             }
         }
         for i in 0..3 {
-            if self.tools[i] < before.tools[i] {
+            if self.tools[i] < before.tools[i] && self.bag.active() == before.bag.active() {
                 let damage = before.tools[i] - self.tools[i];
                 let s = &mut self.bag.slots[self.bag.hotbar as usize];
                 if s.id == 240 + i as u16 {

@@ -151,6 +151,97 @@ impl Grid {
             .map(|s| s.id)
             .collect();
         items.sort_unstable();
+        match items.as_slice() {
+            [37, 70] => return Some(148),
+            [51, 138] => return Some(149),
+            [51, 56, 56] => return Some(150),
+            [12, 12, 13, 14] => return Some(151),
+            _ => {}
+        }
+        if let Some(i) = crate::addons::grid(&items) {
+            return Some(i);
+        }
+        // Expedition recipes use one material per cell, any layout.
+        if let Some(i) = match items.as_slice() {
+            [15, 29, 37, 37] => Some(123),
+            [198, 198, 213] => Some(124),
+            [66, 193, 197, 197] => Some(125),
+            [6, 8, 8, 15] => Some(126),
+            [66, 66, 66, 66] => Some(127),
+            [202] => Some(128),
+            [6, 180, 197] => Some(129),
+            [8, 8, 81] => Some(130),
+            [29, 66, 197] => Some(131),
+            [72, 72, 198] => Some(132),
+            [66, 193, 195] => Some(133),
+            [195, 197] => Some(134),
+            [77, 77, 198] => Some(135),
+            [66, 88, 88, 193] => Some(136),
+            [67, 194, 213] => Some(137),
+            [66, 66, 193] => Some(138),
+            [15, 51, 51, 51] => Some(139),
+            [8, 8, 187] => Some(111),
+            [6, 180, 180] => Some(112),
+            [5, 187] => Some(113),
+            [37, 180] => Some(114),
+            [180, 180, 180] => Some(115),
+            [187, 187, 187, 187] => Some(116),
+            [185] => Some(117),
+            [66, 187, 187] => Some(118),
+            [66, 75, 187] => Some(119),
+            [14, 15, 186] => Some(120),
+            [37, 37, 186] => Some(121),
+            [66, 66, 187] => Some(122),
+            [2, 2, 4, 4] => Some(90),
+            [4, 4, 12, 12] => Some(91),
+            [81, 156, 156] => Some(92),
+            [8, 8, 12, 66] => Some(109),
+            [12, 12, 15, 37] => Some(110),
+            [155, 155, 155] => Some(93),
+            [66, 66, 66, 68] => Some(94),
+            [5, 6] => Some(95),
+            [169, 169] => Some(96),
+            [12, 155, 155] => Some(97),
+            [29, 29, 68] => Some(98),
+            [161, 161, 171] => Some(99),
+            [139, 156, 156] => Some(100),
+            [166] => Some(101),
+            [138, 155, 155] => Some(102),
+            [169, 171] => Some(103),
+            [67, 75, 75] => Some(104),
+            [66, 79, 79] => Some(105),
+            [67, 75, 79] => Some(106),
+            [66, 66, 75, 75] => Some(107),
+            [8, 37, 68] => Some(108),
+
+            [29, 29, 29, 29, 29] if width == 3 => Some(74),
+            [29, 29, 29, 29, 29, 29, 29, 29] if width == 3 => Some(75),
+            [29, 29, 29, 29, 29, 29, 29] if width == 3 => Some(76),
+            [29, 29, 29, 29] if width == 3 => Some(77),
+            [37, 37, 37, 37, 37] if width == 3 => Some(78),
+            [37, 37, 37, 37, 37, 37, 37, 37] if width == 3 => Some(79),
+            [37, 37, 37, 37, 37, 37, 37] if width == 3 => Some(80),
+            [37, 37, 37, 37] if width == 3 => Some(81),
+            [86, 86, 86, 86, 86] if width == 3 => Some(82),
+            [86, 86, 86, 86, 86, 86, 86, 86] if width == 3 => Some(83),
+            [86, 86, 86, 86, 86, 86, 86] if width == 3 => Some(84),
+            [86, 86, 86, 86] if width == 3 => Some(85),
+            [8, 8, 8, 8, 8, 8, 37] if width == 3 => Some(86),
+            [15, 15, 15, 68, 68, 68] if width == 3 => Some(87),
+            [12, 15] => Some(88),
+            [66, 66] => Some(89),
+
+            [126, 126, 126, 126] => Some(67),
+            [129, 129, 129, 129] => Some(68),
+            [20, 138] => Some(69),
+            [20, 139] => Some(70),
+            [132, 133] => Some(71),
+            [132, 132, 133, 133] => Some(72),
+            [37, 138, 139] if width == 3 => Some(73),
+            _ => None,
+        } {
+            return Some(i);
+        }
         if items == [64, 64, 64, 69] {
             return Some(32);
         }
@@ -189,6 +280,25 @@ impl Grid {
         None
     }
     pub fn output(&self, width: usize) -> Option<Stack> {
+        // Combine exactly two damaged tools without reading hidden cells of the 3x3 grid.
+        if matches!(width, 2 | 3) && self.validate().is_ok() {
+            let mut used = self.cells.iter().enumerate().filter(|(_, s)| s.count > 0);
+            if let (Some((i, a)), Some((j, b)), None) = (used.next(), used.next(), used.next()) {
+                let cap = crate::registry::initial_wear(a.id);
+                if a.id == b.id
+                    && a.wear > 0
+                    && a.wear < cap
+                    && b.wear < cap
+                    && [i, j].iter().all(|k| k % 3 < width && k / 3 < width)
+                {
+                    return Some(Stack {
+                        id: a.id,
+                        count: 1,
+                        wear: (a.wear + b.wear + cap / 20).min(cap),
+                    });
+                }
+            }
+        }
         let i = self.recipe(width)?;
         Some(match crate::content::RECIPES[i].output {
             Output::Item(id, n) => Stack {

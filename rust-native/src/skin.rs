@@ -219,54 +219,36 @@ pub struct Catalog {
 }
 impl Catalog {
     pub fn load(data: &Path) -> Self {
-        let mut entries = vec![
-            ("Amber".into(), Skin::builtin(0)),
-            ("BlueSlim".into(), Skin::builtin(1)),
-            ("Forest".into(), Skin::builtin(2)),
-            ("CopperSlim".into(), Skin::builtin(8)),
-        ];
-        let dir = data.join("skins");
-        if let Ok(read) = fs::read_dir(&dir) {
-            let mut paths: Vec<_> = read
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .filter(|p| p.extension().and_then(|x| x.to_str()) == Some("brskin"))
-                .collect();
-            paths.sort();
-            for p in paths.into_iter().take(12) {
-                let name = p.file_stem().and_then(|x| x.to_str()).unwrap_or("");
-                if name.is_empty()
-                    || name.len() > 24
-                    || !name
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-                {
-                    continue;
-                }
-                if ["Amber", "BlueSlim", "Forest", "CopperSlim"].contains(&name) {
-                    println!("SKIN_FALLBACK {} reservedname", name);
+        // The two personal files are resolved by their persistent names, never a list index.
+        let mut entries = Vec::new();
+        for name in ["BedrockAlex", "BedrockSteve"] {
+            for dir in [data.join("skins"), data.join("resources/skins")] {
+                let p = dir.join(format!("{}.brskin", name));
+                if !p.is_file() {
                     continue;
                 }
                 match Skin::load(&p) {
-                    Ok(s) => entries.push((name.into(), s)),
+                    Ok(s) => {
+                        entries.push((name.to_owned(), s));
+                        break;
+                    }
                     Err(e) => println!("SKIN_FALLBACK {} {}", name, e),
                 }
             }
+        }
+        // The renderer still needs a mesh when the player has not installed either sidecar.
+        if entries.is_empty() {
+            entries.push(("No skin".into(), Skin::builtin(0)))
         }
         let saved = fs::read_to_string(data.join("skin.txt")).unwrap_or_default();
         let selected = entries
             .iter()
             .position(|(n, _)| n == saved.trim())
-            .unwrap_or_else(|| {
-                entries
-                    .iter()
-                    .position(|(n, _)| n == "BedrockAlex")
-                    .unwrap_or(3)
-            });
+            .unwrap_or(0);
         Self { entries, selected }
     }
     pub fn select(&mut self, index: usize, data: &Path) -> io::Result<()> {
-        if index >= self.entries.len() {
+        if index >= self.entries.len() || self.entries[index].0 == "No skin" {
             return Err(io::Error::other("skin index"));
         }
         fs::create_dir_all(data)?;
@@ -283,25 +265,47 @@ impl Catalog {
 }
 pub fn self_test(dir: &Path) -> io::Result<()> {
     let d = dir.join("skin-test");
-    let mut c = Catalog::load(&d);
-    c.select(1, &d)?;
-    assert_eq!(Catalog::load(&d).selected, 1);
-    assert!(c.entries[1].1.slim);
     let skin = Skin::builtin(1);
     let mut b = b"BRKSKN01".to_vec();
     b.extend_from_slice(&[64, 0, 64, 0, 1, 0, 0, 0]);
     b.extend_from_slice(&skin.pixels);
     b.extend_from_slice(&crc(&b).to_le_bytes());
     fs::create_dir_all(d.join("skins"))?;
-    let p = d.join("skins/test.brskin");
+    let p = d.join("skins/BedrockSteve.brskin");
+    let alex = d.join("skins/BedrockAlex.brskin");
     fs::write(&p, &b)?;
+    fs::write(&alex, &b)?;
+    fs::write(d.join("skins/Extra.brskin"), &b)?;
+    fs::write(d.join("skin.txt"), "Forest\n")?;
+    let mut c = Catalog::load(&d);
+    assert_eq!(
+        c.entries
+            .iter()
+            .map(|(n, _)| n.as_str())
+            .collect::<Vec<_>>(),
+        ["BedrockAlex", "BedrockSteve"]
+    );
+    assert_eq!(c.selected, 0);
+    c.select(1, &d)?;
+    assert_eq!(Catalog::load(&d).selected, 1);
+    assert!(c.entries[1].1.slim);
     assert_eq!(Skin::load(&p)?.pixels, skin.pixels);
     b[19] ^= 1;
     fs::write(&p, &b)?;
     assert!(Skin::load(&p).is_err());
     let c = Catalog::load(&d);
-    assert_eq!(c.entries.len(), 4);
-    assert_eq!(fs::read(p)?, b);
+    assert_eq!(c.entries.len(), 1);
+    assert_eq!(c.entries[c.selected].0, "BedrockAlex");
+    assert_eq!(fs::read(&p)?, b);
+    fs::write(alex, &b)?;
+    let mut c = Catalog::load(&d);
+    assert_eq!(c.entries[c.selected].0, "No skin");
+    assert!(c.select(0, &d).is_err());
+    assert_eq!(
+        fs::read_to_string(d.join("skin.txt"))?.trim(),
+        "BedrockSteve"
+    );
+    println!("V034_SKIN_TWO_ONLY_STALE_SELECTION_NO_FALLBACK_WRITE_PASS");
     println!("BRICKRUST_SKIN_RGBA_SLIM_CRC_FALLBACK_ATOMIC_SELECTION_PASS");
     Ok(())
 }

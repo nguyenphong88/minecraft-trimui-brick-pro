@@ -12,6 +12,8 @@ pub enum Menu {
     CraftGrid,
     Pause,
     Worlds,
+    Atlas,
+    Title,
     Settings,
     Skins,
     Trade,
@@ -21,11 +23,17 @@ pub enum Menu {
     Sleep,
 }
 pub struct UiState<'a> {
+    pub xbox: bool,
+    pub sneaking: bool,
+    pub flying: bool,
+    pub front: &'a crate::lobby::Lobby,
     pub oxygen: f32,
+    pub route: Option<usize>,
     pub player_walk: f32,
     pub held: u8,
     pub menu: Menu,
     pub cursor: usize,
+    pub browser: &'a crate::workshop::Browser,
     pub object: usize,
     pub trader: usize,
     pub toast: &'a str,
@@ -162,6 +170,9 @@ impl World {
         if let Some(t) = crate::tools::active(self) {
             return crate::tools::mining(t, id);
         }
+        if matches!(id, 53..=56 | 63 | 64 | 67 | 69 | 70 | 72..=78|85|93|94) {
+            return Err("EQUIP A SUITABLE PICK");
+        }
         if matches!(id, 3 | 7 | 11 | 12 | 13 | 44) && self.tools[0] == 0 && self.tools[1] == 0 {
             return Err("CRAFT A PICK TO MINE STONE");
         }
@@ -202,6 +213,12 @@ impl World {
             return Err("REMOVE OBJECT ABOVE FIRST");
         }
         let id = self.get(p[0], p[1], p[2]);
+        if id == 121
+            || (115..=118).contains(&id)
+            || (crate::gates::kind(self.seed) != 0 && crate::gates::protected(p))
+        {
+            return Err("GATE FIELD - MINE FRAME");
+        }
         if id == 0 || p[1] == 0 {
             return Err("CANNOT MINE HERE");
         }
@@ -215,12 +232,28 @@ impl World {
         self.mining_seconds(id)?;
         let drop = match id {
             62 => 6,
+            63 => 125,
+            64 => 86,
+            65 => 5,
+            66 => 2,
+            69 => 138,
+            72 => 139,
+            67..=78 => id + 59,
+            79..=93 => id + 76,
+            94 => 171,
+            95..=104 => id + 82,
+            105..=110 => id + 96,
+            111..=114 => id + 103,
+            119 | 120 => 224,
             45 | 46 => 38,
             1 => 2,
             3 => 12,
             13 => 14,
             _ => id,
         };
+        if !self.creative && drop >= 64 && !self.bag.enabled {
+            return Err("SLOTS REQUIRED");
+        }
         if !self.creative && !self.bag.enabled && self.inventory[drop as usize] >= STACK_MAX {
             return Err("BAG FULL");
         }
@@ -228,20 +261,41 @@ impl World {
             return Err("CANNOT MINE HERE");
         }
         if !self.creative {
-            self.inventory[drop as usize] += 1;
-            let tool = if matches!(id, 3 | 7 | 11 | 12 | 13 | 44) {
-                if self.tools[1] > 0 {
-                    Some(1)
+            if drop >= 64 {
+                let s = crate::bag::Stack {
+                    id: drop as u16,
+                    count: 1,
+                    wear: 0,
+                };
+                if self.life.enabled {
+                    self.life.spawn(
+                        s,
+                        p.map(|v| v as f32 + 0.5),
+                        [0., 2., 0.],
+                        0.5,
+                        crate::world_life::LOOT_LIMIT,
+                    )?;
                 } else {
-                    Some(0)
+                    self.bag.add(s)?;
                 }
-            } else if matches!(id, 5 | 8 | 9) && self.tools[2] > 0 {
-                Some(2)
-            } else {
-                None
-            };
-            if let Some(i) = tool {
-                self.tools[i] = self.tools[i].saturating_sub(1)
+                return Ok(drop);
+            }
+            self.inventory[drop as usize] += 1;
+            if !self.bag.enabled {
+                let tool = if matches!(id, 3 | 7 | 11 | 12 | 13 | 44) {
+                    if self.tools[1] > 0 {
+                        Some(1)
+                    } else {
+                        Some(0)
+                    }
+                } else if matches!(id, 5 | 8 | 9) && self.tools[2] > 0 {
+                    Some(2)
+                } else {
+                    None
+                };
+                if let Some(i) = tool {
+                    self.tools[i] = self.tools[i].saturating_sub(1)
+                }
             }
         }
         if crate::foliage::leaf(id) {
@@ -306,7 +360,10 @@ impl World {
     pub fn return_home(&mut self) {
         self.cancel_sleep();
         if self.life.enabled && self.health == 0 && !self.creative {
-            self.drop_death_inventory();
+            if self.drop_death_inventory() {
+                self.gear.xp /= 2;
+            }
+            self.gear.reset_action();
         }
         let x = self.spawn[0].clamp(0.5, X as f32 - 0.5);
         let z = self.spawn[2].clamp(0.5, Z as f32 - 0.5);
@@ -372,7 +429,8 @@ impl World {
     }
 }
 pub fn self_test() -> Result<(), String> {
-    let mut w = World::generate(4040);
+    let original = World::generate(4040);
+    let mut w = original.clone();
     w.player = [48.5, 30., 60.5, 0., 0.];
     assert!(!w.creative);
     let before = w.inventory;
@@ -435,7 +493,7 @@ pub fn self_test() -> Result<(), String> {
     w.tick(0.05);
     assert!(w.game_time < 1.);
     for index in 0..21 {
-        let mut c = World::generate(4040);
+        let mut c = original.clone();
         c.player = [48.5, 30., 60.5, 0., 0.];
         c.set(50, 30, 60, 9);
         c.health = 8;
@@ -453,7 +511,7 @@ pub fn self_test() -> Result<(), String> {
             Output::Heal(n) => assert_eq!(c.health, 8 + n),
         }
     }
-    let mut bar = World::generate(4040);
+    let mut bar = original.clone();
     bar.inventory[4] = 16;
     bar.selected = 4;
     assert_eq!(bar.hotbar_id(3), 4);
@@ -463,7 +521,7 @@ pub fn self_test() -> Result<(), String> {
     bar.creative = true;
     assert_eq!(bar.item_count_label(4), "INF");
     println!("BRICKRUST_HOTBAR_SELECTED_SAND16_SHARED_INVENTORY_COUNT_PASS");
-    let mut heal = World::generate(4040);
+    let mut heal = original.clone();
     heal.health = 8;
     heal.inventory[6] = 6;
     heal.craft(10).unwrap();
@@ -497,14 +555,26 @@ impl World {
             } else {
                 1
             };
+            let mined = w.get(p[0], p[1], p[2]);
             let result = w.mine_legacy(p)?;
-            crate::tools::wear(w, n);
+            if !w.creative && w.life.enabled {
+                w.gear.earn(match mined {
+                    13 => 1,
+                    63 | 64 => 3,
+                    69 | 72 => 2,
+                    _ => 0,
+                });
+            }
+            crate::tools::spend_slot(w, n);
             Ok(result)
         })
     }
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224) {
+                return crate::realms::place(self, p);
+            }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {
                 return Err("SELECT A PLACEABLE ITEM");
             }

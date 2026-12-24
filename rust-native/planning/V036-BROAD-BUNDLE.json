@@ -1,0 +1,89 @@
+{
+  "version": "0.36.0-ALPHA",
+  "native_elf_sha256": "0d2ce9d0c40da5a03ad08d361dc27dcd7add2ce799b0238ef8d5fb52acc6970e",
+  "save_version": 30,
+  "nether_scale": 8,
+  "nether_anchor": 256,
+  "max_portal_pairs": 128,
+  "end_boss": "Emberwing",
+  "boss_hp": 126,
+  "boss_xp": 120,
+  "controller": "Six-axis Xbox profile and Classic fallback",
+  "skin_menu": [
+    "Alex",
+    "Steve"
+  ],
+  "title_menu": true,
+  "world_slots": 3,
+  "creation_choices": [
+    "Generate",
+    "Flat Grass",
+    "Crossroads",
+    "Willow Vale",
+    "River Wilds",
+    "Sunmeadow",
+    "Gate Camp"
+  ],
+  "fast_travel_stops": 11,
+  "structure_plans": 4,
+  "autosave_page_bytes": 1024,
+  "world_mod_profiles": 3,
+  "world": [
+    512,
+    48,
+    512
+  ],
+  "dimensions": [
+    "Overworld",
+    "Nether",
+    "The End",
+    "The Sift"
+  ],
+  "districts": [
+    "Ember",
+    "Frost",
+    "Willow Vale",
+    "Red Mesa",
+    "Pine Coast",
+    "River Wilds",
+    "Sunmeadow",
+    "Crossroads"
+  ],
+  "crossroads_population": 25,
+  "connected_regions": 11,
+  "brmod_version": 1,
+  "fields": 96,
+  "district_actor_capacity": 32,
+  "village_population": 8,
+  "river_population": 3,
+  "river_hares": 5,
+  "cave_beetles": 6,
+  "professions": 6,
+  "catalogue_items": 209,
+  "mod_blocks": 4,
+  "mod_items_including_blocks": 8,
+  "mod_recipes": 8,
+  "controller_search": true,
+  "crafting_batch_limit": 16,
+  "chest_sort_and_deposit": [
+    27,
+    54
+  ],
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v036-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.36.0-ALPHA.zip",
+  "sha256": "6a00033ff87f98b44644477dc1b7b363cf087617f42265c7fe5417bf0b06038d",
+  "checks": 11,
+  "captured_frames": 14,
+  "sd_writes": false,
+  "features": [
+    "Xbox controls plus Classic fallback, two local skins only",
+    "Main menu, seven creation choices, skin preview, occupied-world protection",
+    "512 x 512, 11 stations, five new cache chests, waypoint and fast travel",
+    "four separate dimensions, Gate Camp, v29 backups, Emberwing and Nether 8:1, incremental autosave and complete exit commit"
+  ],
+  "physical_performance": "NOT TESTED"
+}

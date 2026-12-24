@@ -3,20 +3,23 @@ use std::{
     io::{self, Write},
     path::Path,
 };
-pub const X: i32 = 384;
+pub const X: i32 = 512;
 pub const Y: i32 = 48;
-pub const Z: i32 = 384;
+pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 19;
+pub const SAVE_VERSION: u32 = 31;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]
 pub struct World {
+    pub links: Vec<crate::rift::Link>,
+    pub wing: crate::wing::Wing,
+    pub gear: crate::gear::Gear,
     pub life: crate::world_life::Life,
     pub job_sites: Vec<([i32; 3], u8)>,
     pub raining: bool,
     pub economy: crate::trading::Economy,
-    pub routes: [crate::navigation::Route; 12],
+    pub routes: [crate::navigation::Route; crate::actors::MAX_ACTORS],
     pub leaf_fx: Vec<([f32; 3], f32)>,
     pub foliage: crate::foliage::Pending,
     pub containers: crate::container_world::Store,
@@ -45,6 +48,7 @@ pub struct World {
     pub migrated_v1: bool,
     pub loaded_version: u32,
     pub expanded_legacy: bool,
+    pub tags: crate::hatch::Tags,
     pub actors: Vec<crate::actors::Actor>,
     pub objects: Vec<crate::objects::Object>,
 }
@@ -100,18 +104,26 @@ impl World {
             }
         }
 
-        if (47..=49).contains(&id) && !(47..=49).contains(&old) && self.job_sites.len() >= 128 {
+        if matches!(id, 47..=49 | 95..=97)
+            && !matches!(old, 47..=49 | 95..=97)
+            && self.job_sites.len() >= 128
+        {
             return false;
         }
-        if (47..=49).contains(&old) {
+        if matches!(old, 47..=49 | 95..=97) {
             self.job_sites.retain(|(p, _)| *p != [x, y, z]);
         }
-        if (47..=49).contains(&id) {
+        if matches!(id, 47..=49 | 95..=97) {
             self.job_sites.push(([x, y, z], id));
             self.job_sites.sort_by_key(|x| x.0);
         }
         self.blocks[i] = id;
-        if old == 5 && id != 5 || crate::foliage::leaf(old) && !crate::foliage::leaf(id) {
+        if id != old && matches!(old, 56 | 77 | 119 | 120) && !(old == 119 && id == 120) {
+            crate::gates::collapse(self, cell, old);
+        }
+        if matches!(old, 5 | 65) && !matches!(id, 5 | 65)
+            || crate::foliage::leaf(old) && !crate::foliage::leaf(id)
+        {
             self.schedule_leaf_near(cell);
         }
         if self.life.enabled {
@@ -130,10 +142,10 @@ impl World {
             }
         }
 
-        if matches!(old, 10 | 20) {
+        if matches!(old, 10 | 20 | 75 | 76) {
             self.lights.retain(|p| *p != [x, y, z]);
         }
-        if matches!(id, 10 | 20) && self.lights.len() < 2048 {
+        if matches!(id, 10 | 20 | 75 | 76) && self.lights.len() < 2048 {
             self.lights.push([x, y, z]);
         }
         if crate::water::is(old)
@@ -154,13 +166,14 @@ impl World {
         self.dirty = true;
         true
     }
-    pub fn generate(seed: u64) -> Self {
-        let mut w = Self {
+    pub fn blank(seed: u64) -> Self {
+        Self {
+            gear: crate::gear::Gear::default(),
             life: crate::world_life::Life::default(),
             job_sites: Vec::new(),
             raining: false,
             economy: crate::trading::Economy::default(),
-            routes: [crate::navigation::Route::default(); 12],
+            routes: [crate::navigation::Route::default(); crate::actors::MAX_ACTORS],
             leaf_fx: Vec::new(),
             foliage: crate::foliage::Pending::default(),
             containers: crate::container_world::Store::default(),
@@ -179,6 +192,8 @@ impl World {
             blocks: vec![0; VOLUME],
             player: [48.5, 22., 60.5, 0., -0.15],
             selected: 2,
+            links: Vec::new(),
+            wing: Default::default(),
             dirty: true,
             inventory: [0; 64],
             tools: [0; 3],
@@ -189,9 +204,15 @@ impl World {
             migrated_v1: false,
             loaded_version: SAVE_VERSION,
             expanded_legacy: false,
+            tags: Default::default(),
             actors: Vec::new(),
             objects: Vec::new(),
-        };
+        }
+    }
+    pub fn generate(seed: u64) -> Self {
+        let mut w = Self::blank(seed);
+        // Walk contiguous rows in layer order. A 512-wide vertical column strides 256 KiB.
+        let mut heights = vec![0u8; (X * Z) as usize];
         for z in 0..Z {
             for x in 0..X {
                 let a = x / 8;
@@ -201,15 +222,26 @@ impl World {
                 let n0 = noise(a, b, seed) * (8 - tx) + noise(a + 1, b, seed) * tx;
                 let n1 = noise(a, b + 1, seed) * (8 - tx) + noise(a + 1, b + 1, seed) * tx;
                 let h = 7 + (n0 * (8 - tz) + n1 * tz) / 64;
-                for y in 0..=h {
-                    w.blocks[Self::index(x, y, z)] = if y == h {
-                        1
-                    } else if y > h - 3 {
-                        2
-                    } else {
-                        3
-                    };
-                }
+                heights[(z * X + x) as usize] = h as u8;
+            }
+        }
+        for (y, layer) in w
+            .blocks
+            .chunks_exact_mut(heights.len())
+            .take(17)
+            .enumerate()
+        {
+            for (voxel, &h) in layer.iter_mut().zip(&heights) {
+                let h = h as usize;
+                *voxel = if y > h {
+                    0
+                } else if y == h {
+                    1
+                } else if y + 3 > h {
+                    2
+                } else {
+                    3
+                };
             }
         }
         for z in (5..Z - 5).step_by(7) {
@@ -234,9 +266,9 @@ impl World {
                 }
             }
         }
-        for z in 1..Z - 1 {
-            for x in 1..X - 1 {
-                for y in 2..10 {
+        for y in 2..10 {
+            for z in 1..Z - 1 {
+                for x in 1..X - 1 {
                     if w.get(x, y, z) == 3
                         && hash(
                             seed ^ (x as u64 * 73856093)
@@ -278,30 +310,46 @@ impl World {
         }
         // Broad desert plateau and rocky ridge beyond the original world square.
         for z in 1..Z - 1 {
-            for x in 1..X - 1 {
-                if x > 110 && z < 80 {
-                    let h = w.top(x, z).min(20);
-                    for y in 1..Y {
-                        w.blocks[Self::index(x, y, z)] = if y > h {
-                            0
-                        } else if y > h - 4 {
-                            4
-                        } else {
-                            3
-                        };
+            if (80..=125).contains(&z) {
+                continue;
+            }
+            let x0 = if z < 80 { 111 } else { 86 };
+            let mut levels = [0u8; X as usize];
+            if z < 80 {
+                for y in 1..=22 {
+                    let p = Self::index(0, y, z);
+                    for (x, &v) in w.blocks[p..p + X as usize].iter().enumerate() {
+                        if crate::content::solid(v) {
+                            levels[x] = y.min(20) as u8
+                        }
                     }
-                } else if z > 125 && x > 85 {
-                    let h = (17 + noise(x / 9, z / 9, seed) / 2).min(Y - 8);
-                    for y in 1..Y {
-                        w.blocks[Self::index(x, y, z)] = if y <= h { 3 } else { 0 };
-                    }
+                }
+            } else {
+                for x in x0..X - 1 {
+                    levels[x as usize] = (17 + noise(x / 9, z / 9, seed) / 2).min(Y - 8) as u8;
+                }
+            }
+            for y in 1..=22 {
+                let p = Self::index(0, y, z);
+                for x in x0 as usize..(X - 1) as usize {
+                    let h = levels[x] as i32;
+                    w.blocks[p + x] = if y > h {
+                        0
+                    } else if z < 80 && y > h - 4 {
+                        4
+                    } else {
+                        3
+                    };
                 }
             }
         }
         for z in 8..115 {
             for x in 100..X - 8 {
-                let h = w.top(x, z);
                 let n = hash(seed ^ (x as u64 * 7919) ^ (z as u64 * 104729));
+                if n % 29 != 0 {
+                    continue;
+                }
+                let h = w.top(x, z);
                 if h < Y - 2 && w.get(x, h, z) == 1 && w.get(x, h + 1, z) == 0 && n % 29 == 0 {
                     w.blocks[Self::index(x, h + 1, z)] = if n % 3 == 0 { 22 } else { 21 };
                 }
@@ -321,6 +369,7 @@ impl World {
                 }
             }
         }
+        crate::frontier::deposits(&mut w);
         w.player[1] = (w.top(48, 60) + 1) as f32;
         w.spawn = [w.player[0], w.player[1], w.player[2]];
         w.actors = crate::actors::initial(&w);
@@ -480,12 +529,15 @@ impl World {
         None
     }
     pub fn save(&mut self, path: &Path) -> io::Result<()> {
+        self.commit(path, false)
+    }
+    pub(crate) fn commit(&mut self, path: &Path, incremental: bool) -> io::Result<()> {
         let save_at = std::time::Instant::now();
         if self.containers.enabled {
             self.enable_containers().map_err(io::Error::other)?;
         }
 
-        let mut data = Vec::with_capacity(VOLUME + 128);
+        let mut data = Vec::with_capacity(VOLUME + 128 * 1024);
         data.extend_from_slice(b"BRKRST01");
         data.extend_from_slice(&SAVE_VERSION.to_le_bytes());
         data.extend_from_slice(&self.seed.to_le_bytes());
@@ -553,6 +605,9 @@ impl World {
         data.extend_from_slice(&self.grid.encode().map_err(io::Error::other)?);
         data.extend_from_slice(&self.hunger.encode().map_err(io::Error::other)?);
         data.extend_from_slice(&self.food_state.encode().map_err(io::Error::other)?);
+        data.extend_from_slice(&self.gear.encode().map_err(io::Error::other)?);
+        crate::hatch::encode(&self.tags, &mut data)?;
+        crate::rift::encode(self, &mut data)?;
         let encode_us = save_at.elapsed().as_micros();
         let hash_at = std::time::Instant::now();
         let sum = checksum(&data);
@@ -563,6 +618,7 @@ impl World {
             fs::create_dir_all(parent)?
         }
         if (self.loaded_version < SAVE_VERSION || self.expanded_legacy) && path.exists() {
+            // Preserve the old base byte-for-byte. If it has a journal, also retain its fully replayed image before commit.
             let old = fs::read(path)?;
             let mut backup = path.with_extension(format!("v{}-backup.bin", self.loaded_version));
             if backup.exists() && fs::read(&backup)? != old {
@@ -595,8 +651,35 @@ impl World {
                 }
                 Err(e) => return Err(e),
             }
+            let pages = path.with_extension("pages");
+            if matches!(self.loaded_version, 27 | 28) && pages.try_exists()? {
+                let restored = crate::delta::restore(path, old)?;
+                let target = backup.with_extension("recovered.bin");
+                match fs::OpenOptions::new()
+                    .create_new(true)
+                    .write(true)
+                    .open(&target)
+                {
+                    Ok(mut file) => {
+                        file.write_all(&restored)?;
+                        file.sync_all()?;
+                    }
+                    Err(e)
+                        if e.kind() == io::ErrorKind::AlreadyExists
+                            && fs::read(&target)? == restored => {}
+                    Err(e) => return Err(e),
+                }
+            }
         }
         let backup_us = backup_at.elapsed().as_micros();
+        if incremental
+            && self.loaded_version == SAVE_VERSION
+            && !self.expanded_legacy
+            && crate::delta::write(path, &data)?
+        {
+            self.dirty = false;
+            return Ok(());
+        }
         let write_at = std::time::Instant::now();
         let tmp = path.with_extension("tmp");
         let mut f = fs::File::create(&tmp)?;
@@ -608,6 +691,7 @@ impl World {
         let commit_at = std::time::Instant::now();
         drop(f);
         fs::rename(&tmp, path)?;
+        crate::delta::retire(path)?;
         #[cfg(unix)]
         if let Some(parent) = path.parent() {
             fs::File::open(parent)?.sync_all()?
@@ -640,7 +724,7 @@ impl World {
         {
             return Err(io::Error::other("wrong save size"));
         }
-        let data = fs::read(path)?;
+        let data = crate::delta::restore(path, fs::read(path)?)?;
         let invalid = || {
             io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -651,12 +735,29 @@ impl World {
         let dims: Vec<u32> = (0..3)
             .map(|i| u32::from_le_bytes(data[20 + i * 4..24 + i * 4].try_into().unwrap()))
             .collect();
-        if dims != [96, 48, 96] && dims != [192, 48, 192] && dims != [X as u32, Y as u32, Z as u32]
+        if dims != [96, 48, 96]
+            && dims != [192, 48, 192]
+            && dims != [384, 48, 384]
+            && dims != [X as u32, Y as u32, Z as u32]
         {
             return Err(invalid());
         }
         let old_x = dims[0] as usize;
         let old_z = dims[2] as usize;
+        let actor_bytes = if version < 23 {
+            481
+        } else if version < 27 {
+            961
+        } else {
+            crate::actors::BYTES
+        };
+        let mob_bytes = if version < 23 {
+            556
+        } else if version < 27 {
+            652
+        } else {
+            crate::mobs::BYTES
+        };
         let base = 53 + old_x * Y as usize * old_z;
         if &data[..8] != b"BRKRST01"
             || !(1..=SAVE_VERSION).contains(&version)
@@ -668,18 +769,18 @@ impl World {
                             1 => 0,
                             2 => 64,
                             3 => 64 + 193,
-                            _ => 64 + crate::actors::BYTES,
+                            _ => 64 + actor_bytes,
                         }
             } else {
                 data.len()
                     < base
                         + 64
-                        + crate::actors::BYTES
+                        + actor_bytes
                         + 34
                         + 8
                         + if version >= 6 { 20 } else { 0 }
                         + if version >= 7 {
-                            crate::bag::BYTES + crate::mobs::BYTES + 20
+                            crate::bag::BYTES + mob_bytes + 20
                         } else {
                             0
                         }
@@ -691,6 +792,33 @@ impl World {
         if checksum(&data[..end]) != u64::from_le_bytes(data[end..].try_into().unwrap()) {
             return Err(invalid());
         }
+        let (wing, links, end) = if version >= 30 {
+            crate::rift::decode(
+                &data,
+                end,
+                u64::from_le_bytes(data[12..20].try_into().unwrap()),
+            )?
+        } else {
+            (Default::default(), Vec::new(), end)
+        };
+        if version >= 30 && end < base + 64 + actor_bytes + 34 + crate::bag::BYTES + mob_bytes + 40
+        {
+            return Err(invalid());
+        }
+        let (tags, end) = if version >= 31 {
+            crate::hatch::decode(&data, end)?
+        } else {
+            (Default::default(), end)
+        };
+        let (gear, end) = if version >= 22 {
+            let start = end.checked_sub(crate::gear::BYTES).ok_or_else(invalid)?;
+            (
+                crate::gear::Gear::decode(&data[start..end]).map_err(io::Error::other)?,
+                start,
+            )
+        } else {
+            (crate::gear::Gear::default(), end)
+        };
         let food_state = if version >= 17 {
             if end < crate::production::STATE_BYTES {
                 return Err(invalid());
@@ -730,7 +858,11 @@ impl World {
             } else {
                 0
             };
-        let economy_bytes = if version >= 14 {
+        let economy_bytes = if (14..23).contains(&version) {
+            377
+        } else if version >= 23 && version < 27 {
+            725
+        } else if version >= 27 {
             crate::trading::BYTES
         } else {
             crate::trading::LEGACY_BYTES
@@ -796,8 +928,22 @@ impl World {
                         if version < 5 {
                             13
                         } else {
-                            if version >= 6 {
+                            if version >= 29 {
                                 crate::content::MAX_BLOCK
+                            } else if version >= 26 {
+                                114
+                            } else if version >= 25 {
+                                110
+                            } else if version >= 24 {
+                                104
+                            } else if version >= 23 {
+                                96
+                            } else if version >= 21 {
+                                78
+                            } else if version == 20 {
+                                66
+                            } else if version >= 6 {
+                                62
                             } else {
                                 28
                             }
@@ -820,7 +966,13 @@ impl World {
         let expanded_legacy = old_x != X as usize;
         if expanded_legacy {
             let seed = u64::from_le_bytes(data[12..20].try_into().unwrap());
-            let mut expanded = Self::generate(seed).blocks;
+            let mut expanded = if crate::highlands::applies(seed) {
+                vec![0u8; VOLUME]
+            } else if let Some(slot) = (3u8..9).find(|&k| crate::realms::seed(k) == seed) {
+                crate::realms::generate(slot).blocks
+            } else {
+                Self::generate(seed).blocks
+            };
             for y in 0..Y as usize {
                 for z in 0..old_z {
                     let from = (y * old_z + z) * old_x;
@@ -835,11 +987,12 @@ impl World {
             );
         }
         let mut w = Self {
+            gear: crate::gear::Gear::default(),
             life: crate::world_life::Life::default(),
             job_sites: Vec::new(),
             raining: false,
             economy: crate::trading::Economy::default(),
-            routes: [crate::navigation::Route::default(); 12],
+            routes: [crate::navigation::Route::default(); crate::actors::MAX_ACTORS],
             leaf_fx: Vec::new(),
             foliage: crate::foliage::Pending::default(),
             containers: crate::container_world::Store::default(),
@@ -858,6 +1011,8 @@ impl World {
             blocks,
             player,
             selected,
+            links,
+            wing,
             dirty: false,
             inventory: [0; 64],
             tools: [0; 3],
@@ -868,6 +1023,7 @@ impl World {
             migrated_v1: version == 1,
             loaded_version: version,
             expanded_legacy,
+            tags,
             actors: Vec::new(),
             objects: Vec::new(),
         };
@@ -924,21 +1080,14 @@ impl World {
         }
         w.actors = if version >= 3 {
             crate::actors::decode(
-                &data[base + 64
-                    ..base
-                        + 64
-                        + if version == 3 {
-                            193
-                        } else {
-                            crate::actors::BYTES
-                        }],
+                &data[base + 64..base + 64 + if version == 3 { 193 } else { actor_bytes }],
             )
             .map_err(io::Error::other)?
         } else {
             crate::actors::initial(&w)
         };
         if version >= 5 {
-            let ext = base + 64 + crate::actors::BYTES;
+            let ext = base + 64 + actor_bytes;
             for i in 0..16 {
                 w.inventory[16 + i] =
                     u16::from_le_bytes(data[ext + i * 2..ext + i * 2 + 2].try_into().unwrap());
@@ -952,7 +1101,7 @@ impl World {
             }
             let object_end = ext + 34 + count * 96;
             let expected_tail = if version >= 7 {
-                20 + crate::bag::BYTES + crate::mobs::BYTES + 20
+                20 + crate::bag::BYTES + mob_bytes + 20
             } else if version >= 6 {
                 20
             } else {
@@ -974,7 +1123,7 @@ impl World {
             crate::actors::add_new_species(&mut w);
         }
         for (i, b) in w.blocks.iter().enumerate() {
-            if (47..=49).contains(b) {
+            if matches!(*b, 47..=49 | 95..=97) {
                 if w.job_sites.len() >= 128 {
                     return Err(invalid());
                 }
@@ -989,13 +1138,16 @@ impl World {
             }
         }
         w.job_sites.sort_by_key(|x| x.0);
+        if expanded_legacy && crate::highlands::applies(w.seed) {
+            crate::highlands::expand(&mut w, false).map_err(io::Error::other)?;
+        }
         w.seed_fluids();
         if version >= 7 {
-            let ai_start = end - 20 - crate::mobs::BYTES;
+            let ai_start = end - 20 - mob_bytes;
             let bag_start = ai_start - crate::bag::BYTES;
             w.combat = crate::mobs::decode(&data[ai_start..end - 20]).map_err(io::Error::other)?;
             w.bag = crate::bag::decode(&data[bag_start..ai_start]).map_err(io::Error::other)?;
-            let ext = base + 64 + crate::actors::BYTES;
+            let ext = base + 64 + actor_bytes;
             let count = u16::from_le_bytes(data[ext + 32..ext + 34].try_into().unwrap()) as usize;
             let queue_start = ext + 34 + count * 96;
             w.fluid
@@ -1021,6 +1173,7 @@ impl World {
                 return Err(invalid());
             }
         }
+        w.gear = gear;
         if version <= 7 {
             let p = [w.player[0], w.player[1], w.player[2]];
             let cell = p.map(|v| v.floor() as i32);
@@ -1141,7 +1294,7 @@ pub fn self_test(dir: &Path) -> io::Result<()> {
     // Real old-size v3 migration: preserve every original voxel including edited air, all metadata and actor state.
     // Build a real v3-compatible fixture, which cannot contain v7 iron ore.
     for b in &mut a.blocks {
-        if *b == 44 {
+        if *b == 44 || *b >= 63 {
             *b = 13;
         }
     }

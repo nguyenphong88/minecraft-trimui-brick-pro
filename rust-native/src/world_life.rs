@@ -112,7 +112,7 @@ impl Life {
         cells.clear();
         for c in &self.crops {
             if !valid_cell(c.p)
-                || c.kind > 2
+                || c.kind > 6
                 || c.stage > 7
                 || !c.growth.is_finite()
                 || !(0. ..=120.).contains(&c.growth)
@@ -400,6 +400,7 @@ impl World {
             .copied()
             .chain([self.bag.cursor])
             .chain(self.grid.cells)
+            .chain(self.gear.worn)
             .filter(|s| s.count > 0)
             .collect();
         for (id, n) in self.bag.overflow.iter().enumerate() {
@@ -446,6 +447,7 @@ impl World {
         self.bag.cursor = Stack::default();
         self.bag.overflow.fill(0);
         self.grid.cells.fill(Stack::default());
+        self.gear.worn.fill(Stack::default());
         self.sync_bag();
         self.dirty = true;
         println!("DEATH_INVENTORY_DROPPED entities={}", self.life.drops.len());

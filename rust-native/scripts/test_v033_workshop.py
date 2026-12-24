@@ -1,0 +1,36 @@
+from pathlib import Path as _StopPath
+assert not (_StopPath(__file__).resolve().parents[1]/'work/v033-validation-stop.request').exists(), 'Safe stop requested; do not launch VM'
+from pathlib import Path
+import gzip,json,stat,subprocess,sys,re
+R=Path(__file__).resolve().parents[1];REF=Path('E:/casino-99/analysis/minecraft-legacy-visualization/tg4040-work');sys.path.insert(0,str(REF/'src'))
+from arm_fixture import Cpio,STOCK_LIBS,STOCK,FILE,DIR,LINK,KERNEL,QEMU,file_hash
+A=Path('E:/casino-99/analysis');archive=R/'build/v033-workshop-test.cpio.gz'
+script="""#!/bin/sh
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox grep oom_kill /proc/vmstat
+/bin/busybox mount -t tmpfs -o size=128m tmpfs /tmp/contracts || { poweroff -f; exit 1; }
+/bin/busybox cp /seed/actual-v19.bin /tmp/contracts/v19.bin
+export PATH=/bin LD_LIBRARY_PATH=/usr/trimui/lib:/usr/lib:/lib HOME=/tmp SDL_AUDIODRIVER=dummy
+/runner --kernel49 100 /brickrust --self-test /tmp/contracts --self-test-phase v030
+code=$?;echo V020_EXIT=$code
+if [ "$code" -ne 0 ];then /bin/busybox grep oom_kill /proc/vmstat;poweroff -f;exit 1;fi
+/bin/busybox rm -f /tmp/contracts/* /seed/actual-v16.bin /seed/actual-v17.bin
+/bin/busybox cp /seed/actual-v15.bin /tmp/contracts/
+/runner --kernel49 100 /brickrust --self-test /tmp/contracts --self-test-phase v021
+echo V023_BASELINE_EXIT=$?
+/bin/busybox grep oom_kill /proc/vmstat
+poweroff -f
+"""
+with gzip.open(archive,'wb',compresslevel=1) as stream:
+ c=Cpio(stream);c.add('bin/busybox',A/'tg4040-stock/rootfs/bin/busybox')
+ for n in ['sh','poweroff']:c.put('bin/'+n,LINK,b'busybox')
+ for n,p in STOCK_LIBS.items():c.add(n,STOCK/p)
+ c.add('lib/libcrypt.so.1',A/'scratch/hoyle-stock-busybox/lib/libcrypt-2.33.so')
+ for n in ['dev','proc','tmp','sys']:c.put(n,DIR)
+ c.put('dev/console',stat.S_IFCHR|0o600,dev=(5,1));c.add('init',REF/'fixture-init');c.put('test-init',FILE,script.encode());c.add('runner',R/'tools/fixture/fixture-run');c.add('brickrust',R/'build/brickrust');c.put('tmp/contracts',DIR);c.add('seed/actual-v8.bin',R/'private/bedrock-v013/inventory-arm64/play-world.bin');c.add('seed/actual-v10.bin',R/'private/bedrock-v015/wide-arm64/play-world.bin');c.add('seed/actual-v9.bin',R/'private/bedrock-v014/logic-arm64/play-world.bin');c.add('seed/actual-v6.bin',R/'private/bedrock-fidelity-2026-12-05/arm64-play-v09/first-world.bin');c.add('seed/actual-v7.bin',R/'private/bedrock-v011/arm64/play-world.bin');c.add('seed/actual-v11.bin',R/'private/bedrock-v016/containers-arm64/furnace-world.bin');c.add('seed/actual-v12.bin',R/'private/bedrock-v017/economy-arm64/sell-world.bin');c.add('seed/actual-v14.bin',R/'private/bedrock-v018/wide-arm64/play-world.bin');c.add('seed/actual-v15.bin',R/'private/bedrock-v019/life-arm64/gallery-world.bin');c.add('seed/actual-v16.bin',R/'private/bedrock-v021/mainloop-arm64/reload-world.bin');c.add('seed/actual-v17.bin',R/'private/bedrock-v022/production-arm64/eatraw-world.bin');c.add('seed/actual-v18.bin',R/'private/bedrock-v023/mainloop-arm64/reload-world.bin');c.add('seed/actual-v19.bin',R/'private/bedrock-v024/mainloop-arm64/reload-world.bin');c.add('seed/actual-v20.bin',R/'private/bedrock-v025/session-arm64/fresh-world.bin');c.add('seed/actual-v21.bin',R/'private/bedrock-v026/session-arm64/fresh-world.bin');c.add('seed/actual-v22.bin',R/'private/bedrock-v027/session-arm64/fresh-world.bin');c.add('seed/actual-v23.bin',R/'private/bedrock-v028/districts-arm64/travel-world.bin');c.put('TRAILER!!!',0)
+with (R/'reports/v033-workshop-arm64.log').open('wb') as log:
+ p=subprocess.run([QEMU,'-machine','virt,accel=tcg','-cpu','cortex-a53','-m','384','-smp','2','-nodefaults','-display','none','-serial','stdio','-nic','none','-no-reboot','-kernel',KERNEL,'-initrd',archive,'-append','console=ttyAMA0 panic=1 rdinit=/init quiet'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,timeout=200)
+s=(R/'reports/v033-workshop-arm64.log').read_text(errors='replace');oom=re.findall(r'oom_kill (\d+)',s)
+checks={'search_copy':'V031_KEYS_CATALOG_198_DUPLICATE_PASS'in s,'craft':'V030_READY_BATCH16_CAPACITY_TOOL_PASS'in s,'chest':'V030_STORE_SORT_27_54_REOPEN_PASS'in s,'baseline':'V023_BASELINE_EXIT=0'in s,'exit':'V020_EXIT=0'in s,'oom0':oom==['0','0'],'no_panic':'panicked'not in s and 'BRICKRUST_ERROR'not in s}
+out={'pass':p.returncode==0 and all(checks.values()),'checks':checks,'oom_kill_samples':oom,'native_elf_sha256':file_hash(R/'build/brickrust'),'vm_mib':384,'runtime':'CortexA53 ARM64,Stockglibc2.33,kernel49syscallfilter; synthetic worlds only','storage':'Fixture tmpfs; actual SD latency NOT TESTED','physical_TG4040':'NOT TESTED'};(R/'reports/v033-workshop-arm64.json').write_text(json.dumps(out,indent=2));print(s[-2600:]);print(json.dumps(out));assert out['pass']

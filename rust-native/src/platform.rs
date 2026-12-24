@@ -116,6 +116,12 @@ pub unsafe fn input_contract() -> Result<(), String> {
             SDL_JoystickSetVirtualAxis(j, i as i32, *v);
         }
         SDL_JoystickUpdate();
+        let mut triggers = crate::input::Triggers::default();
+        assert!(crate::input::xbox_axes(&profile, SDL_JoystickNumAxes(j)));
+        assert_eq!(
+            triggers.read(true, [axis(j, 2), axis(j, 5)]),
+            [false, false]
+        );
         let mut yaw = 0.;
         let mut pitch = 0.;
         for _ in 0..300 {
@@ -131,6 +137,8 @@ pub unsafe fn input_contract() -> Result<(), String> {
         if axis(j, profile.look_x) != 0. || axis(j, profile.look_y) != 0. {
             return Err("trigger wrongly drives camera".into());
         }
+        assert_eq!(triggers.read(true, [axis(j, 2), axis(j, 5)]), [true, true]);
+        crate::input::controls_test();
         for (i, v) in [28000i16, -28000, -32768, -22000, 22000, -32768]
             .iter()
             .enumerate()

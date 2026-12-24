@@ -10,6 +10,10 @@ fn seed(kind: u8) -> u16 {
     match kind {
         1 => 75,
         2 => 76,
+        3 => 77,
+        4 => 187,
+        5 => 197,
+        6 => 198,
         _ => 88,
     }
 }
@@ -17,6 +21,10 @@ fn produce(kind: u8) -> u16 {
     match kind {
         1 => 75,
         2 => 76,
+        3 => 77,
+        4 => 187,
+        5 => 197,
+        6 => 198,
         _ => 66,
     }
 }
@@ -28,6 +36,15 @@ pub fn texture(w: &World, p: [i32; 3]) -> usize {
         .find(|c| c.p == p)
         .map(|c| (c.kind, c.stage))
         .unwrap_or((0, 7));
+    if kind >= 3 {
+        return 352
+            + (kind as usize - 3) * 4
+            + if stage == 7 {
+                3
+            } else {
+                (stage as usize / 2).min(2)
+            };
+    }
     128 + 104
         + if kind == 0 {
             stage as usize
@@ -48,7 +65,11 @@ pub fn height(w: &World, p: [i32; 3]) -> f32 {
         .find(|c| c.p == p)
         .map(|c| (c.kind, c.stage))
         .unwrap_or((0, 7));
-    crate::farm_texture_data::HEIGHTS[k as usize][s as usize]
+    if k >= 3 {
+        0.18 + 0.093 * s as f32
+    } else {
+        crate::farm_texture_data::HEIGHTS[k as usize][s as usize]
+    }
 }
 fn edit(v: &mut Vec<[i32; 2]>, p: [i32; 3]) {
     for (dx, dz) in [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)] {
@@ -99,8 +120,10 @@ impl World {
         }
         let id = self.get(p[0], p[1], p[2]);
         let held = self.bag.active().id;
-        crate::tools::is_hoe(held) && matches!(id, 1 | 2 | FARMLAND)
-            || matches!(held, 88 | 75 | 76) && id == FARMLAND && self.get(p[0], p[1] + 1, p[2]) == 0
+        crate::tools::is_hoe(held) && matches!(id, 1 | 2 | 66 | FARMLAND)
+            || matches!(held, 88 | 75 | 76 | 77 | 187 | 197 | 198)
+                && id == FARMLAND
+                && self.get(p[0], p[1] + 1, p[2]) == 0
             || held == 91 && id == PLANT
     }
     fn use_active(&mut self, damage: bool) {
@@ -173,6 +196,10 @@ impl World {
         let kind = match held {
             75 => 1,
             76 => 2,
+            77 => 3,
+            187 => 4,
+            197 => 5,
+            198 => 6,
             _ => 0,
         };
         self.life.crops.push(Crop {
@@ -309,6 +336,7 @@ impl World {
             return edits;
         }
         self.life.growth_clock = (self.life.growth_clock - 1.).max(0.);
+        self.tick_herd();
         let mut soils = std::mem::take(&mut self.life.soils);
         let mut kept = Vec::with_capacity(soils.len());
         for mut soil in soils.drain(..) {
@@ -369,7 +397,17 @@ impl World {
                 .find(|s| s.p == [c.p[0], c.p[1] - 1, c.p[2]])
                 .is_some_and(|s| s.moisture > 0);
             c.growth += 1.;
-            let target = if wet { 60. } else { 120. };
+            let target = if c.kind >= 3 {
+                if wet {
+                    18.
+                } else {
+                    36.
+                }
+            } else if wet {
+                60.
+            } else {
+                120.
+            };
             if c.growth >= target {
                 c.growth = 0.;
                 c.stage += 1;
