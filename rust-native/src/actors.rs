@@ -1262,7 +1262,16 @@ impl World {
             }
             if w.life.enabled && !w.creative && w.actors[i].health == 0 && matches!(kind, 3 | 4 | 6)
             {
+                let jeb = kind == 4 && w.tags[i] == "jeb_";
+                let before_len = w.life.drops.len();
                 w.species_loot(kind, drop_pos)?;
+                if jeb {
+                    for d in &mut w.life.drops[before_len..] {
+                        if d.stack.id == 29 {
+                            d.stack.id = crate::art_pack::RAINBOW_WOOL_ITEM;
+                        }
+                    }
+                }
             }
             Ok(message)
         })?;

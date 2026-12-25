@@ -1,6 +1,7 @@
 mod actors;
 mod addons;
 mod alchemy;
+mod art_pack;
 mod assets;
 mod audio;
 mod background_save;
@@ -134,6 +135,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         enchant::test(&Path::new(&path).join("enchant"))?;
         redstone::test(&Path::new(&path).join("redstone"))?;
         alchemy::test(&Path::new(&path).join("alchemy"))?;
+        art_pack::test(&Path::new(&path).join("art_pack"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -368,7 +370,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.40.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.41.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");

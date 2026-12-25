@@ -190,7 +190,11 @@ impl World {
             if a.young > 0 {
                 return Err("TOO YOUNG");
             }
-            let (tool, id, n, t, label) = harvest(a).ok_or("NO PRODUCE")?;
+            let (tool, mut id, n, t, mut label) = harvest(a).ok_or("NO PRODUCE")?;
+            if a.kind == 4 && self.tags[i] == "jeb_" {
+                id = crate::art_pack::RAINBOW_WOOL_ITEM;
+                label = "RAINBOW WOOL";
+            }
             if !self.creative {
                 let s = &mut bag.slots[bag.hotbar as usize];
                 if tool == 196 {

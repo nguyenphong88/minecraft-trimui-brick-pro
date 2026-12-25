@@ -34,6 +34,9 @@ pub fn name(id: u16) -> Option<&'static str> {
     if id == 230 {
         return Some("LAVA BUCKET");
     }
+    if id == 247 {
+        return Some("RAINBOW WOOL");
+    }
     if (243..=246).contains(&id) {
         return Some(
             [
@@ -197,6 +200,9 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
+    if id == 247 {
+        return Some([176., 432.]);
+    }
     if (243..=246).contains(&id) {
         return Some([(112 + (id as usize - 243) * 16) as f32, 432.]);
     }
@@ -238,50 +244,7 @@ pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
     }
 }
 pub fn fallback_atlas(p: &mut [u8]) {
-    for n in 0..128 {
-        for y in 0..16 {
-            for x in 0..16 {
-                let k = (((128 + n / 16 * 16 + y) * 256) + (n % 16 * 16 + x)) * 4;
-                let c = if n < 42 {
-                    crate::content::COLORS[47 + n / 3]
-                } else {
-                    [0.75, 0.65, 0.4]
-                };
-                let shade = if (x + y + n) % 7 == 0 { 0.75 } else { 1. };
-                for j in 0..3 {
-                    p[k + j] = (c[j] * shade * 255.) as u8;
-                }
-                p[k + 3] = 255;
-                // Small fallback tools for a fresh install. External atlases override these.
-                if n == 66 || n == 84 {
-                    let dx = (x as i32 - 8).abs();
-                    let yy = y as i32;
-                    let c = if n == 66 {
-                        if dx == 0 && yy > 1 {
-                            [255, 216, 104, 255]
-                        } else if dx > 0 && dx <= 3 && yy > dx && yy < dx + 9 && (yy - dx) % 3 != 0
-                        {
-                            [232, 166, 54, 255]
-                        } else {
-                            [0; 4]
-                        }
-                    } else if yy == 2 && dx <= 2 {
-                        [176, 108, 44, 255]
-                    } else if (yy > 2 && yy < 7 && dx == 2)
-                        || (yy >= 7 && yy < 13 && dx == 4)
-                        || (yy == 13 && dx < 4)
-                    {
-                        [161, 219, 241, 255]
-                    } else if (7..13).contains(&yy) && dx < 4 {
-                        [70, 138, 172, 255]
-                    } else {
-                        [0; 4]
-                    };
-                    p[k..k + 4].copy_from_slice(&c);
-                }
-            }
-        }
-    }
+    crate::art_pack::paint_expansion_fallback(p);
 }
 pub fn load_texture(path: &std::path::Path) -> std::io::Result<Option<Vec<u8>>> {
     if !path.exists() {

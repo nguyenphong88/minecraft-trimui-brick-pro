@@ -1,0 +1,92 @@
+{
+  "version": "0.41.0-ALPHA",
+  "app_label": "BrickRust 0.41",
+  "native_elf_sha256": "a467d23513a6e031d8317a4f73bbf6099755870c5bcb179dda40836ef8355157",
+  "save_version": 35,
+  "rainbow_wool_block": 134,
+  "rainbow_wool_item": 247,
+  "jeb_sheep_drops_rainbow_wool": true,
+  "enchant_table_floating_book_and_runes": true,
+  "enchant_glint_animation": true,
+  "animated_tiles": [
+    "water",
+    "rainbow_wool",
+    "lava",
+    "nether_portal",
+    "end_well",
+    "sift_gate"
+  ],
+  "world_particles": [
+    "enchant_runes",
+    "torch_flame",
+    "redstone_sparks",
+    "brewing_bubbles",
+    "lava_embers"
+  ],
+  "builtin_icon_overhaul_count": 59,
+  "redstone_power_levels": 15,
+  "redstone_components": [
+    "dust",
+    "torch",
+    "lever",
+    "pressure_plate",
+    "lamp",
+    "tnt"
+  ],
+  "tnt_chain_max": 16,
+  "brewing_stand": true,
+  "potions": [
+    "swiftness",
+    "regeneration",
+    "fire_resistance",
+    "strength"
+  ],
+  "effects_record": "BRKEFX01",
+  "enchanting_table": true,
+  "bookshelf_power_max": 15,
+  "enchantments": [
+    "sharpness",
+    "efficiency",
+    "protection",
+    "unbreaking"
+  ],
+  "enchantment_record": "BRKENC01",
+  "disenchant_xp_refund": true,
+  "anvil_station": true,
+  "lava_bucket": true,
+  "water_lava_reactions": [
+    "obsidian",
+    "stone",
+    "cobblestone"
+  ],
+  "lava_furnace_fuel_ticks": 20000,
+  "critical_hits": true,
+  "combat_knockback": true,
+  "survival_name_tag": true,
+  "spawn_eggs": [
+    "pig",
+    "sheep",
+    "chicken",
+    "cow"
+  ],
+  "name_tag": true,
+  "catalogue_items": 229,
+  "block_keys": 135,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art overhauled across all 229 items & 135 blocks. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v041-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.41.0-ALPHA.zip",
+  "sha256": "5c97be8c8dc972499dc7a73e9f50d612524b8928fdc88bd8fc34050205bee3fd",
+  "checks": 11,
+  "captured_frames": 20,
+  "sd_writes": false,
+  "features": [
+    "Fixed Stock OS Apps menu label from BrickRust 0.37 to BrickRust 0.41 in config.json",
+    "Animated 7-color Rainbow Wool block (134) & item (247) dropped when shearing or defeating jeb_ sheep",
+    "Complete 59+ built-in pixel-art overhaul (12 core base items, 31 expansion/production items, 14 expansion blocks including Bookshelf/Glass/Obsidian, 3D held blocks)",
+    "Bedrock-style animations: Enchanting Table floating/opening player-tracking 3D book + bookshelf rune streams, Enchantment Glint on Hotbar & hand, animated Lava/Portals/Rainbow Wool, Torch/Redstone/Brewing/Lava particles, 1st-person walk bob"
+  ],
+  "physical_performance": "NOT TESTED"
+}

@@ -7,7 +7,7 @@ pub const X: i32 = 512;
 pub const Y: i32 = 48;
 pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 34;
+pub const SAVE_VERSION: u32 = 35;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]

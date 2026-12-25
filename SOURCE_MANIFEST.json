@@ -11,8 +11,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 958,
-    "sha256": "a3a19c2598d39e864a99bf72e61fd01aab7d8388c1c7e2a5a28dc5e06cb0b41c"
+    "bytes": 1039,
+    "sha256": "196da94f4aca4b3de128bfabc8e4db6e6d67cfc61bacb665e9c84a6aa9d1c023"
   },
   {
     "path": "rust-native/BUILD.txt",
@@ -21,8 +21,8 @@
   },
   {
     "path": "rust-native/CHECKPOINT.json",
-    "bytes": 2901,
-    "sha256": "ae9167fe03daec963b3c323857595b54a560836c947b07fbdbeca85397a5b069"
+    "bytes": 2188,
+    "sha256": "bb5ad32f274c212a641f84cc770c9f6da2b39ce68a4104f44d93c2c657c8e6f0"
   },
   {
     "path": "rust-native/Cargo.lock",
@@ -32,12 +32,12 @@
   {
     "path": "rust-native/Cargo.toml",
     "bytes": 162,
-    "sha256": "97d7b616b7ffbc7fe0c927eef419b67f3a412d0b2d817799d3e3afc634734966"
+    "sha256": "01e8ac770b0440d5d9500266e8f215ed7d8c3becc159df44127f1c0ab4f68782"
   },
   {
     "path": "rust-native/LATEST-BUILD.txt",
-    "bytes": 385,
-    "sha256": "72f942b8c51cbd9ecfaaf74be3dad011d0f1f6a507654ab0f6c9d7c8c228ca8c"
+    "bytes": 382,
+    "sha256": "0ac951de4ea182dc6d9a1ebe607f8ece543ba80c893a741bca6ebd2a48f91636"
   },
   {
     "path": "rust-native/LICENSE",
@@ -46,13 +46,13 @@
   },
   {
     "path": "rust-native/NEXT-TASK.txt",
-    "bytes": 287,
-    "sha256": "25291828f9adaf3815fdfeef3f1307c33ab1d61340645f46f47ca440d4348e3e"
+    "bytes": 257,
+    "sha256": "cc0732717f5e5b8412f99aa9b4ffbdaf0e2e081f28c044797d2de43d8dd30cc4"
   },
   {
     "path": "rust-native/PROJECT_STATUS.txt",
-    "bytes": 600,
-    "sha256": "2eb2ba5b960f7d7f1177e0c0254a13f45f35762cf0b99cbb5b05e61efa573665"
+    "bytes": 654,
+    "sha256": "57053bc89e030d3b38df136a6592cd93e8d3b2dd91d7d7b5c76829551512297c"
   },
   {
     "path": "rust-native/SAVE-FORMAT.txt",
@@ -326,8 +326,8 @@
   },
   {
     "path": "rust-native/package/Apps/BrickRust/config.json",
-    "bytes": 230,
-    "sha256": "1f0e7fab740aaa97c46d675b30c70f6a3412dd457ab842ec63abd7fac8dd28a7"
+    "bytes": 247,
+    "sha256": "e49bae42049e67cb7efbaca7951aab5feaebcb7ea4db9513a2b4cb0f4306a99d"
   },
   {
     "path": "rust-native/package/Apps/BrickRust/icon.png",
@@ -402,12 +402,12 @@
   {
     "path": "rust-native/planning/BEDROCK-CHECKLIST-SUMMARY.json",
     "bytes": 3410,
-    "sha256": "7b0a3d93b42049483c661c8d4dfbaf3b6678b3f7c960992b73ecc87a8cdca550"
+    "sha256": "b39182015d083e08a0897060189520c26659d82b1bcfc0a38e6a55e155899b21"
   },
   {
     "path": "rust-native/planning/PARITY-CURRENT.json",
-    "bytes": 23553,
-    "sha256": "1c1cd384d72607912a53cb67a1932023240dc1c64106c2185c8c1134fc261034"
+    "bytes": 23850,
+    "sha256": "6be3fb8103f892624c040be5a77458e64121250e7c54d91ae0023bca7438d841"
   },
   {
     "path": "rust-native/planning/V024-BROAD-BUNDLE.json",
@@ -495,6 +495,11 @@
     "sha256": "1f8ba73bb5a37455dee5c3c31f31a61bb8d16b5abc4f7fd451eb63468e5a1248"
   },
   {
+    "path": "rust-native/planning/V041-BROAD-BUNDLE.json",
+    "bytes": 2874,
+    "sha256": "ef245b5a9792ca368503b894392e7df4752c1b7f60843c13f6aa4771ac2dffc2"
+  },
+  {
     "path": "rust-native/release-v024-docs/DOC-TRUOC-KHI-COPY.txt",
     "bytes": 1978,
     "sha256": "de636e2dfff0d7071bb3066281a5ae26e7b1197704aa3040d7cdfc8a31a4ec5c"
@@ -548,6 +553,16 @@
     "path": "rust-native/reports/v040-final-audit.json",
     "bytes": 17105,
     "sha256": "1e56f6e0982a00c3e0f787f76cf6ff0be07c42388345d02c31feb285de1a0ffc"
+  },
+  {
+    "path": "rust-native/reports/v041-TEST-VI.md",
+    "bytes": 5165,
+    "sha256": "d04932215d5713068a50dfd89b9d09da294b83b06fb534a14017b8a016cf103f"
+  },
+  {
+    "path": "rust-native/reports/v041-final-audit.json",
+    "bytes": 16282,
+    "sha256": "a0f123942f78a32bddbbb9f92e9224e5cdcd7210092e9e35e772d82d5f35b4cd"
   },
   {
     "path": "rust-native/scripts/SD-RELEASE.md",
@@ -768,6 +783,11 @@
     "path": "rust-native/scripts/guide_v040.html",
     "bytes": 15329,
     "sha256": "fe9e640da516b9c9fa2010be4d19a5ba7395d68ac3461525be8925143d355007"
+  },
+  {
+    "path": "rust-native/scripts/guide_v041.html",
+    "bytes": 15329,
+    "sha256": "a84f883f22a863846c11984f41d12beea237d647618a56fcea01718e8d0f7f6f"
   },
   {
     "path": "rust-native/scripts/import_personal_skins.py",
@@ -1035,6 +1055,11 @@
     "sha256": "a4e16de7dbcc5e7a5e64d69609b0f7f3b47523ed6242473dce8a1b7a3a02af7d"
   },
   {
+    "path": "rust-native/scripts/package_v041.py",
+    "bytes": 14811,
+    "sha256": "06e35ce0a4e52e51419977b4686677cb31c0adbf9113fb58662a728e0ff49c66"
+  },
+  {
     "path": "rust-native/scripts/package_v09.py",
     "bytes": 11360,
     "sha256": "caa8d12950a659439e3e0f87ea65303b87536c12dcd842b72302c219bd150ed1"
@@ -1083,6 +1108,11 @@
     "path": "rust-native/scripts/prepare_v040.py",
     "bytes": 6108,
     "sha256": "be6ec282a1112b2fdbeb03fefc3d2dbf313063e6587c4cf7d89515a761113d88"
+  },
+  {
+    "path": "rust-native/scripts/prepare_v041.py",
+    "bytes": 6033,
+    "sha256": "8f0deb4f4dde156bcccc1bd2620606f0757ead8d63581805105f4bf9682d188d"
   },
   {
     "path": "rust-native/scripts/preview_v029.py",
@@ -1143,6 +1173,11 @@
     "path": "rust-native/scripts/preview_v040.py",
     "bytes": 2307,
     "sha256": "37293cec749e6918af84689a5f5ad9d9bf531b38c18b3b7bd390250da3e82b84"
+  },
+  {
+    "path": "rust-native/scripts/preview_v041.py",
+    "bytes": 2306,
+    "sha256": "fd568c24521d1a2ee6e30e45124fe1c85486ec661186f87db8370efd69c3c8ce"
   },
   {
     "path": "rust-native/scripts/report_v024_physical_fps.py",
@@ -1273,6 +1308,11 @@
     "path": "rust-native/scripts/run_v040.py",
     "bytes": 781,
     "sha256": "09fba972eeb768d1003cbb2e1417dfd0e16b3b6be1a9b5ace7f995ffa6e8fd3d"
+  },
+  {
+    "path": "rust-native/scripts/run_v041.py",
+    "bytes": 781,
+    "sha256": "d6a512764521cbfaa07a373b2a80e7c918408ab4427660e1e0cdfded55f55024"
   },
   {
     "path": "rust-native/scripts/sync_v023_ready_metadata.py",
@@ -3210,6 +3250,71 @@
     "sha256": "2fdfc594263ffa70f5ef68b825b326c5bf36d1ff7a8289d3d6bcf9af2dc6bb1c"
   },
   {
+    "path": "rust-native/scripts/test_v041_async_save.py",
+    "bytes": 4344,
+    "sha256": "ee6ba77cb866526bae079e596825d6e0c036777d3db7143e2ffa5497b90c1c55"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_crossroads.py",
+    "bytes": 5492,
+    "sha256": "a3dea026f40535d3cb1f8de8ad5e8871258b0383b04f98287872e2b18c65e754"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_gates.py",
+    "bytes": 5533,
+    "sha256": "7cba7d0daafe45e8df079738be6d039991d5d053e7b367539f8bffaeaa5ade54"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_gateview.py",
+    "bytes": 8013,
+    "sha256": "e33dd1fd01461488136a67de9b868589079369671b5f2bec20244179e3c86882"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_gear.py",
+    "bytes": 4773,
+    "sha256": "bb0fda3c39b66bafead2866f17a349b3f62512cadbcb556c6ec443502b44f343"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_launcher.py",
+    "bytes": 3274,
+    "sha256": "429f4d9926e13e0695d47e2108a94e6b532be390301b510740ff38a5aa97cd71"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_lobby.py",
+    "bytes": 8744,
+    "sha256": "d1948d93f563ba3064846bd3d62344d38ce90608d692c93e27593f19efd1fc5e"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_modules.py",
+    "bytes": 10074,
+    "sha256": "7f3e56d5a31c573388504e63034dee0b761fd42cefba77bc249cc56e22b0a1ea"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_personal.py",
+    "bytes": 8058,
+    "sha256": "5ce0a1c0c0011d09617452a7b304c4a8cd5afc0326902416f5e231d67c2e1f06"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_realms.py",
+    "bytes": 4578,
+    "sha256": "bff9c9542bb0d4b48699e986313071678e74404aeb3b481000414eab9bda16c7"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_save_mainloop.py",
+    "bytes": 9589,
+    "sha256": "7b70509cbd42a5fe057868cf4eb3a1aabcda7f934f48bb1546fd03c7dbb2b213"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_slice.py",
+    "bytes": 4651,
+    "sha256": "7187e8e25ffd0c190a94a22742b9eae0907dee7d1a80b753f37c464d6effb620"
+  },
+  {
+    "path": "rust-native/scripts/test_v041_upgrade34.py",
+    "bytes": 8542,
+    "sha256": "0a8f7001eeb7f241574d9fc86cdf8fc27701e076187f2ad176504aecc966b0c9"
+  },
+  {
     "path": "rust-native/scripts/test_v09_held_light.py",
     "bytes": 6625,
     "sha256": "9e264caed4daadd0abd287d9974639a0dbb697fcd0fb193e05df51734d65312f"
@@ -3303,6 +3408,11 @@
     "path": "rust-native/scripts/update_v040_progress.py",
     "bytes": 4895,
     "sha256": "def46f99782262e7364b963d2ad30bb28759ef9028888ad925b8d16da9119033"
+  },
+  {
+    "path": "rust-native/scripts/update_v041_progress.py",
+    "bytes": 3748,
+    "sha256": "57f312500afcc051f353e68551a0a933c09c9c63931edfec879e399476dd38b5"
   },
   {
     "path": "rust-native/scripts/v010_test_appearance.py",
@@ -3473,6 +3583,11 @@
     "path": "rust-native/scripts/v040_save.py",
     "bytes": 3549,
     "sha256": "4525db1fde8778c0dd716c01a5f1333e946adc5ab47768240c0a2b9435590bc7"
+  },
+  {
+    "path": "rust-native/scripts/v041_save.py",
+    "bytes": 3549,
+    "sha256": "dec135e14a512197f5929080c50648ac7a17fd1090a72edef28ffa4c8336b5f4"
   },
   {
     "path": "rust-native/scripts/validate_v030_chest.py",
@@ -3686,8 +3801,8 @@
   },
   {
     "path": "rust-native/src/actors.rs",
-    "bytes": 47042,
-    "sha256": "4b867fae850c1e51221717bb5facf74d0698e9911beb31a20c7292649aef4498"
+    "bytes": 47432,
+    "sha256": "059588e0e32c703f643f0fd85124aa1296895d4b049adb1e529de7d3a4585c39"
   },
   {
     "path": "rust-native/src/addons.rs",
@@ -3698,6 +3813,11 @@
     "path": "rust-native/src/alchemy.rs",
     "bytes": 14119,
     "sha256": "17d4f2a7f56e656dda2b8b96c4366f09abd97788e65070e9f9b99ad547dbf065"
+  },
+  {
+    "path": "rust-native/src/art_pack.rs",
+    "bytes": 42680,
+    "sha256": "65893b5646609581ccb2297778b05cf53394e1e46e2aa767a9b885b9c10130b4"
   },
   {
     "path": "rust-native/src/assets.rs",
@@ -3736,8 +3856,8 @@
   },
   {
     "path": "rust-native/src/content.rs",
-    "bytes": 29594,
-    "sha256": "794a50e0089f76cdab7967c3abf07bb29449738c37675a6bba175cf99bc82550"
+    "bytes": 29567,
+    "sha256": "8b4a48fcb79d4d54221afc8918f1e2a6412bc2bafe4e78d95dcd02ac7832e91e"
   },
   {
     "path": "rust-native/src/crafting_grid.rs",
@@ -3751,8 +3871,8 @@
   },
   {
     "path": "rust-native/src/delta.rs",
-    "bytes": 4839,
-    "sha256": "488b9feeeec3d302b763f8b4020e1567bdd433f64b6a57c5e92491cee8b462f8"
+    "bytes": 4886,
+    "sha256": "fafb168e63baa5bfa12b98b71f60b66497fb7d0ad278c7a86a817bca1c521309"
   },
   {
     "path": "rust-native/src/door_model.rs",
@@ -3766,8 +3886,8 @@
   },
   {
     "path": "rust-native/src/expansion.rs",
-    "bytes": 18160,
-    "sha256": "f7fb48f83a367f82e42784528984d81823fd197ac81a96088535da8652232e6c"
+    "bytes": 16534,
+    "sha256": "138d16304ddce30cc795dcbc1d75fe47f4690397f04c1b542f64383109ea06d1"
   },
   {
     "path": "rust-native/src/farm_texture_data.rs",
@@ -3796,8 +3916,8 @@
   },
   {
     "path": "rust-native/src/game.rs",
-    "bytes": 21124,
-    "sha256": "da028115563b717718e43540389b24fb2cee872ed68b65591d7fb709a3938f23"
+    "bytes": 21152,
+    "sha256": "c216df67f16193bb3d0b7f9df715fbf12d91d7bd97e9b98904717ed83ebdf04f"
   },
   {
     "path": "rust-native/src/gates.rs",
@@ -3811,8 +3931,8 @@
   },
   {
     "path": "rust-native/src/graphics.rs",
-    "bytes": 222056,
-    "sha256": "fb9a88521d735aab3975ecab26df1d103222cdb9fcfa5806430dbccd8992e60b"
+    "bytes": 236070,
+    "sha256": "8969f8edf3dcd57170f8d9f898b01a32f023f80a5d26c4a71673477aca232aaa"
   },
   {
     "path": "rust-native/src/greenway.rs",
@@ -3826,8 +3946,8 @@
   },
   {
     "path": "rust-native/src/hatch.rs",
-    "bytes": 9015,
-    "sha256": "a1b73f72396f4e291daa1a87112195f926994a82b87b64eb56450e75d76b068a"
+    "bytes": 9267,
+    "sha256": "e6636f07007c0a3859e209b2a06019bc27a6461d23ef320bc4bccd9490657f9d"
   },
   {
     "path": "rust-native/src/held.rs",
@@ -3841,8 +3961,8 @@
   },
   {
     "path": "rust-native/src/homestead.rs",
-    "bytes": 28548,
-    "sha256": "0e09de13c5af263327566885e30b78af09e4a62bbec70ca225d4841b2c015a6d"
+    "bytes": 28722,
+    "sha256": "af0a09eaffec8676b489f6bc3e6c55c7a4b5afc01893fd805b60d94e5e772a41"
   },
   {
     "path": "rust-native/src/input.rs",
@@ -3871,8 +3991,8 @@
   },
   {
     "path": "rust-native/src/main.rs",
-    "bytes": 157104,
-    "sha256": "b78beb20ed387151903cd0a6178fee285688e1e36ebe747c57f2d7f3e7bcaca6"
+    "bytes": 157179,
+    "sha256": "3de4f1b9a0a14f11763ac416efdd7831fa784261b55d13d5f7ecc0500f294334"
   },
   {
     "path": "rust-native/src/mobs.rs",
@@ -3896,8 +4016,8 @@
   },
   {
     "path": "rust-native/src/production.rs",
-    "bytes": 18542,
-    "sha256": "f896208443d2d662161853b79cf52efcae3a70a11aa17c5d28b9ccca0fb76443"
+    "bytes": 18548,
+    "sha256": "5e242f686d767df7728b563db80ed17155e18131664285dae834638481439568"
   },
   {
     "path": "rust-native/src/production_food_data.rs",
@@ -3906,8 +4026,8 @@
   },
   {
     "path": "rust-native/src/realms.rs",
-    "bytes": 19045,
-    "sha256": "833eac4ed58fb257f513d9678f6ba3b0881d1c345fdf39d18f7e848b1ab1ebcc"
+    "bytes": 19101,
+    "sha256": "0923fffee731d959545e34185fce62af868ebdcc6a8955885704227e721ae9d7"
   },
   {
     "path": "rust-native/src/redstone.rs",
@@ -3916,8 +4036,8 @@
   },
   {
     "path": "rust-native/src/registry.rs",
-    "bytes": 38182,
-    "sha256": "1234c811358db5709b4889a862251836899b28b2fb40b04fc8c4ac76868e6486"
+    "bytes": 38343,
+    "sha256": "b198637f71d4f98e081bf899b2e61c6f4ac89ead84dd84436d2168b0730c80bf"
   },
   {
     "path": "rust-native/src/render_policy.rs",
@@ -4006,13 +4126,13 @@
   },
   {
     "path": "rust-native/src/workshop.rs",
-    "bytes": 14567,
-    "sha256": "ddb9534fdb79a02beff42b362526a4b36a1af0e58dc3611baefa7e5b33d98c88"
+    "bytes": 14571,
+    "sha256": "ed0ed7ba93e2ea4ff2bfb52cbeb7266f2e6d39dafe19cd95d03d0e38e5fced1c"
   },
   {
     "path": "rust-native/src/world.rs",
     "bytes": 51544,
-    "sha256": "3469488bfc54677ef22cfd512139f81fd37c9185438bc666f692476467b2f86d"
+    "sha256": "d16d68e5874eceecaa1803931c4ad5dfe86db21f3738d2f1e88ca08071d5f193"
   },
   {
     "path": "rust-native/src/world_life.rs",

@@ -228,8 +228,15 @@ pub fn demo() -> World {
         w.catalog_give(crate::bag::CATALOG.iter().position(|&v| v == id).unwrap())
             .unwrap();
     }
+    w.bag.slots[5] = crate::bag::Stack {
+        id: crate::art_pack::RAINBOW_WOOL_ITEM,
+        count: 64,
+        wear: 0,
+    };
     w.bag.hotbar = 4;
     w.sync_bag();
+    w.set(58, 10, 57, crate::art_pack::RAINBOW_WOOL_BLOCK);
+    w.set(59, 10, 56, crate::art_pack::RAINBOW_WOOL_BLOCK);
     spawn(&mut w, 226, Some([60, 10, 58]), None).unwrap();
     name(&mut w, 0, "jeb_").unwrap();
     spawn(&mut w, 225, Some([62, 10, 57]), None).unwrap();

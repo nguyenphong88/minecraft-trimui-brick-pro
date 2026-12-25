@@ -1,4 +1,4 @@
-BrickRust 0.40.0 ALPHA - TG4040 Stock OS - consolidated major release ready for hardware testing
-E:\casino-99\minecraft-trimui-brick-pro\rust-native\outputs\BrickRust-TG4040-0.40.0-ALPHA.zip
-SHA256 cd4a62955280c5cd8b001f60bef8b3238dc403ce7f266e38569f69e324f209f9
-Save 34. Back up data first. 11 ARM64 groups plus v33 upgrade and skin preview. 28 frames total. Physical NOT TESTED.
+BrickRust 0.41.0 ALPHA - TG4040 Stock OS - Polish & Motion release ready for hardware testing
+E:\casino-99\minecraft-trimui-brick-pro\rust-native\outputs\BrickRust-TG4040-0.41.0-ALPHA.zip
+SHA256 5c97be8c8dc972499dc7a73e9f50d612524b8928fdc88bd8fc34050205bee3fd
+Save 35. Back up data first. 11 ARM64 groups plus v34 upgrade and skin preview. 28 frames total. Physical NOT TESTED.

@@ -209,7 +209,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -234,6 +234,7 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         237 => crate::redstone::LAMP_OFF,
         238 => crate::redstone::TNT,
         239 => crate::alchemy::BREW_BLOCK,
+        247 => crate::art_pack::RAINBOW_WOOL_BLOCK,
         232 | 231 => (active.id - 109) as u8,
         224 => (active.id - 105) as u8,
         214..=217 => (active.id - 103) as u8,

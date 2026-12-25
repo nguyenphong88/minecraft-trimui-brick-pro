@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.40.0-ALPHA",
-  "native_elf_sha256": "dec27e755d9b36fa34c88cdd7356b6562c3dc95a126a81696315a4b8ee49c33c",
+  "baseline_release": "0.41.0-ALPHA",
+  "native_elf_sha256": "a467d23513a6e031d8317a4f73bbf6099755870c5bcb179dda40836ef8355157",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -416,6 +416,13 @@
       "SAVE-003": "Save v34 persists BRKEFX01 status effects and Redstone/Brewing blocks with automatic byte-exact v33 backup."
     },
     "evidence": "reports/v040-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v041": {
+    "changes": {
+      "SAVE-003": "Save v35 persists Rainbow Wool (block 134 / item 247), BRKENC01 enchantments, and BRKEFX01 status effects with automatic byte-exact v34 backup."
+    },
+    "evidence": "reports/v041-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

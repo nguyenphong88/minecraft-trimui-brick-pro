@@ -1,1 +1,1 @@
-0.40 consolidated release ready on E (bundles 0.38 Forge + 0.39 Enchant + 0.40 Redstone & Alchemy). Test on physical TG4040 and inspect logs/runtime.log. Next roadmap target: Redstone mechanics (Pistons, Repeaters, Hoppers) or World/Biomes expansion. See reports/v040-final-audit.json.
+0.41 Polish & Motion ready on E (fixes App label 0.41, 59+ item/block textures, jeb_ Rainbow Wool block, Enchanting Table book/rune animation, Enchant glint & animated Lava/Portals/particles). Re-test on physical TG4040. See reports/v041-final-audit.json.

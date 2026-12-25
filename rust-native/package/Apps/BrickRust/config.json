@@ -1,8 +1,8 @@
 {
   "package": "local.brickrust.voxel.alpha",
-  "label": "BrickRust ALPHA",
+  "label": "BrickRust 0.41",
   "icontop": "icon.png",
   "icon": "",
   "launch": "launch.sh",
-  "description": "Native Rust voxel prototype for TG4040 Stock OS. Alpha hardware test."
+  "description": "Redstone, Alchemy, Enchanting, Anvil, Rainbow Wool & Bedrock animations. Native ARM64."
 }
