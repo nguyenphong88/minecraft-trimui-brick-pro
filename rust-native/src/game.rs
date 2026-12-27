@@ -259,6 +259,13 @@ impl World {
             132 => 238,
             133 => 239,
             134 => 247,
+            135 | 136 => 248,
+            137 | 138 => 249,
+            139 | 140 => 250,
+            141 | 142 => 251,
+            143 => 0,
+            144 => 252,
+            145 => 253,
             45 | 46 => 38,
             1 => 2,
             3 => 12,
@@ -273,6 +280,9 @@ impl World {
         }
         if !self.set(p[0], p[1], p[2], if id == 46 { 23 } else { 0 }) {
             return Err("CANNOT MINE HERE");
+        }
+        if crate::automation::is_automation_block(id) {
+            crate::automation::on_remove(self, p, id);
         }
         if crate::redstone::is_component(id) {
             let _ = crate::redstone::update_near(self, p);
@@ -589,7 +599,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=253) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

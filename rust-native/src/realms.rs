@@ -209,7 +209,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=253)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -235,6 +235,12 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         238 => crate::redstone::TNT,
         239 => crate::alchemy::BREW_BLOCK,
         247 => crate::art_pack::RAINBOW_WOOL_BLOCK,
+        248 => crate::automation::REPEATER_OFF,
+        249 => crate::automation::BUTTON_OFF,
+        250 => crate::automation::PISTON,
+        251 => crate::automation::STICKY_PISTON,
+        252 => crate::automation::HOPPER,
+        253 => crate::automation::DAYLIGHT_SENSOR,
         232 | 231 => (active.id - 109) as u8,
         224 => (active.id - 105) as u8,
         214..=217 => (active.id - 103) as u8,
@@ -249,6 +255,9 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     if w.blocked([w.player[0], w.player[1], w.player[2]]) {
         w.set(x, y, z, old);
         return Err("PLAYER IN WAY");
+    }
+    if crate::automation::is_automation_block(id) {
+        crate::automation::on_place(w, p, id);
     }
     if crate::redstone::is_component(id) {
         let _ = crate::redstone::update_near(w, p);

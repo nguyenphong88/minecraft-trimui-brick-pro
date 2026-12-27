@@ -12,7 +12,7 @@ pub struct ItemDef {
     pub stack_limit: u16,
     pub max_wear: u16,
 }
-pub const BLOCK_KEYS: [&str; 135] = [
+pub const BLOCK_KEYS: [&str; 146] = [
     "brickrust:air",
     "brickrust:grass",
     "brickrust:dirt",
@@ -148,8 +148,19 @@ pub const BLOCK_KEYS: [&str; 135] = [
     "brickrust:tnt",
     "brickrust:brewing_stand",
     "brickrust:rainbow_wool",
+    "brickrust:repeater_off",
+    "brickrust:repeater_on",
+    "brickrust:stone_button_off",
+    "brickrust:stone_button_on",
+    "brickrust:piston",
+    "brickrust:piston_extended",
+    "brickrust:sticky_piston",
+    "brickrust:sticky_piston_extended",
+    "brickrust:piston_head",
+    "brickrust:hopper",
+    "brickrust:daylight_sensor",
 ];
-pub const ITEMS: [ItemDef; 229] = [
+pub const ITEMS: [ItemDef; 235] = [
     ItemDef {
         id: ItemId(1),
         key: "brickrust:grass",
@@ -1521,6 +1532,42 @@ pub const ITEMS: [ItemDef; 229] = [
     ItemDef {
         id: ItemId(247),
         key: "brickrust:rainbow_wool",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(248),
+        key: "brickrust:repeater",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(249),
+        key: "brickrust:stone_button",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(250),
+        key: "brickrust:piston",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(251),
+        key: "brickrust:sticky_piston",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(252),
+        key: "brickrust:hopper",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(253),
+        key: "brickrust:daylight_sensor",
         stack_limit: 64,
         max_wear: 0,
     },

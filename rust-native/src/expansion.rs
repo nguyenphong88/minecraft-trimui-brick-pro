@@ -34,6 +34,18 @@ pub fn name(id: u16) -> Option<&'static str> {
     if id == 230 {
         return Some("LAVA BUCKET");
     }
+    if (248..=253).contains(&id) {
+        return Some(
+            [
+                "REDSTONE REPEATER",
+                "STONE BUTTON",
+                "PISTON",
+                "STICKY PISTON",
+                "HOPPER",
+                "DAYLIGHT SENSOR",
+            ][(id - 248) as usize],
+        );
+    }
     if id == 247 {
         return Some("RAINBOW WOOL");
     }
@@ -200,6 +212,9 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u8) -> Option<[f32; 2]> {
+    if (248..=253).contains(&id) {
+        return Some([((id as usize - 248) * 16) as f32, 480.]);
+    }
     if id == 247 {
         return Some([176., 432.]);
     }

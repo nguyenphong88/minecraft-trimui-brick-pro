@@ -1,0 +1,47 @@
+{
+  "version": "0.42.0-ALPHA",
+  "app_label": "BrickRust 0.42",
+  "native_elf_sha256": "361dca15ab68808c82f99305c311a80514eb3c11e14d3d5744899c329ca32a50",
+  "save_version": 36,
+  "automation_record": "BRKAUT01",
+  "automation_components": [
+    "repeater",
+    "stone_button",
+    "redstone_door",
+    "piston",
+    "sticky_piston",
+    "hopper",
+    "daylight_sensor"
+  ],
+  "piston_push_limit": 12,
+  "hopper_slots": 5,
+  "hopper_redstone_lock": true,
+  "repeater_delay_ticks": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "button_pulse_ticks": 20,
+  "daylight_sensor_invertible": true,
+  "catalogue_items": 235,
+  "block_keys": 146,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art including all 12 automation block tiles & 6 item icons. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v042-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.42.0-ALPHA.zip",
+  "sha256": "ec8d5f72f4b7c709cd7bb4c26a6f9140655b06ee4a825085a1062685b8467685",
+  "checks": 11,
+  "captured_frames": 21,
+  "sd_writes": false,
+  "features": [
+    "Redstone Repeater (block 135/136, item 248): 1..4T scheduled delay + directional full power-15 signal refresh",
+    "Stone Button (block 137/138, item 249): 20-tick (1.0s) Redstone pulse with automatic release + Redstone-controlled Doors",
+    "Piston (139/140, item 250) & Sticky Piston (141/142, item 251) + Piston Head (143): 12-block push, Sticky pull, immovable block guard",
+    "Hopper (144, item 252): 5-slot funnel pulling loose world drops & Chest/Furnace outputs, pushing into Chest/Furnace/Hopper below at 2.5 items/s with Redstone locking",
+    "Daylight Sensor (145, item 253): Day/Night invertible Redstone emitter; persisted in BRKAUT01 (save v36)"
+  ],
+  "physical_performance": "NOT TESTED"
+}

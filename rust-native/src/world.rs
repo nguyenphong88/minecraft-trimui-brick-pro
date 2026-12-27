@@ -7,7 +7,7 @@ pub const X: i32 = 512;
 pub const Y: i32 = 48;
 pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 35;
+pub const SAVE_VERSION: u32 = 36;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]
@@ -51,6 +51,7 @@ pub struct World {
     pub tags: crate::hatch::Tags,
     pub enchants: crate::enchant::Enchants,
     pub effects: crate::alchemy::Effects,
+    pub automation: crate::automation::Automation,
     pub actors: Vec<crate::actors::Actor>,
     pub objects: Vec<crate::objects::Object>,
 }
@@ -209,6 +210,7 @@ impl World {
             tags: Default::default(),
             enchants: Default::default(),
             effects: Default::default(),
+            automation: Default::default(),
             actors: Vec::new(),
             objects: Vec::new(),
         }
@@ -613,6 +615,7 @@ impl World {
         crate::hatch::encode(&self.tags, &mut data)?;
         self.enchants.encode(&mut data)?;
         self.effects.encode(&mut data)?;
+        self.automation.encode(&mut data)?;
         crate::rift::encode(self, &mut data)?;
         let encode_us = save_at.elapsed().as_micros();
         let hash_at = std::time::Instant::now();
@@ -811,6 +814,11 @@ impl World {
         {
             return Err(invalid());
         }
+        let (automation, end) = if version >= 36 {
+            crate::automation::Automation::decode(&data, end)?
+        } else {
+            (Default::default(), end)
+        };
         let (effects, end) = if version >= 34 {
             crate::alchemy::Effects::decode(&data, end)?
         } else {
@@ -1048,6 +1056,7 @@ impl World {
             tags,
             enchants,
             effects,
+            automation,
             actors: Vec::new(),
             objects: Vec::new(),
         };

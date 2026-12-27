@@ -88,6 +88,7 @@ impl std::ops::Deref for RecipeBook {
             v.extend(crate::enchant::recipes());
             v.extend(crate::redstone::recipes());
             v.extend(crate::alchemy::recipes());
+            v.extend(crate::automation::recipes());
             v
         })
     }

@@ -85,6 +85,43 @@ const NEIGHBORS: [[i32; 3]; 6] = [
     [0, 0, 1],
     [0, 0, -1],
 ];
+const CUBE_FACE_INDICES: [[usize; 4]; 6] = [
+    [1, 3, 7, 5],
+    [4, 6, 2, 0],
+    [6, 7, 3, 2],
+    [0, 1, 5, 4],
+    [5, 7, 6, 4],
+    [0, 2, 3, 1],
+];
+const CUBE_FACE_SHADES: [f32; 6] = [0.82, 0.72, 1., 0.55, 0.88, 0.7];
+#[derive(Clone, Copy)]
+struct FrustumPlanes([[f32; 4]; 6]);
+impl FrustumPlanes {
+    #[inline]
+    fn from_matrix(m: [f32; 16]) -> Self {
+        let mut planes = [[0f32; 4]; 6];
+        for (idx, (axis, sign)) in [(0, 1.), (0, -1.), (1, 1.), (1, -1.), (2, 1.), (2, -1.)]
+            .into_iter()
+            .enumerate()
+        {
+            planes[idx] = std::array::from_fn(|i| m[i * 4 + 3] + sign * m[i * 4 + axis]);
+        }
+        Self(planes)
+    }
+    #[inline]
+    fn box_visible(&self, lo: [f32; 3], hi: [f32; 3]) -> bool {
+        for p in &self.0 {
+            let far = p[0] * if p[0] >= 0. { hi[0] } else { lo[0] }
+                + p[1] * if p[1] >= 0. { hi[1] } else { lo[1] }
+                + p[2] * if p[2] >= 0. { hi[2] } else { lo[2] }
+                + p[3];
+            if far < -0.01 {
+                return false;
+            }
+        }
+        true
+    }
+}
 fn identity() -> [f32; 16] {
     [
         1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.,
@@ -223,6 +260,7 @@ impl Renderer {
         crate::redstone::paint(&mut pixels);
         crate::alchemy::paint(&mut pixels);
         crate::art_pack::paint(&mut pixels);
+        crate::automation::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -484,6 +522,22 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if id == 145 {
+                                        if face == 2 { 474 } else { 475 }
+                                    } else if id == 144 {
+                                        if face == 2 { 473 } else { 472 }
+                                    } else if id == 143 {
+                                        471
+                                    } else if matches!(id, 141 | 142) {
+                                        if face == 2 { 469 } else if face == 3 { 470 } else { 467 }
+                                    } else if matches!(id, 139 | 140) {
+                                        if face == 2 { 468 } else if face == 3 { 470 } else { 467 }
+                                    } else if matches!(id, 137 | 138) {
+                                        466
+                                    } else if id == 136 {
+                                        465
+                                    } else if id == 135 {
+                                        464
                                     } else if id == 134 {
                                         427
                                     } else if id == 133 {
@@ -691,6 +745,7 @@ impl Renderer {
         let viewpoint = w.camera_pose(ui.settings.camera_mode());
         let view_projection = matrix(viewpoint, self.width as f32 / self.height as f32);
         let frustum = crate::render_policy::Frustum(view_projection);
+        let planes = FrustumPlanes::from_matrix(view_projection);
         self.frame_uploads = 0;
         self.culled_chunks = 0;
         (self.gl.Viewport)(0, 0, self.width, self.height);
@@ -988,17 +1043,24 @@ impl Renderer {
             if age > 2.5 {
                 continue;
             }
+            let spread = age * 0.25;
+            let py = p[1] + 0.2 - age * 0.7;
+            let pad = spread + 0.06;
+            if !planes.box_visible(
+                [p[0] - pad, py - 0.04, p[2] - pad],
+                [p[0] + pad, py + 0.04, p[2] + pad],
+            ) {
+                continue;
+            }
             for n in 0..6 {
                 let phase = n as f32 * 1.047 + age * 2.;
-                self.actor_cube(
-                    [
-                        p[0] + phase.sin() * age * 0.25,
-                        p[1] + 0.2 - age * 0.7,
-                        p[2] + phase.cos() * age * 0.25,
-                    ],
+                let (sn, cs) = phase.sin_cos();
+                self.actor_cube_sc(
+                    [p[0] + sn * spread, py, p[2] + cs * spread],
                     [0.07, 0.012, 0.07],
                     [0.24, 0.48, 0.12],
-                    phase,
+                    cs,
+                    sn,
                 );
             }
         }
@@ -1118,7 +1180,7 @@ impl Renderer {
                 }
             }
         }
-        self.draw_world_animations(w);
+        self.draw_world_animations(w, &planes);
         (self.gl.BindBuffer)(0x8892, self.scratch);
         (self.gl.BufferData)(
             0x8892,
@@ -1201,7 +1263,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.41 W{} {} FPS {}",
+                "BRICKRUST 0.42 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1612,6 +1674,11 @@ impl Renderer {
                     132 if w.bag.active().id == 222 => "B IGNITE TNT",
                     132 => "TNT - POWER OR FLINT",
                     133 => "B USE BREWING STAND",
+                    135 | 136 => "B CYCLE REPEATER DELAY",
+                    137 => "B PRESS BUTTON",
+                    138 => "BUTTON ACTIVE",
+                    144 => "B HOPPER STORE / TAKE",
+                    145 => "B TOGGLE DAY / NIGHT SENSOR",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -2817,25 +2884,60 @@ impl Renderer {
             }
         }
     }
-    fn actor_cube(&mut self, center: [f32; 3], size: [f32; 3], color: [f32; 3], yaw: f32) {
-        let (c, s) = (yaw.cos(), yaw.sin());
-        for (face, corners) in FACES.iter().enumerate() {
-            let shade = [0.82, 0.72, 1., 0.55, 0.88, 0.7][face];
-            for k in [0, 1, 2, 0, 2, 3] {
-                let v = corners[k];
-                let x = (v[0] - 0.5) * size[0];
-                let z = (v[2] - 0.5) * size[2];
-                self.ui.push(Vertex {
-                    p: [
-                        center[0] + x * c + z * s,
-                        center[1] + (v[1] - 0.5) * size[1],
-                        center[2] - x * s + z * c,
-                    ],
-                    c: color.map(|n| n * shade),
-                    uv: [-1., -1.],
-                });
-            }
+    #[inline]
+    fn actor_cube_sc(&mut self, center: [f32; 3], size: [f32; 3], color: [f32; 3], c: f32, s: f32) {
+        let x0 = -0.5 * size[0];
+        let x1 = 0.5 * size[0];
+        let y0 = center[1] - 0.5 * size[1];
+        let y1 = center[1] + 0.5 * size[1];
+        let z0 = -0.5 * size[2];
+        let z1 = 0.5 * size[2];
+        let x0c = x0 * c;
+        let x1c = x1 * c;
+        let x0s = x0 * s;
+        let x1s = x1 * s;
+        let z0s = z0 * s;
+        let z1s = z1 * s;
+        let z0c = z0 * c;
+        let z1c = z1 * c;
+        let xz = [
+            [center[0] + x0c + z0s, center[2] - x0s + z0c],
+            [center[0] + x1c + z0s, center[2] - x1s + z0c],
+            [center[0] + x0c + z1s, center[2] - x0s + z1c],
+            [center[0] + x1c + z1s, center[2] - x1s + z1c],
+        ];
+        let pts = [
+            [xz[0][0], y0, xz[0][1]],
+            [xz[1][0], y0, xz[1][1]],
+            [xz[0][0], y1, xz[0][1]],
+            [xz[1][0], y1, xz[1][1]],
+            [xz[2][0], y0, xz[2][1]],
+            [xz[3][0], y0, xz[3][1]],
+            [xz[2][0], y1, xz[2][1]],
+            [xz[3][0], y1, xz[3][1]],
+        ];
+        self.ui.reserve(36);
+        for face in 0..6 {
+            let shade = CUBE_FACE_SHADES[face];
+            let col = [color[0] * shade, color[1] * shade, color[2] * shade];
+            let idx = CUBE_FACE_INDICES[face];
+            let p0 = pts[idx[0]];
+            let p1 = pts[idx[1]];
+            let p2 = pts[idx[2]];
+            let p3 = pts[idx[3]];
+            self.ui.extend_from_slice(&[
+                Vertex { p: p0, c: col, uv: [-1., -1.] },
+                Vertex { p: p1, c: col, uv: [-1., -1.] },
+                Vertex { p: p2, c: col, uv: [-1., -1.] },
+                Vertex { p: p0, c: col, uv: [-1., -1.] },
+                Vertex { p: p2, c: col, uv: [-1., -1.] },
+                Vertex { p: p3, c: col, uv: [-1., -1.] },
+            ]);
         }
+    }
+    fn actor_cube(&mut self, center: [f32; 3], size: [f32; 3], color: [f32; 3], yaw: f32) {
+        let (s, c) = if yaw == 0. { (0., 1.) } else { yaw.sin_cos() };
+        self.actor_cube_sc(center, size, color, c, s);
     }
     fn actor_body(
         &mut self,
@@ -3517,6 +3619,7 @@ impl Renderer {
         crate::redstone::paint(&mut pixels);
         crate::alchemy::paint(&mut pixels);
         crate::art_pack::paint(&mut pixels);
+        crate::automation::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3638,7 +3741,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.41   /   MOTION", gold, 1.35);
+        self.text(26., 60., "0.42   /   AUTOMATION", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();
@@ -4601,7 +4704,7 @@ impl Renderer {
             let yaw = -0.45f32;
             let size = 0.34 * 1.8;
             let pivot = if item_sprite(held).is_some()
-                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247)
+                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247 | 250..=253)
             {
                 [
                     center[0] + 0.22 * size * yaw.cos(),
@@ -5234,7 +5337,7 @@ impl Renderer {
     /// Lightweight Bedrock-style 3D world animations:
     /// Enchanting Table floating/opening rotating book + bookshelf rune streams,
     /// Torch/Redstone/Furnace/Lava embers, and Brewing Stand potion bubbles.
-    fn draw_world_animations(&mut self, w: &World) {
+    fn draw_world_animations(&mut self, w: &World, planes: &FrustumPlanes) {
         let t = w.game_time;
         let px = w.player[0].floor() as i32;
         let py = w.player[1].floor() as i32;
@@ -5247,19 +5350,37 @@ impl Renderer {
         let z1 = (pz + 14).min(Z - 1);
         let mut enchant_count = 0usize;
         let mut fx_count = 0usize;
+        let mut torch_sc: Option<(f32, f32)> = None;
+        let mut flutter_sin: Option<f32> = None;
+        let mut brew_sc: Option<[(f32, f32); 3]> = None;
         for y in y0..=y1 {
+            let yf = y as f32;
+            let y_base = (y * Z) as usize;
+            let above_y_base = ((y + 1) * Z) as usize;
+            let has_above = y + 1 < Y;
             for z in z0..=z1 {
-                for x in x0..=x1 {
-                    let id = w.get(x, y, z);
-                    if id == 0 {
+                let zf = z as f32;
+                let row_base = (y_base + z as usize) * X as usize;
+                let above_row_base = (above_y_base + z as usize) * X as usize;
+                let row = &w.blocks[row_base + x0 as usize..=row_base + x1 as usize];
+                for (dx_i, &id) in row.iter().enumerate() {
+                    if id < 20 || (id > 20 && id < 121) {
                         continue;
                     }
+                    let x = x0 + dx_i as i32;
                     match id {
                         // Enchanting Table (123): Floating rotating open 3D book + bookshelf rune stream!
                         123 if enchant_count < 6 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf - 1.5, yf, zf - 1.5],
+                                [xf + 2.5, yf + 2.3, zf + 2.5],
+                            ) {
+                                continue;
+                            }
                             enchant_count += 1;
-                            let cx = x as f32 + 0.5;
-                            let cz = z as f32 + 0.5;
+                            let cx = xf + 0.5;
+                            let cz = zf + 0.5;
                             let dx = w.player[0] - cx;
                             let dz = w.player[2] - cz;
                             let dist = dx.hypot(dz);
@@ -5269,21 +5390,27 @@ impl Renderer {
                                 t * 0.75 + (x + z) as f32
                             };
                             let bob = (t * 2.6 + (x * 3 + z * 5) as f32).sin() * 0.065;
-                            let by = y as f32 + 0.96 + bob;
+                            let by = yf + 0.96 + bob;
                             let open = ((6.5 - dist) / 2.8).clamp(0.22, 1.0);
                             let (sn, cs) = yaw.sin_cos();
-                            let spread = 0.08 + 0.10 * open;
-                            let lift = 0.035 * open;
-                            let flutter = (t * 6.0).sin() * 0.025 * open;
-                            // Gold book spine
-                            self.actor_cube([cx, by - 0.015, cz], [0.055, 0.045, 0.34], [0.92, 0.74, 0.22], yaw);
-                            // Left & right crimson-purple leather covers + cream open pages
-                            for side in [-1.0f32, 1.0f32] {
-                                let lx = side * spread;
-                                let p_cover = [cx + lx * cs, by + lift * 0.4, cz - lx * sn];
-                                self.actor_cube(p_cover, [0.20, 0.03, 0.34], [0.58, 0.14, 0.26], yaw);
-                                let p_page = [cx + lx * 0.92 * cs, by + 0.032 + lift + if side > 0. { flutter } else { -flutter * 0.4 }, cz - lx * 0.92 * sn];
-                                self.actor_cube(p_page, [0.17, 0.025, 0.30], [0.96, 0.93, 0.80], yaw);
+                            if planes.box_visible(
+                                [xf, yf + 0.8, zf],
+                                [xf + 1.0, yf + 1.25, zf + 1.0],
+                            ) {
+                                let spread = 0.08 + 0.10 * open;
+                                let lift = 0.035 * open;
+                                let fs = *flutter_sin.get_or_insert_with(|| (t * 6.0).sin() * 0.025);
+                                let flutter = fs * open;
+                                // Gold book spine
+                                self.actor_cube_sc([cx, by - 0.015, cz], [0.055, 0.045, 0.34], [0.92, 0.74, 0.22], cs, sn);
+                                // Left & right crimson-purple leather covers + cream open pages
+                                for side in [-1.0f32, 1.0f32] {
+                                    let lx = side * spread;
+                                    let p_cover = [cx + lx * cs, by + lift * 0.4, cz - lx * sn];
+                                    self.actor_cube_sc(p_cover, [0.20, 0.03, 0.34], [0.58, 0.14, 0.26], cs, sn);
+                                    let p_page = [cx + lx * 0.92 * cs, by + 0.032 + lift + if side > 0. { flutter } else { -flutter * 0.4 }, cz - lx * 0.92 * sn];
+                                    self.actor_cube_sc(p_page, [0.17, 0.025, 0.30], [0.96, 0.93, 0.80], cs, sn);
+                                }
                             }
                             // Floating glowing rune particles drifting from nearby Bookshelves (50) into the book
                             let mut runes = 0usize;
@@ -5292,6 +5419,7 @@ impl Renderer {
                                 if sy < 1 || sy >= Y {
                                     continue;
                                 }
+                                let syf = sy as f32 + 0.55;
                                 for rdx in -2i32..=2 {
                                     for rdz in -2i32..=2 {
                                         if rdx.abs().max(rdz.abs()) != 2 || runes >= 15 {
@@ -5308,17 +5436,21 @@ impl Renderer {
                                         let phase = (t * 0.55 + runes as f32 * 0.27).fract();
                                         let sx = bx as f32 + 0.5 - rdx.signum() as f32 * 0.35;
                                         let sz = bz as f32 + 0.5 - rdz.signum() as f32 * 0.35;
-                                        let syf = sy as f32 + 0.55;
                                         let rx = sx + (cx - sx) * phase;
                                         let rz = sz + (cz - sz) * phase;
                                         let arc = (phase * std::f32::consts::PI).sin() * 0.38;
                                         let ry = syf + (by + 0.10 - syf) * phase + arc;
-                                        let col = if runes % 2 == 0 {
-                                            [0.86, 0.52, 1.0]
-                                        } else {
-                                            [0.45, 0.94, 1.0]
-                                        };
-                                        self.actor_cube([rx, ry, rz], [0.055, 0.055, 0.055], col, t * 2.5 + runes as f32);
+                                        if planes.box_visible(
+                                            [rx - 0.06, ry - 0.06, rz - 0.06],
+                                            [rx + 0.06, ry + 0.06, rz + 0.06],
+                                        ) {
+                                            let col = if runes % 2 == 0 {
+                                                [0.86, 0.52, 1.0]
+                                            } else {
+                                                [0.45, 0.94, 1.0]
+                                            };
+                                            self.actor_cube([rx, ry, rz], [0.055, 0.055, 0.055], col, t * 2.5 + runes as f32);
+                                        }
                                         runes += 1;
                                     }
                                 }
@@ -5326,66 +5458,111 @@ impl Renderer {
                         }
                         // Torch (20) & Redstone Torch (126): flickering flame & rising spark/smoke
                         20 | 126 if fx_count < 48 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf + 0.35, yf + 0.70, zf + 0.35],
+                                [xf + 0.65, yf + 1.30, zf + 0.65],
+                            ) {
+                                continue;
+                            }
                             fx_count += 1;
+                            let (torch_s, torch_c) = *torch_sc.get_or_insert_with(|| (t * 2.).sin_cos());
                             let seed = (x * 31 + y * 17 + z * 43) as f32;
                             let ph = (t * 1.4 + seed * 0.19).fract();
                             let flicker = 0.055 + 0.02 * (t * 14. + seed).sin();
                             let col = if id == 20 { [1.0, 0.86, 0.28] } else { [1.0, 0.20, 0.14] };
-                            self.actor_cube(
-                                [x as f32 + 0.5, y as f32 + 0.84, z as f32 + 0.5],
+                            self.actor_cube_sc(
+                                [xf + 0.5, yf + 0.84, zf + 0.5],
                                 [flicker, flicker * 1.2, flicker],
                                 col,
-                                t * 2.,
+                                torch_c,
+                                torch_s,
                             );
                             let drift = (t * 3. + seed).sin() * 0.06;
-                            self.actor_cube(
-                                [x as f32 + 0.5 + drift, y as f32 + 0.86 + ph * 0.36, z as f32 + 0.5 - drift],
+                            self.actor_cube_sc(
+                                [xf + 0.5 + drift, yf + 0.86 + ph * 0.36, zf + 0.5 - drift],
                                 [0.045, 0.045, 0.045],
                                 if id == 20 { [0.42, 0.42, 0.45] } else { [1.0, 0.32, 0.22] },
+                                1.,
                                 0.,
                             );
                         }
-                        // Active Redstone Dust (125): subtle rising redstone spark
-                        125 if fx_count < 48 && ((x + z) & 1) == 0 => {
+                        // Active Redstone Dust (125) & Repeater ON (136): subtle rising redstone spark
+                        125 | 136 if fx_count < 48 && ((x + z) & 1) == 0 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf + 0.25, yf, zf + 0.25],
+                                [xf + 0.75, yf + 0.45, zf + 0.75],
+                            ) {
+                                continue;
+                            }
                             fx_count += 1;
                             let seed = (x * 19 + z * 37) as f32;
                             let ph = (t * 0.9 + seed * 0.13).fract();
-                            self.actor_cube(
-                                [x as f32 + 0.5 + (seed).sin() * 0.2, y as f32 + 0.08 + ph * 0.30, z as f32 + 0.5 + (seed).cos() * 0.2],
+                            let (ss, sc) = seed.sin_cos();
+                            self.actor_cube_sc(
+                                [xf + 0.5 + ss * 0.2, yf + 0.08 + ph * 0.30, zf + 0.5 + sc * 0.2],
                                 [0.04, 0.04, 0.04],
                                 [1.0, 0.22, 0.16],
+                                1.,
                                 0.,
                             );
                         }
                         // Brewing Stand (133): rising colorful potion vapor bubbles
                         133 if fx_count < 48 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf + 0.25, yf + 0.55, zf + 0.25],
+                                [xf + 0.75, yf + 1.25, zf + 0.75],
+                            ) {
+                                continue;
+                            }
                             fx_count += 1;
+                            let bsc = *brew_sc.get_or_insert_with(|| {
+                                std::array::from_fn(|k| (t * 1.8 + k as f32 * 2.09).sin_cos())
+                            });
                             let cols = [[0.42, 0.88, 1.0], [1.0, 0.48, 0.78], [1.0, 0.66, 0.25]];
+                            let base_ph = t * 0.85 + (x + z) as f32 * 0.1;
                             for k in 0..3 {
-                                let ph = (t * 0.85 + k as f32 * 0.33 + (x + z) as f32 * 0.1).fract();
-                                let ang = t * 1.8 + k as f32 * 2.09;
-                                self.actor_cube(
-                                    [x as f32 + 0.5 + ang.cos() * 0.18, y as f32 + 0.62 + ph * 0.55, z as f32 + 0.5 + ang.sin() * 0.18],
+                                let ph = (base_ph + k as f32 * 0.33).fract();
+                                let (sn, cs) = bsc[k];
+                                self.actor_cube_sc(
+                                    [xf + 0.5 + cs * 0.18, yf + 0.62 + ph * 0.55, zf + 0.5 + sn * 0.18],
                                     [0.055, 0.055, 0.055],
                                     cols[k],
-                                    ang,
+                                    cs,
+                                    sn,
                                 );
                             }
                         }
                         // Lava (121): sparse popping molten ember sparks
-                        121 if fx_count < 48 && ((x * 13 + z * 29) & 7) == 0 && w.get(x, y + 1, z) == 0 => {
+                        121 if fx_count < 48 && ((x * 13 + z * 29) & 7) == 0 => {
+                            if has_above && w.blocks[above_row_base + x as usize] != 0 {
+                                continue;
+                            }
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf + 0.18, yf + 0.80, zf + 0.18],
+                                [xf + 0.82, yf + 1.42, zf + 0.82],
+                            ) {
+                                continue;
+                            }
                             fx_count += 1;
                             let seed = (x * 23 + z * 41) as f32;
                             let ph = (t * 0.75 + seed * 0.17).fract();
                             let arc = (ph * std::f32::consts::PI).sin() * 0.45;
+                            let (ss, sc) = seed.sin_cos();
                             self.actor_cube(
-                                [x as f32 + 0.5 + (seed).sin() * 0.25, y as f32 + 0.88 + arc, z as f32 + 0.5 + (seed).cos() * 0.25],
+                                [xf + 0.5 + ss * 0.25, yf + 0.88 + arc, zf + 0.5 + sc * 0.25],
                                 [0.055, 0.055, 0.055],
                                 [1.0, 0.68, 0.14],
                                 ph * 3.,
                             );
                         }
                         _ => {}
+                    }
+                    if enchant_count >= 6 && fx_count >= 48 {
+                        return;
                     }
                 }
             }
@@ -5451,7 +5628,7 @@ impl Renderer {
             return;
         }
         if item_sprite(id).is_some()
-            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247)
+            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247|250..=253)
         {
             self.held_sprite(id, center, yaw, scale * 1.8);
             return;
@@ -5474,6 +5651,10 @@ impl Renderer {
             crate::content::boxes(122)
         } else if id == 232 {
             crate::content::boxes(123)
+        } else if id == 252 {
+            crate::content::boxes(144)
+        } else if id == 253 {
+            crate::content::boxes(145)
         } else {
             &cube[..]
         };
@@ -5518,7 +5699,15 @@ impl Renderer {
                             [-1., -1.]
                         } else {
                             block_uv(
-                                if id == 247 {
+                                if id == 253 {
+                                    if face == 2 { 474 } else { 475 }
+                                } else if id == 252 {
+                                    if face == 2 { 473 } else { 472 }
+                                } else if id == 251 {
+                                    if face == 2 { 469 } else if face == 3 { 470 } else { 467 }
+                                } else if id == 250 {
+                                    if face == 2 { 468 } else if face == 3 { 470 } else { 467 }
+                                } else if id == 247 {
                                     427
                                 } else if id == 238 {
                                     if face == 2 || face == 3 { 425 } else { 424 }
@@ -5866,6 +6055,11 @@ pub fn frustum_self_test() {
                             });
                             if q[3] > 0. && (0..3).all(|i| q[i].abs() <= q[3]) {
                                 assert!(f.chunk(x, z));
+                                let pl = FrustumPlanes::from_matrix(m);
+                                assert!(pl.box_visible(
+                                    [v[0] - 0.1, v[1] - 0.1, v[2] - 0.1],
+                                    [v[0] + 0.1, v[1] + 0.1, v[2] + 0.1],
+                                ));
                             }
                         }
                     }

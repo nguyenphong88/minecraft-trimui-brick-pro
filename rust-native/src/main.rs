@@ -4,6 +4,7 @@ mod alchemy;
 mod art_pack;
 mod assets;
 mod audio;
+mod automation;
 mod background_save;
 mod bag;
 mod chest_pair;
@@ -136,6 +137,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         redstone::test(&Path::new(&path).join("redstone"))?;
         alchemy::test(&Path::new(&path).join("alchemy"))?;
         art_pack::test(&Path::new(&path).join("art_pack"))?;
+        automation::test(&Path::new(&path).join("automation"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -370,7 +372,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.41.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.42.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -976,6 +978,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let redstone_scene = value(&args, "--fixture-redstone");
     if redstone_scene.is_some() {
         w = redstone::demo();
+    }
+    if args.iter().any(|s| s == "--fixture-automation") {
+        w = automation::demo();
     }
     let start_position = w.player;
     unsafe {
@@ -2683,6 +2688,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
                     }
                     alchemy::tick_effects(&mut w, dt);
+                    for c in automation::tick_20hz(&mut w) {
+                        renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                    }
                     {
                         let pc = [
                             w.player[0].floor() as i32,
@@ -3285,6 +3293,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             });
                             notify(&mut toast, &mut toast_at, msg);
                             println!("REDSTONE_ACTION {}", msg);
+                        } else if let Some((msg, chunks)) = automation::interact(&mut w, p) {
+                            consumed = true;
+                            for c in chunks {
+                                renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                            }
+                            sound.play(if msg.contains("TNT") {
+                                Sound::Hurt
+                            } else {
+                                Sound::Click
+                            });
+                            notify(&mut toast, &mut toast_at, &msg);
+                            println!("AUTOMATION_ACTION {}", msg);
                         }
                     }
                     if !consumed && w.get(p[0], p[1], p[2]) == alchemy::BREW_BLOCK && keys[2] {

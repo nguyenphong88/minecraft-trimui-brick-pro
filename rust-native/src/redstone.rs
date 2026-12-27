@@ -83,7 +83,7 @@ pub fn is_dust(id: u8) -> bool {
 }
 
 pub fn is_component(id: u8) -> bool {
-    (DUST_OFF..=TNT).contains(&id)
+    (DUST_OFF..=TNT).contains(&id) || crate::automation::is_automation_block(id)
 }
 
 /// Returns true if the player or any living actor is standing on pressure plate `p`.
@@ -106,8 +106,9 @@ pub fn plate_pressed(w: &World, p: [i32; 3]) -> bool {
 
 fn is_source(w: &World, p: [i32; 3]) -> bool {
     match w.get(p[0], p[1], p[2]) {
-        TORCH | LEVER_ON => true,
+        TORCH | LEVER_ON | crate::automation::BUTTON_ON => true,
         PLATE => plate_pressed(w, p),
+        crate::automation::DAYLIGHT_SENSOR => crate::automation::sensor_active(w, p),
         _ => false,
     }
 }
@@ -136,6 +137,17 @@ pub fn solve_power(w: &World, origin: [i32; 3]) -> HashMap<[i32; 3], u8> {
                 if is_source(w, p) {
                     power.insert(p, 15);
                     queue.push_back((p, 15));
+                } else if w.get(x, y, z) == crate::automation::REPEATER_ON {
+                    // Powered Repeater outputs fresh signal strength 15 ONLY out its front face!
+                    let facing = w.automation.nodes.get(&p).map_or(0, |n| n.facing);
+                    let d = crate::automation::facing_vec(facing);
+                    let front = [x + d[0], y, z + d[2]];
+                    if World::inside(front[0], front[1], front[2]) {
+                        power.insert(front, 15);
+                        if is_dust(w.get(front[0], front[1], front[2])) {
+                            queue.push_back((front, 15));
+                        }
+                    }
                 }
             }
         }
@@ -246,6 +258,7 @@ pub fn update_near(w: &mut World, origin: [i32; 3]) -> (Vec<[i32; 2]>, usize) {
             }
         }
     }
+    crate::automation::apply_power(w, &power, origin, &mut chunks);
     let mut detonated = 0usize;
     for tnt_pos in primed {
         if w.get(tnt_pos[0], tnt_pos[1], tnt_pos[2]) == TNT {

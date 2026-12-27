@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.41.0-ALPHA",
-  "native_elf_sha256": "a467d23513a6e031d8317a4f73bbf6099755870c5bcb179dda40836ef8355157",
+  "baseline_release": "0.42.0-ALPHA",
+  "native_elf_sha256": "361dca15ab68808c82f99305c311a80514eb3c11e14d3d5744899c329ca32a50",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -423,6 +423,20 @@
       "SAVE-003": "Save v35 persists Rainbow Wool (block 134 / item 247), BRKENC01 enchantments, and BRKEFX01 status effects with automatic byte-exact v34 backup."
     },
     "evidence": "reports/v041-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v042": {
+    "changes": {
+      "REDSTONE-003": "Redstone Repeater (block 135/136, item 248) refreshes directional signal to power 15 with configurable 1..4T scheduled delay.",
+      "REDSTONE-006": "Stone Button (block 137/138, item 249) emits a 20-tick (1.0s) Redstone pulse and auto-releases; Levers & Redstone-controlled Doors integrated.",
+      "REDSTONE-008": "Daylight Sensor (block 145, item 253) emits power during daytime and toggles via B to inverted Night Sensor mode.",
+      "REDSTONE-010": "Piston (block 139/140, item 250) pushes lines of up to 12 movable blocks and respects immovable blocks (Obsidian, Chest, Furnace, Anvil, Enchant Table).",
+      "REDSTONE-011": "Sticky Piston (block 141/142, item 251) pushes movable blocks and pulls the adjacent block back on retraction.",
+      "REDSTONE-015": "Hopper (block 144, item 252) absorbs loose world drops, pulls from Chest/Furnace above, pushes into Chest/Furnace/Hopper below at 2.5 items/s, and locks on Redstone power.",
+      "REDSTONE-029": "Deterministic coordinate-ordered 20Hz automation tick scheduling for Repeaters, Buttons, Daylight Sensors, Pistons, and Hoppers.",
+      "SAVE-003": "Save v36 persists BRKAUT01 automation nodes (up to 256 nodes + 5-slot Hopper buffers) with automatic byte-exact v35 backup."
+    },
+    "evidence": "reports/v042-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }
