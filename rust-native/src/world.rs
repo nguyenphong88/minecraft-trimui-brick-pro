@@ -7,7 +7,7 @@ pub const X: i32 = 512;
 pub const Y: i32 = 48;
 pub const Z: i32 = 512;
 pub const CHUNK: i32 = 16;
-pub const SAVE_VERSION: u32 = 36;
+pub const SAVE_VERSION: u32 = 37;
 pub const VOLUME: usize = (X * Y * Z) as usize;
 pub use crate::content::{COLORS, NAMES};
 #[derive(Clone)]
@@ -52,6 +52,7 @@ pub struct World {
     pub enchants: crate::enchant::Enchants,
     pub effects: crate::alchemy::Effects,
     pub automation: crate::automation::Automation,
+    pub transport: crate::transport_env::Transport,
     pub actors: Vec<crate::actors::Actor>,
     pub objects: Vec<crate::objects::Object>,
 }
@@ -145,10 +146,10 @@ impl World {
             }
         }
 
-        if matches!(old, 10 | 20 | 75 | 76 | 126 | 131) {
+        if matches!(old, 10 | 20 | 75 | 76 | 126 | 131 | 146) {
             self.lights.retain(|p| *p != [x, y, z]);
         }
-        if matches!(id, 10 | 20 | 75 | 76 | 126 | 131) && self.lights.len() < 2048 {
+        if matches!(id, 10 | 20 | 75 | 76 | 126 | 131 | 146) && self.lights.len() < 2048 {
             self.lights.push([x, y, z]);
         }
         if crate::water::is(old)
@@ -211,6 +212,7 @@ impl World {
             enchants: Default::default(),
             effects: Default::default(),
             automation: Default::default(),
+            transport: Default::default(),
             actors: Vec::new(),
             objects: Vec::new(),
         }
@@ -616,6 +618,7 @@ impl World {
         self.enchants.encode(&mut data)?;
         self.effects.encode(&mut data)?;
         self.automation.encode(&mut data)?;
+        self.transport.encode(&mut data)?;
         crate::rift::encode(self, &mut data)?;
         let encode_us = save_at.elapsed().as_micros();
         let hash_at = std::time::Instant::now();
@@ -814,6 +817,11 @@ impl World {
         {
             return Err(invalid());
         }
+        let (transport, end) = if version >= 37 {
+            crate::transport_env::Transport::decode(&data, end)?
+        } else {
+            (Default::default(), end)
+        };
         let (automation, end) = if version >= 36 {
             crate::automation::Automation::decode(&data, end)?
         } else {
@@ -1057,6 +1065,7 @@ impl World {
             enchants,
             effects,
             automation,
+            transport,
             actors: Vec::new(),
             objects: Vec::new(),
         };

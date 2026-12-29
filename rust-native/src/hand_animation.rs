@@ -12,10 +12,10 @@ pub enum Action {
 pub struct HandAnimation {
     pub remaining: f32,
     pub starts: u32,
-    item: u8,
+    item: u16,
 }
 impl HandAnimation {
-    pub fn tick(&mut self, dt: f32, enabled: bool, item: u8) {
+    pub fn tick(&mut self, dt: f32, enabled: bool, item: u16) {
         if !enabled || !dt.is_finite() || self.item != item {
             self.remaining = 0.;
         }

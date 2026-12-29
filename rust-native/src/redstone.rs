@@ -42,37 +42,37 @@ pub fn recipes() -> [Recipe; 6] {
         Recipe {
             name: "4 REDSTONE DUST",
             cost: &[(10, 1), (80, 1)],
-            output: Output::Item(ITEM_DUST as u8, 4),
+            output: Output::Item(ITEM_DUST, 4),
             bench: false,
         },
         Recipe {
             name: "REDSTONE TORCH",
             cost: &[(15, 1), (ITEM_DUST as u8, 1)],
-            output: Output::Item(ITEM_TORCH as u8, 1),
+            output: Output::Item(ITEM_TORCH, 1),
             bench: false,
         },
         Recipe {
             name: "LEVER",
             cost: &[(15, 1), (12, 1)],
-            output: Output::Item(ITEM_LEVER as u8, 1),
+            output: Output::Item(ITEM_LEVER, 1),
             bench: false,
         },
         Recipe {
             name: "PRESSURE PLATE",
             cost: &[(8, 2)],
-            output: Output::Item(ITEM_PLATE as u8, 1),
+            output: Output::Item(ITEM_PLATE, 1),
             bench: false,
         },
         Recipe {
             name: "REDSTONE LAMP",
             cost: &[(10, 1), (ITEM_DUST as u8, 4)],
-            output: Output::Item(ITEM_LAMP as u8, 1),
+            output: Output::Item(ITEM_LAMP, 1),
             bench: true,
         },
         Recipe {
             name: "TNT",
             cost: &[(4, 4), (34, 5)],
-            output: Output::Item(ITEM_TNT as u8, 1),
+            output: Output::Item(ITEM_TNT, 1),
             bench: true,
         },
     ]
@@ -83,7 +83,9 @@ pub fn is_dust(id: u8) -> bool {
 }
 
 pub fn is_component(id: u8) -> bool {
-    (DUST_OFF..=TNT).contains(&id) || crate::automation::is_automation_block(id)
+    (DUST_OFF..=TNT).contains(&id)
+        || crate::automation::is_automation_block(id)
+        || crate::transport_env::is_rail(id)
 }
 
 /// Returns true if the player or any living actor is standing on pressure plate `p`.
@@ -109,6 +111,7 @@ fn is_source(w: &World, p: [i32; 3]) -> bool {
         TORCH | LEVER_ON | crate::automation::BUTTON_ON => true,
         PLATE => plate_pressed(w, p),
         crate::automation::DAYLIGHT_SENSOR => crate::automation::sensor_active(w, p),
+        crate::transport_env::DETECTOR_RAIL => crate::transport_env::detector_active(w, p),
         _ => false,
     }
 }
@@ -259,6 +262,7 @@ pub fn update_near(w: &mut World, origin: [i32; 3]) -> (Vec<[i32; 2]>, usize) {
         }
     }
     crate::automation::apply_power(w, &power, origin, &mut chunks);
+    crate::transport_env::update_rails(w, &power, origin, &mut chunks);
     let mut detonated = 0usize;
     for tnt_pos in primed {
         if w.get(tnt_pos[0], tnt_pos[1], tnt_pos[2]) == TNT {

@@ -1,8 +1,8 @@
 {
   "package": "local.brickrust.voxel.alpha",
-  "label": "BrickRust 0.42",
+  "label": "BrickRust 0.43",
   "icontop": "icon.png",
   "icon": "",
   "launch": "launch.sh",
-  "description": "Redstone Automation: Repeaters, Buttons, Pistons, Sticky Pistons, Hoppers & Sensors. Native ARM64."
+  "description": "Environment & Transport: Gravity, Fire, Rails, Minecarts, Boats & Fishing. Native ARM64."
 }

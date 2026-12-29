@@ -184,37 +184,37 @@ pub fn recipes() -> [Recipe; 6] {
         Recipe {
             name: "REDSTONE REPEATER",
             cost: &[(redstone::ITEM_TORCH as u8, 2), (redstone::ITEM_DUST as u8, 1), (3, 3)],
-            output: Output::Item(ITEM_REPEATER as u8, 1),
+            output: Output::Item(ITEM_REPEATER, 1),
             bench: true,
         },
         Recipe {
             name: "STONE BUTTON",
             cost: &[(3, 1)],
-            output: Output::Item(ITEM_BUTTON as u8, 1),
+            output: Output::Item(ITEM_BUTTON, 1),
             bench: false,
         },
         Recipe {
             name: "PISTON",
             cost: &[(8, 3), (12, 4), (37, 1), (redstone::ITEM_DUST as u8, 1)],
-            output: Output::Item(ITEM_PISTON as u8, 1),
+            output: Output::Item(ITEM_PISTON, 1),
             bench: true,
         },
         Recipe {
             name: "STICKY PISTON",
             cost: &[(ITEM_PISTON as u8, 1), (71, 1)],
-            output: Output::Item(ITEM_STICKY_PISTON as u8, 1),
+            output: Output::Item(ITEM_STICKY_PISTON, 1),
             bench: false,
         },
         Recipe {
             name: "HOPPER",
             cost: &[(37, 5), (16, 1)],
-            output: Output::Item(ITEM_HOPPER as u8, 1),
+            output: Output::Item(ITEM_HOPPER, 1),
             bench: true,
         },
         Recipe {
             name: "DAYLIGHT SENSOR",
             cost: &[(51, 3), (10, 3), (38, 3)],
-            output: Output::Item(ITEM_DAYLIGHT_SENSOR as u8, 1),
+            output: Output::Item(ITEM_DAYLIGHT_SENSOR, 1),
             bench: true,
         },
     ]

@@ -209,7 +209,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=253)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -241,6 +241,10 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         251 => crate::automation::STICKY_PISTON,
         252 => crate::automation::HOPPER,
         253 => crate::automation::DAYLIGHT_SENSOR,
+        254 => crate::transport_env::RAIL,
+        255 => crate::transport_env::POWERED_RAIL_OFF,
+        256 => crate::transport_env::DETECTOR_RAIL,
+        262 => crate::transport_env::GRAVEL,
         232 | 231 => (active.id - 109) as u8,
         224 => (active.id - 105) as u8,
         214..=217 => (active.id - 103) as u8,

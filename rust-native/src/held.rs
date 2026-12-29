@@ -1,10 +1,10 @@
 use crate::world::World;
-pub const WOOD_PICK: u8 = 240;
-pub const STONE_PICK: u8 = 241;
-pub const AXE: u8 = 242;
-pub fn selected(w: &World, action: bool) -> u8 {
+pub const WOOD_PICK: u16 = 240;
+pub const STONE_PICK: u16 = 241;
+pub const AXE: u16 = 242;
+pub fn selected(w: &World, action: bool) -> u16 {
     if w.bag.enabled {
-        return w.bag.active().id as u8;
+        return w.bag.active().id;
     }
     if action {
         let eye = [w.player[0], w.player[1] + 1.62, w.player[2]];
@@ -30,7 +30,7 @@ pub fn selected(w: &World, action: bool) -> u8 {
         return 0;
     }
     if w.creative || w.inventory[w.selected as usize] > 0 {
-        w.selected
+        w.selected as u16
     } else {
         0
     }

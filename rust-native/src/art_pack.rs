@@ -7,7 +7,7 @@ pub const RAINBOW_WOOL_BLOCK: u8 = 134;
 pub const RAINBOW_WOOL_ITEM: u16 = 247;
 
 /// Base fallback icon coordinates (row y=448, x=0..192) when no external sidecar pack is installed.
-pub fn base_fallback_uv(id: u8) -> Option<[f32; 2]> {
+pub fn base_fallback_uv(id: u16) -> Option<[f32; 2]> {
     let slot = match id {
         14 => 0,  // Coal
         15 => 1,  // Stick
@@ -966,7 +966,7 @@ pub fn test(dir: &Path) -> io::Result<()> {
     let mut buf = vec![0u8; 256 * 512 * 4];
     paint_expansion_fallback(&mut buf);
     paint(&mut buf);
-    for id in [14u8, 15, 20, 29, 30, 32, 33, 34, 35, 36, 37, 44] {
+    for id in [14u16, 15, 20, 29, 30, 32, 33, 34, 35, 36, 37, 44] {
         let [ox, oy] = base_fallback_uv(id).expect("missing base fallback uv");
         let mut opaque = 0usize;
         for y in 0..16 {

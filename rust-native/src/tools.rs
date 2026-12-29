@@ -218,8 +218,8 @@ pub fn is_hoe(id: u16) -> bool {
 pub fn name(id: u16) -> Option<&'static str> {
     get(id).map(|t| t.name)
 }
-pub fn sprite(id: u8) -> Option<[f32; 2]> {
-    get(id as u16).map(|t| {
+pub fn sprite(id: u16) -> Option<[f32; 2]> {
+    get(id).map(|t| {
         [
             ((t.slot % 16) * 16) as f32,
             (128 + (t.slot / 16) * 16) as f32,
@@ -275,6 +275,8 @@ pub fn mining(t: &Tool, id: u8) -> Result<f32, &'static str> {
         122 => (5., Kind::Pick, 0),
         123 => (5., Kind::Pick, 0),
         130 | 131 | 133 | 139..=145 => (1.5, Kind::Pick, 0),
+        147..=150 => (0.7, Kind::Pick, 0),
+        151 => (0.6, Kind::Shovel, 0),
         17 => (3.5, Kind::Pick, 0),
         5 | 65 => (2., Kind::Axe, 0),
         8 | 9 | 16 | 47..=50 => (2.5, Kind::Axe, 0),
@@ -305,7 +307,7 @@ pub fn self_test(dir: &std::path::Path) -> std::io::Result<()> {
                 1562
             }
         );
-        assert!(sprite(t.id as u8).is_some());
+        assert!(sprite(t.id).is_some());
     }
     assert!(mining(get(110).unwrap(), 44).unwrap() < mining(get(104).unwrap(), 5).unwrap());
     assert!(mining(get(115).unwrap(), 44).is_err());

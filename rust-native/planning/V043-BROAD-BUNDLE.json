@@ -1,0 +1,41 @@
+{
+  "version": "0.43.0-ALPHA",
+  "app_label": "BrickRust 0.43",
+  "native_elf_sha256": "e01eb964a4464a442397aaf3cb15abba655de3cf9e2020e89b7434f652b992c5",
+  "save_version": 37,
+  "transport_record": "BRKTRN01",
+  "item_id_width": "u16",
+  "transport_env_features": [
+    "falling_sand_gravel_gravity",
+    "gravel_flint_drop",
+    "fire_ignite_spread_burn_extinguish",
+    "fire_screen_overlay",
+    "rails",
+    "powered_rails",
+    "detector_rails",
+    "ridable_minecart",
+    "ridable_oak_boat",
+    "fishing_rod_3d_bobber_cod_smelting"
+  ],
+  "max_vehicles": 16,
+  "catalogue_items": 244,
+  "block_keys": 152,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art including animated Fire tile, Rails/Powered/Detector/Gravel tiles, 9 item icons (254..262), and 3D Minecart/Boat/Bobber models. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v043-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.43.0-ALPHA.zip",
+  "sha256": "14ff3085c0a14d6150d90508cc131274b081762b8218a09fbd4b26b80ca8d456",
+  "checks": 11,
+  "captured_frames": 22,
+  "sd_writes": false,
+  "features": [
+    "Falling Sand (4) & Gravel (151, item 262) gravity + deterministic ~10% Flint drop on Gravel mining",
+    "Fire (146): Flint & Steel ignition, dynamic light, player/mob burn damage (Fire Resistance & Water immunity), flammable spread, rain/water extinguish, animated tile & bottom-edge screen Fire overlay",
+    "Rails (147/254), Powered Rails (148-149/255), Detector Rails (150/256): Redstone boost/brake + power-15 cart detection",
+    "Ridable 3D Minecart (257) & Oak Boat (258): track following/corners, smooth water sailing, B mount / A or B dismount",
+    "Fishing Rod (259) + 3D bobber & fishing line + bite alert + Raw Cod (260) & Furnace-cooked Cooked Cod (261); persisted in BRKTRN01 (save v37) with u16 item IDs"
+  ],
+  "physical_performance": "NOT TESTED"
+}

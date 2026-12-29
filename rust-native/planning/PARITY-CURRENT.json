@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.42.0-ALPHA",
-  "native_elf_sha256": "361dca15ab68808c82f99305c311a80514eb3c11e14d3d5744899c329ca32a50",
+  "baseline_release": "0.43.0-ALPHA",
+  "native_elf_sha256": "e01eb964a4464a442397aaf3cb15abba655de3cf9e2020e89b7434f652b992c5",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -437,6 +437,23 @@
       "SAVE-003": "Save v36 persists BRKAUT01 automation nodes (up to 256 nodes + 5-slot Hopper buffers) with automatic byte-exact v35 backup."
     },
     "evidence": "reports/v042-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v043": {
+    "changes": {
+      "BLOCK-013": "Falling Sand (4) and Gravel (151, item 262) fall deterministically under gravity when unsupported; mining Gravel drops Flint (~10%).",
+      "COMBAT-016": "Fire (146) ignited by Flint & Steel damages player and mobs over time; Water and Fire Resistance potion extinguish/prevent burn.",
+      "COMBAT-017": "Fire spreads deterministically to adjacent flammable blocks (Wood, Leaves, Planks, Bookshelf, Wool, Rainbow Wool, Hay) and extinguishes in Water or Rain.",
+      "AV-031": "Animated Fire block tile (496), rising 3D flame embers, and bottom-edge burning screen overlay while player burn_timer > 0.",
+      "REDSTONE-019": "Rails (block 147, item 254) guide Minecarts along straight tracks and 90-degree corners.",
+      "REDSTONE-020": "Powered Rails (blocks 148/149, item 255) boost Minecarts when Redstone-powered and brake them when unpowered.",
+      "REDSTONE-021": "Detector Rails (block 150, item 256) emit Redstone power 15 when a Minecart rolls over them.",
+      "REDSTONE-022": "Ridable 3D Minecart (item 257) places onto rails, follows tracks, responds to Powered/Detector Rails, and mounts/dismounts cleanly.",
+      "PLAYER-015": "Ridable 3D Oak Boat (item 258) launches on water for fast sailing and smooth mount/dismount alongside Minecart vehicle riding.",
+      "FARM-022": "Fishing Rod (item 259) casts a 3D bobber & fishing line into water, alerts on bite, reels in Raw Cod (260) + bonus treasure & XP, and smelts into Cooked Cod (261).",
+      "SAVE-003": "Save v37 persists BRKTRN01 transport/environment state (vehicles, burn_timer, tick_counter, catches) with automatic byte-exact v36 backup."
+    },
+    "evidence": "reports/v043-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

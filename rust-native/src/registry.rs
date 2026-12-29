@@ -12,7 +12,7 @@ pub struct ItemDef {
     pub stack_limit: u16,
     pub max_wear: u16,
 }
-pub const BLOCK_KEYS: [&str; 146] = [
+pub const BLOCK_KEYS: [&str; 152] = [
     "brickrust:air",
     "brickrust:grass",
     "brickrust:dirt",
@@ -159,8 +159,14 @@ pub const BLOCK_KEYS: [&str; 146] = [
     "brickrust:piston_head",
     "brickrust:hopper",
     "brickrust:daylight_sensor",
+    "brickrust:fire",
+    "brickrust:rail",
+    "brickrust:powered_rail_off",
+    "brickrust:powered_rail_on",
+    "brickrust:detector_rail",
+    "brickrust:gravel",
 ];
-pub const ITEMS: [ItemDef; 235] = [
+pub const ITEMS: [ItemDef; 244] = [
     ItemDef {
         id: ItemId(1),
         key: "brickrust:grass",
@@ -1568,6 +1574,60 @@ pub const ITEMS: [ItemDef; 235] = [
     ItemDef {
         id: ItemId(253),
         key: "brickrust:daylight_sensor",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(254),
+        key: "brickrust:rail",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(255),
+        key: "brickrust:powered_rail",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(256),
+        key: "brickrust:detector_rail",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(257),
+        key: "brickrust:minecart",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(258),
+        key: "brickrust:oak_boat",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(259),
+        key: "brickrust:fishing_rod",
+        stack_limit: 1,
+        max_wear: 64,
+    },
+    ItemDef {
+        id: ItemId(260),
+        key: "brickrust:raw_cod",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(261),
+        key: "brickrust:cooked_cod",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(262),
+        key: "brickrust:gravel",
         stack_limit: 64,
         max_wear: 0,
     },

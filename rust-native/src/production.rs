@@ -70,7 +70,7 @@ pub fn name(id: u16) -> Option<&'static str> {
 pub fn reference_key(id: u16) -> Option<&'static str> {
     ITEMS.iter().find(|v| v.0 == id).map(|v| v.3)
 }
-pub fn sprite(id: u8) -> Option<[f32; 2]> {
+pub fn sprite(id: u16) -> Option<[f32; 2]> {
     if (92..=99).contains(&id) {
         Some([
             ((id as usize % 16) * 16) as f32,

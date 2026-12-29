@@ -79,7 +79,7 @@ impl std::ops::Deref for RecipeBook {
                 v.push(Recipe {
                     name: &e.label,
                     cost: &e.cost,
-                    output: Output::Item(214 + i as u8, e.out),
+                    output: Output::Item(214 + i as u16, e.out),
                     bench: false,
                 });
             }
@@ -89,6 +89,7 @@ impl std::ops::Deref for RecipeBook {
             v.extend(crate::redstone::recipes());
             v.extend(crate::alchemy::recipes());
             v.extend(crate::automation::recipes());
+            v.extend(crate::transport_env::recipes());
             v
         })
     }

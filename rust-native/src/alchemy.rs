@@ -77,7 +77,7 @@ pub fn recipes() -> [Recipe; 1] {
     [Recipe {
         name: "BREWING STAND",
         cost: &[(12, 3), (138, 1)],
-        output: Output::Item(ITEM_BREW_STAND as u8, 1),
+        output: Output::Item(ITEM_BREW_STAND, 1),
         bench: true,
     }]
 }

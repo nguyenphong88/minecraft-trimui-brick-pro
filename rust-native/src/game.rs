@@ -33,7 +33,7 @@ pub struct UiState<'a> {
     pub oxygen: f32,
     pub route: Option<usize>,
     pub player_walk: f32,
-    pub held: u8,
+    pub held: u16,
     pub menu: Menu,
     pub cursor: usize,
     pub browser: &'a crate::workshop::Browser,
@@ -234,7 +234,7 @@ impl World {
         }
         let id = if crate::water::is(id) { 23 } else { id };
         self.mining_seconds(id)?;
-        let drop = match id {
+        let drop: u16 = match id {
             62 => 6,
             63 => 125,
             64 => 86,
@@ -242,12 +242,12 @@ impl World {
             66 => 2,
             69 => 138,
             72 => 139,
-            67..=78 => id + 59,
-            79..=93 => id + 76,
+            67..=78 => id as u16 + 59,
+            79..=93 => id as u16 + 76,
             94 => 171,
-            95..=104 => id + 82,
-            105..=110 => id + 96,
-            111..=114 => id + 103,
+            95..=104 => id as u16 + 82,
+            105..=110 => id as u16 + 96,
+            111..=114 => id as u16 + 103,
             119 | 120 => 224,
             122 => 231,
             123 => 232,
@@ -266,16 +266,27 @@ impl World {
             143 => 0,
             144 => 252,
             145 => 253,
+            146 => 0,
+            147 => 254,
+            148 | 149 => 255,
+            150 => 256,
+            151 => {
+                if ((p[0].wrapping_mul(7) + p[2].wrapping_mul(13) + self.transport.tick_counter as i32) % 10) == 0 {
+                    70
+                } else {
+                    262
+                }
+            }
             45 | 46 => 38,
             1 => 2,
             3 => 12,
             13 => 14,
-            _ => id,
+            _ => id as u16,
         };
         if !self.creative && drop >= 64 && !self.bag.enabled {
             return Err("SLOTS REQUIRED");
         }
-        if !self.creative && !self.bag.enabled && self.inventory[drop as usize] >= STACK_MAX {
+        if !self.creative && drop > 0 && !self.bag.enabled && self.inventory[drop as usize] >= STACK_MAX {
             return Err("BAG FULL");
         }
         if !self.set(p[0], p[1], p[2], if id == 46 { 23 } else { 0 }) {
@@ -287,10 +298,13 @@ impl World {
         if crate::redstone::is_component(id) {
             let _ = crate::redstone::update_near(self, p);
         }
+        if drop == 0 {
+            return Ok(0);
+        }
         if !self.creative {
             if drop >= 64 {
                 let s = crate::bag::Stack {
-                    id: drop as u16,
+                    id: drop,
                     count: 1,
                     wear: 0,
                 };
@@ -305,7 +319,7 @@ impl World {
                 } else {
                     self.bag.add(s)?;
                 }
-                return Ok(drop);
+                return Ok(drop.min(255) as u8);
             }
             self.inventory[drop as usize] += 1;
             if !self.bag.enabled {
@@ -332,7 +346,7 @@ impl World {
             self.leaf_fx
                 .push((p.map(|v| v as f32 + 0.5), self.game_time));
         }
-        Ok(drop)
+        Ok(drop.min(255) as u8)
     }
     pub fn place_legacy(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         let id = self.selected;
@@ -599,7 +613,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=253) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

@@ -261,6 +261,7 @@ impl Renderer {
         crate::alchemy::paint(&mut pixels);
         crate::art_pack::paint(&mut pixels);
         crate::automation::paint(&mut pixels);
+        crate::transport_env::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -375,12 +376,14 @@ impl Renderer {
                     }
                     let fluid = crate::water::is(id);
 
-                    if matches!(id, 21 | 22 | 24) {
+                    if matches!(id, 21 | 22 | 24 | 146) {
                         let tile = match id {
                             21 => 171,
                             22 => 172,
+                            146 => 496,
                             _ => 173,
                         };
+                        let tint = if id == 146 { [1.35; 3] } else { [0.92; 3] };
                         for quad in [
                             [
                                 [0.146, 0., 0.146],
@@ -400,7 +403,7 @@ impl Renderer {
                                 let t = [[0., 1.], [0., 0.], [1., 0.], [1., 1.]][k];
                                 vertices.push(Vertex {
                                     p: [x as f32 + q[0], y as f32 + q[1], z as f32 + q[2]],
-                                    c: [0.92; 3],
+                                    c: tint,
                                     uv: block_uv(tile, t),
                                 });
                             }
@@ -522,6 +525,8 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if (147..=151).contains(&id) {
+                                        497 + id as usize - 147
                                     } else if id == 145 {
                                         if face == 2 { 474 } else { 475 }
                                     } else if id == 144 {
@@ -1085,7 +1090,7 @@ impl Renderer {
                     d.pos[1] + 0.17 + (d.age as f32 / 20. * 3. + d.serial as f32).sin() * 0.04,
                     d.pos[2],
                 ];
-                self.held_geometry(d.stack.id as u8, pos, d.age as f32 / 20. * 1.4, 0.18);
+                self.held_geometry(d.stack.id, pos, d.age as f32 / 20. * 1.4, 0.18);
             }
         }
         if w.sleep.is_none() && ui.settings.third_person && ui.emote.is_none() {
@@ -1263,7 +1268,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.42 W{} {} FPS {}",
+                "BRICKRUST 0.43 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1374,6 +1379,26 @@ impl Renderer {
                 self.rect(507., 0., 5., 384., col);
                 self.rect(5., 0., 502., 4., col);
                 self.rect(5., 380., 502., 4., col);
+            }
+            if w.transport.burn_timer > 0. {
+                for i in 0..16 {
+                    let x = i as f32 * 32.;
+                    let h = 24. + 18. * ((w.game_time * 12. + i as f32 * 1.1).sin() * 0.5 + 0.5);
+                    self.rect(x, 384. - h, 32., h, [0.95, 0.34, 0.06]);
+                    self.rect(x + 4., 384. - h * 0.62, 24., h * 0.62, [1.0, 0.72, 0.12]);
+                }
+                self.rect(198., 270., 116., 16., [0.36, 0.08, 0.04]);
+                self.text(208., 274., "BURNING", [1.0, 0.86, 0.28], 1.2);
+            }
+            if let Some(bob) = &w.transport.bobber {
+                if bob.bite > 0. {
+                    self.rect(144., 268., 224., 18., [0.06, 0.16, 0.20]);
+                    self.text(154., 272., "BITE - PRESS B TO REEL", [0.45, 1.0, 0.75], 1.15);
+                }
+            }
+            if crate::transport_env::is_riding(w) {
+                self.rect(118., 288., 276., 16., [0.07, 0.12, 0.16]);
+                self.text(128., 292., "RIDING - A JUMP OR B DISMOUNT", [0.96, 0.90, 0.52], 1.02);
             }
             if !w.creative {
                 self.rect(295., 30., 211., 15., [0.08, 0.11, 0.15]);
@@ -1679,6 +1704,9 @@ impl Renderer {
                     138 => "BUTTON ACTIVE",
                     144 => "B HOPPER STORE / TAKE",
                     145 => "B TOGGLE DAY / NIGHT SENSOR",
+                    146 => "FIRE - X EXTINGUISH",
+                    147..=150 if w.bag.active().id == 257 => "B PLACE MINECART",
+                    147..=150 => "RAIL TRACK",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -3205,7 +3233,7 @@ impl Renderer {
             return;
         }
         let p = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-        if let Some([ox, oy]) = self.sprite_uv(id as u8) {
+        if let Some([ox, oy]) = self.sprite_uv(id as u16) {
             if self.assets.is_some() || oy >= 128. {
                 for k in [0, 1, 2, 0, 2, 3] {
                     let q = [[0., 0.], [1., 0.], [1., 1.], [0., 1.]][k];
@@ -3620,6 +3648,7 @@ impl Renderer {
         crate::alchemy::paint(&mut pixels);
         crate::art_pack::paint(&mut pixels);
         crate::automation::paint(&mut pixels);
+        crate::transport_env::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3741,7 +3770,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.42   /   AUTOMATION", gold, 1.35);
+        self.text(26., 60., "0.43   /   TRANSPORT", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();
@@ -4692,7 +4721,7 @@ impl Renderer {
 }
 
 impl Renderer {
-    fn firstperson_arm(&mut self, swing: f32, held: u8, walk: f32, time: f32, enchanted: bool) {
+    fn firstperson_arm(&mut self, swing: f32, held: u16, walk: f32, time: f32, enchanted: bool) {
         let arc = (swing / crate::hand_animation::DURATION * std::f32::consts::PI).sin();
         let bob_x = walk.sin() * 0.028;
         let bob_y = -(walk.cos().abs()) * 0.024;
@@ -4704,7 +4733,7 @@ impl Renderer {
             let yaw = -0.45f32;
             let size = 0.34 * 1.8;
             let pivot = if item_sprite(held).is_some()
-                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247 | 250..=253)
+                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247 | 250..=253 | 262)
             {
                 [
                     center[0] + 0.22 * size * yaw.cos(),
@@ -4849,7 +4878,7 @@ impl Renderer {
         pos: [f32; 3],
         yaw: f32,
         walk: f32,
-        held: u8,
+        held: u16,
         swing: f32,
     ) {
         let a = crate::actors::Actor {
@@ -5332,6 +5361,19 @@ impl Renderer {
                 pt.as_ptr() as _,
             );
         }
+        // Live animated Fire (block 146, tile 496 at x=0, y=496)
+        let fl = crate::transport_env::fire_frame(f);
+        (self.gl.TexSubImage2D)(
+            0x0de1,
+            0,
+            0,
+            496,
+            16,
+            16,
+            0x1908,
+            0x1401,
+            fl.as_ptr() as _,
+        );
         self.water_frame = f;
     }
     /// Lightweight Bedrock-style 3D world animations:
@@ -5535,6 +5577,27 @@ impl Renderer {
                                 );
                             }
                         }
+                        // Fire (146): rising glowing flame embers & smoke wisps
+                        146 if fx_count < 48 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf + 0.1, yf + 0.2, zf + 0.1],
+                                [xf + 0.9, yf + 1.5, zf + 0.9],
+                            ) {
+                                continue;
+                            }
+                            fx_count += 1;
+                            let seed = (x * 29 + z * 17) as f32;
+                            let ph = (t * 1.6 + seed * 0.23).fract();
+                            let (ss, sc) = (seed + t * 2.).sin_cos();
+                            self.actor_cube_sc(
+                                [xf + 0.5 + ss * 0.22, yf + 0.35 + ph * 0.95, zf + 0.5 + sc * 0.22],
+                                [0.06, 0.06, 0.06],
+                                [1.0, 0.58 + 0.35 * (1. - ph), 0.12],
+                                sc,
+                                ss,
+                            );
+                        }
                         // Lava (121): sparse popping molten ember sparks
                         121 if fx_count < 48 && ((x * 13 + z * 29) & 7) == 0 => {
                             if has_above && w.blocks[above_row_base + x as usize] != 0 {
@@ -5562,9 +5625,87 @@ impl Renderer {
                         _ => {}
                     }
                     if enchant_count >= 6 && fx_count >= 48 {
-                        return;
+                        break;
                     }
                 }
+                if enchant_count >= 6 && fx_count >= 48 {
+                    break;
+                }
+            }
+            if enchant_count >= 6 && fx_count >= 48 {
+                break;
+            }
+        }
+        // Render 3D Minecarts & Oak Boats
+        for v in &w.transport.vehicles {
+            if !planes.box_visible(
+                [v.pos[0] - 1.1, v.pos[1] - 0.3, v.pos[2] - 1.1],
+                [v.pos[0] + 1.1, v.pos[1] + 1.1, v.pos[2] + 1.1],
+            ) {
+                continue;
+            }
+            let (sn, cs) = v.yaw.sin_cos();
+            let mut part = |lx: f32, ly: f32, lz: f32, sz: [f32; 3], col: [f32; 3]| {
+                self.actor_cube_sc(
+                    [v.pos[0] + lx * cs + lz * sn, v.pos[1] + ly, v.pos[2] - lx * sn + lz * cs],
+                    sz,
+                    col,
+                    cs,
+                    sn,
+                );
+            };
+            if v.kind == crate::transport_env::VEHICLE_MINECART {
+                let iron = [0.64, 0.67, 0.72];
+                let dark = [0.24, 0.26, 0.30];
+                part(0., 0.12, 0., [0.76, 0.10, 0.92], dark);
+                part(-0.36, 0.36, 0., [0.08, 0.44, 0.92], iron);
+                part(0.36, 0.36, 0., [0.08, 0.44, 0.92], iron);
+                part(0., 0.36, -0.44, [0.76, 0.44, 0.08], iron);
+                part(0., 0.36, 0.44, [0.76, 0.44, 0.08], iron);
+                for wx in [-0.30, 0.30] {
+                    for wz in [-0.32, 0.32] {
+                        part(wx, 0.05, wz, [0.10, 0.14, 0.14], [0.16, 0.18, 0.20]);
+                    }
+                }
+            } else {
+                let oak = [0.68, 0.48, 0.25];
+                let trim = [0.48, 0.31, 0.15];
+                let bob = (t * 2.5 + v.pos[0]).sin() * 0.03;
+                part(0., 0.10 + bob, 0., [1.05, 0.12, 1.38], trim);
+                part(-0.48, 0.28 + bob, 0., [0.10, 0.32, 1.38], oak);
+                part(0.48, 0.28 + bob, 0., [0.10, 0.32, 1.38], oak);
+                part(0., 0.28 + bob, -0.66, [1.05, 0.32, 0.10], oak);
+                part(0., 0.28 + bob, 0.66, [1.05, 0.32, 0.10], oak);
+                // Oars
+                for side in [-1.0f32, 1.0f32] {
+                    part(side * 0.68, 0.34 + bob, 0.05, [0.44, 0.07, 0.09], [0.78, 0.58, 0.34]);
+                }
+            }
+        }
+        // Render 3D Fishing Bobber & segmented fishing line
+        if let Some(bob) = &w.transport.bobber {
+            let dip = if bob.bite > 0. {
+                -0.16 + (t * 22.).sin() * 0.06
+            } else {
+                (t * 3.2).sin() * 0.03
+            };
+            let bp = [bob.pos[0], bob.pos[1] + dip, bob.pos[2]];
+            self.actor_cube_sc([bp[0], bp[1] + 0.05, bp[2]], [0.14, 0.10, 0.14], [0.92, 0.18, 0.14], 1., 0.);
+            self.actor_cube_sc([bp[0], bp[1] - 0.04, bp[2]], [0.14, 0.09, 0.14], [0.96, 0.96, 0.98], 1., 0.);
+            let tip = [
+                w.player[0] + w.player[3].cos() * 0.35 + w.player[3].sin() * 0.45,
+                w.player[1] + 1.35,
+                w.player[2] + w.player[3].sin() * 0.35 - w.player[3].cos() * 0.45,
+            ];
+            for k in 1..=8 {
+                let s = k as f32 / 9.;
+                let sag = (s * std::f32::consts::PI).sin() * 0.18;
+                let lp = [
+                    tip[0] + (bp[0] - tip[0]) * s,
+                    tip[1] + (bp[1] + 0.08 - tip[1]) * s - sag,
+                    tip[2] + (bp[2] - tip[2]) * s,
+                ];
+                self.actor_cube_sc(lp, [0.025, 0.025, 0.025], [0.92, 0.94, 0.98], 1., 0.);
             }
         }
     }
@@ -5623,12 +5764,12 @@ impl Renderer {
         }
         out
     }
-    fn held_geometry(&mut self, id: u8, center: [f32; 3], yaw: f32, scale: f32) {
+    fn held_geometry(&mut self, id: u16, center: [f32; 3], yaw: f32, scale: f32) {
         if id == 0 {
             return;
         }
         if item_sprite(id).is_some()
-            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247|250..=253)
+            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247|250..=253|262)
         {
             self.held_sprite(id, center, yaw, scale * 1.8);
             return;
@@ -5646,7 +5787,7 @@ impl Renderer {
             ([0.; 3], [1.; 3])
         }];
         let shapes = if matches!(id, 20 | 38) {
-            crate::content::boxes(if id == 38 { 45 } else { id })
+            crate::content::boxes(if id == 38 { 45 } else { id as u8 })
         } else if id == 231 {
             crate::content::boxes(122)
         } else if id == 232 {
@@ -5674,7 +5815,7 @@ impl Renderer {
                             13
                         }
                     }
-                    (47..=60, _) => crate::expansion::block_tile(id, face).unwrap() as u8,
+                    (47..=60, _) => crate::expansion::block_tile(id as u8, face).unwrap() as u16,
                     _ => id,
                 };
                 for k in [0, 1, 2, 0, 2, 3] {
@@ -5699,7 +5840,9 @@ impl Renderer {
                             [-1., -1.]
                         } else {
                             block_uv(
-                                if id == 253 {
+                                if id == 262 {
+                                    501
+                                } else if id == 253 {
                                     if face == 2 { 474 } else { 475 }
                                 } else if id == 252 {
                                     if face == 2 { 473 } else { 472 }
@@ -5740,7 +5883,7 @@ impl Renderer {
             }
         }
     }
-    fn sprite_uv(&self, id: u8) -> Option<[f32; 2]> {
+    fn sprite_uv(&self, id: u16) -> Option<[f32; 2]> {
         if self.assets.is_none() {
             if (240..=242).contains(&id) {
                 return Some([64. + (id - 240) as f32 * 16., 224.]);
@@ -5751,7 +5894,7 @@ impl Renderer {
         }
         item_sprite(id)
     }
-    fn held_sprite(&mut self, id: u8, center: [f32; 3], yaw: f32, scale: f32) {
+    fn held_sprite(&mut self, id: u16, center: [f32; 3], yaw: f32, scale: f32) {
         let [ox, oy] = self.sprite_uv(id).unwrap_or([128., 0.]);
         if self.assets.is_none() && oy < 128. {
             self.actor_cube(center, [0.07, scale, 0.05], [0.45, 0.3, 0.15], yaw);
@@ -5799,7 +5942,7 @@ impl Renderer {
     }
 }
 
-fn item_sprite(id: u8) -> Option<[f32; 2]> {
+fn item_sprite(id: u16) -> Option<[f32; 2]> {
     Some(match id {
         240 => [128., 0.],
         241 => [144., 0.],

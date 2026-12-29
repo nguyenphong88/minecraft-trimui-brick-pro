@@ -1,1 +1,1 @@
-0.42 Redstone Automation ready on E (Repeaters, Buttons, Redstone Doors, Pistons, Sticky Pistons, Hoppers, Daylight Sensors; save v36). Next roadmap wave (0.43): Environment & Transport (falling Sand gravity, Fire spread/extinguish, Rails & Minecart / Boat, Fishing). See reports/v042-final-audit.json.
+0.43 Environment & Transport ready on E (Gravity Sand/Gravel, Fire + burn overlay, Rails/Powered/Detector, Minecart, Oak Boat, Fishing Rod + Cod; save v37; u16 item IDs). Next roadmap wave (0.44): Deep Nether & Combat Depth. See reports/v043-final-audit.json.

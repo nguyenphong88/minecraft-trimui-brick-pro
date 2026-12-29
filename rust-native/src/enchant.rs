@@ -143,7 +143,7 @@ pub fn recipes() -> [Recipe; 1] {
     [Recipe {
         name: "ENCHANT TABLE",
         cost: &[(56, 4), (86, 2), (65, 1)],
-        output: Output::Item(ENCHANT_ITEM as u8, 1),
+        output: Output::Item(ENCHANT_ITEM, 1),
         bench: true,
     }]
 }

@@ -56,6 +56,7 @@ mod storage;
 mod survival;
 mod tools;
 mod trading;
+mod transport_env;
 mod v010;
 mod v020;
 mod village;
@@ -138,6 +139,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         alchemy::test(&Path::new(&path).join("alchemy"))?;
         art_pack::test(&Path::new(&path).join("art_pack"))?;
         automation::test(&Path::new(&path).join("automation"))?;
+        transport_env::test(&Path::new(&path).join("transport"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -372,7 +374,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.42.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.43.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -981,6 +983,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.iter().any(|s| s == "--fixture-automation") {
         w = automation::demo();
+    }
+    if args.iter().any(|s| s == "--fixture-transport") {
+        w = transport_env::demo();
     }
     let start_position = w.player;
     unsafe {
@@ -2668,6 +2673,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     && (w.bag.active().count == 0
                         || tools::active(&w).is_some_and(|t| t.kind == tools::Kind::Sword));
                 w.gear.guard = can_guard && keys[2] && !keys[1] && !w.creative;
+                let v_fwd = -axis(j, mapping.move_y) + if key(26) { 1. } else { 0. }
+                    - if key(22) { 1. } else { 0. };
+                let v_side = axis(j, mapping.move_x) + if key(7) { 1. } else { 0. }
+                    - if key(4) { 1. } else { 0. };
+                let mut v_jump = edge[0];
                 for _ in 0..simulation.advance(if frames.is_some() { dt } else { elapsed }) {
                     let dt = 0.05;
                     if !args.iter().any(|s| s == "--fixture-v024-freeze-foliage") {
@@ -2690,6 +2700,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     alchemy::tick_effects(&mut w, dt);
                     for c in automation::tick_20hz(&mut w) {
                         renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                    }
+                    {
+                        let (t_chunks, t_msg) =
+                            transport_env::tick_20hz(&mut w, v_fwd, v_side, v_jump);
+                        v_jump = false;
+                        for c in t_chunks {
+                            renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                        }
+                        if let Some(msg) = t_msg {
+                            sound.play(Sound::Chirp);
+                            notify(&mut toast, &mut toast_at, msg);
+                        }
                     }
                     {
                         let pc = [
@@ -2850,48 +2872,53 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     speed
                 };
                 let old_xz = [w.player[0], w.player[2]];
-                let movement = [
-                    (yaw.sin() * forward + yaw.cos() * strafe) * speed * dt,
-                    vy * dt,
-                    (-yaw.cos() * forward + yaw.sin() * strafe) * speed * dt,
-                ];
-                for axis in [0, 2, 1] {
-                    let before = w.player[axis];
-                    let mut next = [w.player[0], w.player[1], w.player[2]];
-                    next[axis] += movement[axis];
-                    if axis != 1
-                        && sneaking
-                        && grounded
-                        && !flying
-                        && !in_water
-                        && !w.blocked([next[0], next[1] - 0.55, next[2]])
-                    {
-                        continue;
-                    }
-                    let actor_blocked = axis != 1 && w.actor_blocks_player(next);
-                    w.player[axis] = next[axis];
-                    if actor_blocked || w.blocked(next) {
-                        w.player[axis] = before;
-                        if axis == 1 {
-                            grounded = movement[1] <= 0.;
-                            if grounded {
-                                let health = w.health;
-                                if w.fall_damage(-vy) {
-                                    notify(
-                                        &mut toast,
-                                        &mut toast_at,
-                                        if w.life.enabled {
-                                            "RESPAWNED - CHECK DROPPED ITEMS"
-                                        } else {
-                                            "RESPAWNED - BAG KEPT"
-                                        },
-                                    )
+                if transport_env::is_riding(&w) {
+                    vy = 0.;
+                    grounded = true;
+                } else {
+                    let movement = [
+                        (yaw.sin() * forward + yaw.cos() * strafe) * speed * dt,
+                        vy * dt,
+                        (-yaw.cos() * forward + yaw.sin() * strafe) * speed * dt,
+                    ];
+                    for axis in [0, 2, 1] {
+                        let before = w.player[axis];
+                        let mut next = [w.player[0], w.player[1], w.player[2]];
+                        next[axis] += movement[axis];
+                        if axis != 1
+                            && sneaking
+                            && grounded
+                            && !flying
+                            && !in_water
+                            && !w.blocked([next[0], next[1] - 0.55, next[2]])
+                        {
+                            continue;
+                        }
+                        let actor_blocked = axis != 1 && w.actor_blocks_player(next);
+                        w.player[axis] = next[axis];
+                        if actor_blocked || w.blocked(next) {
+                            w.player[axis] = before;
+                            if axis == 1 {
+                                grounded = movement[1] <= 0.;
+                                if grounded {
+                                    let health = w.health;
+                                    if w.fall_damage(-vy) {
+                                        notify(
+                                            &mut toast,
+                                            &mut toast_at,
+                                            if w.life.enabled {
+                                                "RESPAWNED - CHECK DROPPED ITEMS"
+                                            } else {
+                                                "RESPAWNED - BAG KEPT"
+                                            },
+                                        )
+                                    }
+                                    if health != w.health {
+                                        sound.play(Sound::Hurt)
+                                    }
                                 }
-                                if health != w.health {
-                                    sound.play(Sound::Hurt)
-                                }
+                                vy = 0.
                             }
-                            vy = 0.
                         }
                     }
                 }
@@ -3174,6 +3201,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     sound.play(Sound::Click);
                 }
                 let mut consumed = food_use || scan || w.gear.guard && !interactive;
+                if !consumed && keys[2] && edge[2] && transport_env::is_riding(&w) {
+                    if let Some((msg, chunks)) = transport_env::use_action(&mut w, hit) {
+                        consumed = true;
+                        for c in chunks {
+                            renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                        }
+                        sound.play(Sound::Click);
+                        notify(&mut toast, &mut toast_at, &msg);
+                    }
+                }
                 if let Some((p, adjacent)) = hit {
                     if !consumed && keys[2] && settlers::plan(&w, p).is_some() {
                         consumed = true;
@@ -3392,6 +3429,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     }
                 }
+                if !consumed && keys[2] && edge[2] {
+                    if let Some((msg, chunks)) = transport_env::use_action(&mut w, hit) {
+                        consumed = true;
+                        for c in chunks {
+                            renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                        }
+                        sound.play(Sound::Click);
+                        hand_animation.request(hand_animation::Action::Use);
+                        notify(&mut toast, &mut toast_at, &msg);
+                        println!("TRANSPORT_ACTION {}", msg);
+                    }
+                }
                 let mut progress_for_ui = 0.;
                 if let Some((target, adjacent)) = hit {
                     if !aiming && keys[1] && !food_use {
@@ -3595,7 +3644,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     && (240..=242).contains(&held_override)
                     && w.tools[(held_override - 240) as usize] > 0
                 {
-                    held_override
+                    held_override as u16
                 } else {
                     held::selected(&w, keys[1])
                 },

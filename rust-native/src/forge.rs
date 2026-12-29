@@ -20,7 +20,7 @@ pub fn recipes() -> [Recipe; 2] {
         Recipe {
             name: "ANVIL",
             cost: &[(53, 3), (37, 4)],
-            output: Output::Item(ANVIL_ITEM as u8, 1),
+            output: Output::Item(ANVIL_ITEM, 1),
             bench: true,
         },
         Recipe {
