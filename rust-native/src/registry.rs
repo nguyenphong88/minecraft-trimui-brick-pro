@@ -12,7 +12,7 @@ pub struct ItemDef {
     pub stack_limit: u16,
     pub max_wear: u16,
 }
-pub const BLOCK_KEYS: [&str; 152] = [
+pub const BLOCK_KEYS: [&str; 155] = [
     "brickrust:air",
     "brickrust:grass",
     "brickrust:dirt",
@@ -165,8 +165,11 @@ pub const BLOCK_KEYS: [&str; 152] = [
     "brickrust:powered_rail_on",
     "brickrust:detector_rail",
     "brickrust:gravel",
+    "brickrust:ancient_debris",
+    "brickrust:respawn_anchor",
+    "brickrust:campfire",
 ];
-pub const ITEMS: [ItemDef; 244] = [
+pub const ITEMS: [ItemDef; 255] = [
     ItemDef {
         id: ItemId(1),
         key: "brickrust:grass",
@@ -1630,6 +1633,72 @@ pub const ITEMS: [ItemDef; 244] = [
         key: "brickrust:gravel",
         stack_limit: 64,
         max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(263),
+        key: "brickrust:ancient_debris",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(264),
+        key: "brickrust:netherite_scrap",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(265),
+        key: "brickrust:netherite_ingot",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(266),
+        key: "brickrust:netherite_sword",
+        stack_limit: 1,
+        max_wear: 2031,
+    },
+    ItemDef {
+        id: ItemId(267),
+        key: "brickrust:netherite_pickaxe",
+        stack_limit: 1,
+        max_wear: 2031,
+    },
+    ItemDef {
+        id: ItemId(268),
+        key: "brickrust:crossbow",
+        stack_limit: 1,
+        max_wear: 465,
+    },
+    ItemDef {
+        id: ItemId(269),
+        key: "brickrust:respawn_anchor",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(270),
+        key: "brickrust:campfire",
+        stack_limit: 64,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(271),
+        key: "brickrust:totem_of_undying",
+        stack_limit: 1,
+        max_wear: 0,
+    },
+    ItemDef {
+        id: ItemId(272),
+        key: "brickrust:trident",
+        stack_limit: 1,
+        max_wear: 250,
+    },
+    ItemDef {
+        id: ItemId(273),
+        key: "brickrust:mace",
+        stack_limit: 1,
+        max_wear: 500,
     },
 ];
 impl BlockId {

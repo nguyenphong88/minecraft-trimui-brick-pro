@@ -208,6 +208,9 @@ impl World {
             }
         }
         self.health = self.health.saturating_sub(damage);
+        if self.health == 0 && crate::nether_combat::try_totem_save(self) {
+            return false;
+        }
         self.gear.flash = 0.22;
         true
     }

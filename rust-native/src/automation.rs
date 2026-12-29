@@ -183,7 +183,7 @@ pub fn recipes() -> [Recipe; 6] {
     [
         Recipe {
             name: "REDSTONE REPEATER",
-            cost: &[(redstone::ITEM_TORCH as u8, 2), (redstone::ITEM_DUST as u8, 1), (3, 3)],
+            cost: &[(redstone::ITEM_TORCH, 2), (redstone::ITEM_DUST, 1), (3, 3)],
             output: Output::Item(ITEM_REPEATER, 1),
             bench: true,
         },
@@ -195,13 +195,13 @@ pub fn recipes() -> [Recipe; 6] {
         },
         Recipe {
             name: "PISTON",
-            cost: &[(8, 3), (12, 4), (37, 1), (redstone::ITEM_DUST as u8, 1)],
+            cost: &[(8, 3), (12, 4), (37, 1), (redstone::ITEM_DUST, 1)],
             output: Output::Item(ITEM_PISTON, 1),
             bench: true,
         },
         Recipe {
             name: "STICKY PISTON",
-            cost: &[(ITEM_PISTON as u8, 1), (71, 1)],
+            cost: &[(ITEM_PISTON, 1), (71, 1)],
             output: Output::Item(ITEM_STICKY_PISTON, 1),
             bench: false,
         },

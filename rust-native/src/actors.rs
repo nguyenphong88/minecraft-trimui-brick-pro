@@ -1251,25 +1251,73 @@ impl World {
         let drop_pos = [p[0], p[1] + 0.7, p[2]];
         let origin = [self.player[0], self.player[1], self.player[2]];
         let message = self.loot_transaction(drop_pos, |w| {
+            let before_inv = w.inventory;
             let message = w.hit_power(i, ranged, critical)?;
             if w.actors[i].health > 0 {
                 let kb = if critical && ranged.is_none() { 0.95 } else { 0.65 };
                 crate::forge::apply_knockback(w, i, origin, kb);
             }
+            let looting = if ranged.is_none() {
+                crate::enchant::looting_level(w)
+            } else {
+                0
+            };
+            let ap = [p[0].floor() as i32, p[1].floor() as i32, p[2].floor() as i32];
+            let on_fire = w.get(ap[0], ap[1], ap[2]) == crate::transport_env::FIRE
+                || w.get(ap[0], ap[1] - 1, ap[2]) == crate::nether_combat::CAMPFIRE;
             if !w.creative && w.life.enabled && w.actors[i].health == 0 {
                 w.gear
                     .earn(if matches!(kind, 4..=7 | 9 | 10) { 2 } else { 5 });
+            }
+            if !w.creative && w.actors[i].health == 0 {
+                // Fire-cooked drops + Looting bonus on legacy inventory drops (e.g. Pig/Cow/Hostiles)
+                if on_fire && w.inventory[30] > before_inv[30] {
+                    let delta = w.inventory[30] - before_inv[30];
+                    w.inventory[30] = before_inv[30];
+                    let cooked_stack = crate::bag::Stack {
+                        id: 74,
+                        count: delta.saturating_add(looting).min(64),
+                        wear: 0,
+                    };
+                    if w.life.enabled {
+                        w.life.spawn(
+                            cooked_stack,
+                            drop_pos,
+                            [0., 2., 0.],
+                            0.5,
+                            crate::world_life::LOOT_LIMIT,
+                        )?;
+                    } else if w.bag.enabled {
+                        let _ = w.bag.add(cooked_stack);
+                    }
+                } else if looting > 0 {
+                    for id in 1..64 {
+                        if w.inventory[id] > before_inv[id] {
+                            w.inventory[id] = w.inventory[id].saturating_add(looting);
+                        }
+                    }
+                }
             }
             if w.life.enabled && !w.creative && w.actors[i].health == 0 && matches!(kind, 3 | 4 | 6)
             {
                 let jeb = kind == 4 && w.tags[i] == "jeb_";
                 let before_len = w.life.drops.len();
                 w.species_loot(kind, drop_pos)?;
-                if jeb {
-                    for d in &mut w.life.drops[before_len..] {
-                        if d.stack.id == 29 {
-                            d.stack.id = crate::art_pack::RAINBOW_WOOL_ITEM;
+                for d in &mut w.life.drops[before_len..] {
+                    if jeb && d.stack.id == 29 {
+                        d.stack.id = crate::art_pack::RAINBOW_WOOL_ITEM;
+                    }
+                    if on_fire && crate::nether_combat::is_campfire_food(d.stack.id) {
+                        if let Some(cooked_id) = crate::containers::smelt(d.stack.id) {
+                            d.stack.id = cooked_id;
                         }
+                    }
+                    if looting > 0 {
+                        d.stack.count = d
+                            .stack
+                            .count
+                            .saturating_add(looting)
+                            .min(crate::bag::limit(d.stack.id));
                     }
                 }
             }

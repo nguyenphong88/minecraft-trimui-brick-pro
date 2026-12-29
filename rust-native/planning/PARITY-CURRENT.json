@@ -1,6 +1,6 @@
 {
-  "baseline_release": "0.43.0-ALPHA",
-  "native_elf_sha256": "e01eb964a4464a442397aaf3cb15abba655de3cf9e2020e89b7434f652b992c5",
+  "baseline_release": "0.44.0-ALPHA",
+  "native_elf_sha256": "e97fc4a0541b732902180153c9cd0316a654a6f8686cecc53c75c140f1683608",
   "reference_package": "1.26.6501.0 analyzed; runtimeactivepackstacknotverified",
   "full_Bedrock_parity": false,
   "historical_reports": "research/bedrock-fidelity/PARITY-ACCEPTANCE.json is0.9historical; do not use its missingbucket status as current",
@@ -454,6 +454,24 @@
       "SAVE-003": "Save v37 persists BRKTRN01 transport/environment state (vehicles, burn_timer, tick_counter, catches) with automatic byte-exact v36 backup."
     },
     "evidence": "reports/v043-final-audit.json",
+    "physical_TG4040": "NOT TESTED"
+  },
+  "v044": {
+    "changes": {
+      "CRAFT-014": "Smithing Table (47) upgrades Diamond Sword (122) & Pickaxe (120) with Netherite Ingot (265, from Ancient Debris 152/263 -> Scrap 264) to Netherite Sword (266) & Pickaxe (267), preserving enchantments.",
+      "CRAFT-029": "Campfire (block 154, item 270) cooks up to 4 raw foods in 5s (100 ticks) with 3D flame, rising smoke, and dynamic light.",
+      "WORLD-025": "Respawn Anchor (block 153, item 269) charges 0..4 with Glowstone, binds Nether respawn point, and explodes when activated outside Nether.",
+      "COMBAT-010": "Crossbow (268) loads Arrows via B (persisted in BRKNTH01) and fires high-velocity flat-trajectory bolts (11 damage).",
+      "COMBAT-011": "Trident (272) deals 9 melee damage and throws a Loyalty ranged projectile (10 damage) that automatically returns to the player.",
+      "COMBAT-012": "Mace (273) deals falling smash bonus damage (+3..+24 proportional to fall speed) and cancels fall damage on hit.",
+      "COMBAT-021": "Totem of Undying (271) on hotbar intercepts lethal damage, restores 8 HP, grants Regeneration & Fire Resistance, and flashes gold border.",
+      "COMBAT-025": "Looting I-III enchantment (kind 5 in BRKENC01) adds +level bonus mob drops on defeat.",
+      "COMBAT-026": "Animals defeated while standing in Fire (146) or on a Campfire (154) drop Cooked Meat/Cod instead of raw meat.",
+      "BLOCK-010": "Silk Touch enchantment (kind 6 in BRKENC01) mines Stone, Grass, Coal/Diamond Ore, and Gravel intact.",
+      "BLOCK-011": "Fortune I-III enchantment (kind 7 in BRKENC01) yields 1+level ore drops and guaranteed Flint from Gravel.",
+      "SAVE-003": "Save v38 persists BRKNTH01 (Respawn Anchor charges, Campfire 4-slot cooking timers, Crossbow loaded state, Totem saves) with automatic byte-exact v37 backup."
+    },
+    "evidence": "reports/v044-final-audit.json",
     "physical_TG4040": "NOT TESTED"
   }
 }

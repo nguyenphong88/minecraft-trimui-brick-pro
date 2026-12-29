@@ -19,6 +19,9 @@ pub const SHARPNESS: u8 = 1; // Swords & Axes: +level melee damage
 pub const EFFICIENCY: u8 = 2; // Picks, Axes, Shovels: faster mining
 pub const PROTECTION: u8 = 3; // Armor: +level bonus defense
 pub const UNBREAKING: u8 = 4; // Tools, Armor, Shield, Bow: deterministic wear saving
+pub const LOOTING: u8 = 5;    // Swords, Trident, Mace: +level bonus mob drops
+pub const SILK_TOUCH: u8 = 6; // Picks & Shovels: mine ores/stone/grass/gravel intact
+pub const FORTUNE: u8 = 7;    // Picks & Shovels: bonus ore/flint drops
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Enchant {
@@ -32,7 +35,7 @@ impl Enchant {
     }
     pub fn valid(self) -> bool {
         (self.kind == NONE && self.level == 0)
-            || ((1..=4).contains(&self.kind) && (1..=3).contains(&self.level))
+            || ((1..=7).contains(&self.kind) && (1..=3).contains(&self.level))
     }
     pub fn label(self) -> String {
         if !self.is_some() {
@@ -43,6 +46,9 @@ impl Enchant {
             EFFICIENCY => "EFFICIENCY",
             PROTECTION => "PROTECTION",
             UNBREAKING => "UNBREAKING",
+            LOOTING => "LOOTING",
+            SILK_TOUCH => "SILK TOUCH",
+            FORTUNE => "FORTUNE",
             _ => "ENCHANT",
         };
         let rom = match self.level {
@@ -218,7 +224,7 @@ pub fn primary_kind(id: u16) -> Option<u8> {
     }
     match id {
         141..=152 => Some(PROTECTION), // Armor pieces
-        153 | 154 | 196 => Some(UNBREAKING), // Shield, Bow, Shears
+        153 | 154 | 196 | 259 | 268 => Some(UNBREAKING), // Shield, Bow, Shears, Rod, Crossbow
         _ => None,
     }
 }
@@ -325,6 +331,31 @@ pub fn melee_bonus(w: &World) -> u8 {
     let e = active_enchant(w);
     if e.kind == SHARPNESS {
         e.level
+    } else {
+        0
+    }
+}
+
+/// Bonus mob loot count from Looting I..III on the active hotbar item.
+pub fn looting_level(w: &World) -> u16 {
+    let e = active_enchant(w);
+    if e.kind == LOOTING {
+        e.level as u16
+    } else {
+        0
+    }
+}
+
+/// True if the active hotbar tool has Silk Touch.
+pub fn has_silk_touch(w: &World) -> bool {
+    active_enchant(w).kind == SILK_TOUCH
+}
+
+/// Fortune tier (0..=3) on the active hotbar tool.
+pub fn fortune_level(w: &World) -> u16 {
+    let e = active_enchant(w);
+    if e.kind == FORTUNE {
+        e.level as u16
     } else {
         0
     }

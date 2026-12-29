@@ -291,7 +291,11 @@ pub fn generate(w: &mut World) {
             } else if y < bottom {
                 0
             } else if y < top {
-                [3, 67, 80, 70][dim as usize]
+                if dim == 1 && (2..=9).contains(&y) && ((i.wrapping_mul(31) ^ (y as usize * 97)) % 197) == 0 {
+                    crate::nether_combat::ANCIENT_DEBRIS
+                } else {
+                    [3, 67, 80, 70][dim as usize]
+                }
             } else if y == top {
                 cap
             } else if dim == 1 && y <= 8 {

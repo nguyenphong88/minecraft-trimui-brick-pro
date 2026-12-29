@@ -39,6 +39,7 @@ mod lifestyle;
 mod lobby;
 mod mobs;
 mod navigation;
+mod nether_combat;
 mod objects;
 mod platform;
 mod production;
@@ -140,6 +141,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         art_pack::test(&Path::new(&path).join("art_pack"))?;
         automation::test(&Path::new(&path).join("automation"))?;
         transport_env::test(&Path::new(&path).join("transport"))?;
+        nether_combat::test(&Path::new(&path).join("nether_combat"))?;
         return Ok(());
     }
     if let Some(path) = value(&args, "--test-lobby") {
@@ -374,7 +376,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args.iter().any(|s| s == "--version") {
-        println!("BrickRust0.43.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
+        println!("BrickRust0.44.0-ALPHA original Rust voxel game; ARM64 Stock OS target");
         return Ok(());
     }
     let input_file = value(&args, "--input-config");
@@ -986,6 +988,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.iter().any(|s| s == "--fixture-transport") {
         w = transport_env::demo();
+    }
+    if args.iter().any(|s| s == "--fixture-nether") {
+        w = nether_combat::demo();
     }
     let start_position = w.player;
     unsafe {
@@ -2714,6 +2719,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     }
                     {
+                        let (n_chunks, n_msg) = nether_combat::tick_20hz(&mut w);
+                        for c in n_chunks {
+                            renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                        }
+                        if let Some(msg) = n_msg {
+                            sound.play(Sound::Hit);
+                            notify(&mut toast, &mut toast_at, &msg);
+                        }
+                    }
+                    {
                         let pc = [
                             w.player[0].floor() as i32,
                             w.player[1].floor() as i32,
@@ -3092,12 +3107,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         && !flying
                         && vy < -0.5
                         && !w.water_at([w.player[0], w.player[1] + 0.3, w.player[2]]);
-                    match w.strike_ex(creature.unwrap(), None, critical) {
+                    let mace_bonus = if !w.creative && !grounded && !flying {
+                        nether_combat::mace_smash_bonus(&w, vy)
+                    } else {
+                        0
+                    };
+                    let strike_res = if mace_bonus > 0 {
+                        vy = 0.;
+                        w.strike_ex(creature.unwrap(), Some(7u8.saturating_add(mace_bonus)), false)
+                    } else {
+                        w.strike_ex(creature.unwrap(), None, critical)
+                    };
+                    match strike_res {
                         Ok(msg) => {
-                            notify(&mut toast, &mut toast_at, msg);
+                            let display_msg = if mace_bonus > 0 { "MACE SMASH!" } else { msg };
+                            notify(&mut toast, &mut toast_at, display_msg);
                             sound.play(Sound::Hit);
-                            hit_flash = Some((creature.unwrap(), if critical { 0.42 } else { 0.28 }));
-                            println!("CREATURE_STRIKE {}", msg)
+                            hit_flash = Some((creature.unwrap(), if critical || mace_bonus > 0 { 0.42 } else { 0.28 }));
+                            println!("CREATURE_STRIKE {}", display_msg)
                         }
                         Err(msg) => {
                             notify(&mut toast, &mut toast_at, msg);
@@ -3299,6 +3326,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             }
                         }
                     }
+                    if !consumed && keys[2] && edge[2] {
+                        if let Some((msg, chunks)) = nether_combat::interact(&mut w, Some((p, adjacent))) {
+                            consumed = true;
+                            for c in chunks {
+                                renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                            }
+                            sound.play(if msg.contains("EXPLODED") {
+                                Sound::Hurt
+                            } else {
+                                Sound::Craft
+                            });
+                            hand_animation.request(hand_animation::Action::Use);
+                            notify(&mut toast, &mut toast_at, &msg);
+                            println!("NETHER_ACTION {}", msg);
+                        }
+                    }
                     if !consumed && matches!(w.get(p[0], p[1], p[2]), 47..=49 | 95..=97) && keys[2]
                     {
                         consumed = true;
@@ -3430,7 +3473,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
                 if !consumed && keys[2] && edge[2] {
-                    if let Some((msg, chunks)) = transport_env::use_action(&mut w, hit) {
+                    if let Some((msg, chunks)) = nether_combat::interact(&mut w, hit) {
+                        consumed = true;
+                        for c in chunks {
+                            renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);
+                        }
+                        sound.play(Sound::Hit);
+                        hand_animation.request(hand_animation::Action::Use);
+                        notify(&mut toast, &mut toast_at, &msg);
+                        println!("NETHER_ACTION {}", msg);
+                    } else if let Some((msg, chunks)) = transport_env::use_action(&mut w, hit) {
                         consumed = true;
                         for c in chunks {
                             renderer.edited(&w, c[0] * 16 + 8, c[1] * 16 + 8);

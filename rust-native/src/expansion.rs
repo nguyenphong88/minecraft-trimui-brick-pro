@@ -34,6 +34,23 @@ pub fn name(id: u16) -> Option<&'static str> {
     if id == 230 {
         return Some("LAVA BUCKET");
     }
+    if (263..=273).contains(&id) {
+        return Some(
+            [
+                "ANCIENT DEBRIS",
+                "NETHERITE SCRAP",
+                "NETHERITE INGOT",
+                "NETHERITE SWORD",
+                "NETHERITE PICKAXE",
+                "CROSSBOW",
+                "RESPAWN ANCHOR",
+                "CAMPFIRE",
+                "TOTEM OF UNDYING",
+                "TRIDENT",
+                "MACE",
+            ][(id - 263) as usize],
+        );
+    }
     if (254..=262).contains(&id) {
         return Some(
             [
@@ -227,6 +244,20 @@ pub fn uv(tile: usize, t: [f32; 2]) -> [f32; 2] {
     ]
 }
 pub fn item_sprite(id: u16) -> Option<[f32; 2]> {
+    match id {
+        263 => return Some([96., 496.]),
+        264 => return Some([176., 496.]),
+        265 => return Some([192., 496.]),
+        266 => return Some([208., 496.]),
+        267 => return Some([224., 496.]),
+        268 => return Some([240., 496.]),
+        269 => return Some([128., 496.]),
+        270 => return Some([160., 496.]),
+        271 => return Some([192., 464.]),
+        272 => return Some([208., 464.]),
+        273 => return Some([224., 464.]),
+        _ => {}
+    }
     if (254..=262).contains(&id) {
         return Some([((id as usize - 254 + 6) * 16) as f32, 480.]);
     }

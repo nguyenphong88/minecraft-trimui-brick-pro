@@ -206,6 +206,7 @@ pub(crate) fn smelt(id: u16) -> Option<u16> {
         193 => Some(194),
         198 => Some(213),
         260 => Some(261),
+        263 => Some(264),
         _ => None,
     }
 }

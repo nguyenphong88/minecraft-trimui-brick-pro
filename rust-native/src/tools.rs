@@ -209,8 +209,49 @@ pub const TOOLS: &[Tool] = &[
         slot: 122,
     },
 ];
+pub const NETHER_TOOLS: &[Tool] = &[
+    Tool {
+        id: 266,
+        name: "NETHERITE SWORD",
+        kind: Kind::Sword,
+        speed: 9.0,
+        tier: 4,
+        damage: 10,
+        slot: 0,
+    },
+    Tool {
+        id: 267,
+        name: "NETHERITE PICKAXE",
+        kind: Kind::Pick,
+        speed: 10.0,
+        tier: 4,
+        damage: 6,
+        slot: 0,
+    },
+    Tool {
+        id: 272,
+        name: "TRIDENT",
+        kind: Kind::Sword,
+        speed: 7.0,
+        tier: 3,
+        damage: 9,
+        slot: 0,
+    },
+    Tool {
+        id: 273,
+        name: "MACE",
+        kind: Kind::Sword,
+        speed: 6.0,
+        tier: 3,
+        damage: 7,
+        slot: 0,
+    },
+];
 pub fn get(id: u16) -> Option<&'static Tool> {
-    TOOLS.iter().find(|t| t.id == id)
+    TOOLS
+        .iter()
+        .find(|t| t.id == id)
+        .or_else(|| NETHER_TOOLS.iter().find(|t| t.id == id))
 }
 pub fn is_hoe(id: u16) -> bool {
     id == 90 || get(id).is_some_and(|t| t.kind == Kind::Hoe)
@@ -219,7 +260,7 @@ pub fn name(id: u16) -> Option<&'static str> {
     get(id).map(|t| t.name)
 }
 pub fn sprite(id: u16) -> Option<[f32; 2]> {
-    get(id).map(|t| {
+    TOOLS.iter().find(|t| t.id == id).map(|t| {
         [
             ((t.slot % 16) * 16) as f32,
             (128 + (t.slot / 16) * 16) as f32,
@@ -272,6 +313,9 @@ pub fn mining(t: &Tool, id: u8) -> Result<f32, &'static str> {
         53 | 54 => (5., Kind::Pick, 2),
         55 => (5., Kind::Pick, 0),
         56 => (50., Kind::Pick, 3),
+        152 => (30., Kind::Pick, 3),
+        153 => (50., Kind::Pick, 3),
+        154 => (2., Kind::Axe, 0),
         122 => (5., Kind::Pick, 0),
         123 => (5., Kind::Pick, 0),
         130 | 131 | 133 | 139..=145 => (1.5, Kind::Pick, 0),

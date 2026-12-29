@@ -158,13 +158,13 @@ pub fn recipes() -> [Recipe; 6] {
         },
         Recipe {
             name: "6 POWERED RAILS",
-            cost: &[(85, 6), (15, 1), (redstone::ITEM_DUST as u8, 1)],
+            cost: &[(85, 6), (15, 1), (redstone::ITEM_DUST, 1)],
             output: Output::Item(ITEM_POWERED_RAIL, 6),
             bench: true,
         },
         Recipe {
             name: "6 DETECTOR RAILS",
-            cost: &[(37, 6), (redstone::ITEM_PLATE as u8, 1), (redstone::ITEM_DUST as u8, 1)],
+            cost: &[(37, 6), (redstone::ITEM_PLATE, 1), (redstone::ITEM_DUST, 1)],
             output: Output::Item(ITEM_DETECTOR_RAIL, 6),
             bench: true,
         },

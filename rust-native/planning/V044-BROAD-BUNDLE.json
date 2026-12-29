@@ -1,0 +1,42 @@
+{
+  "version": "0.44.0-ALPHA",
+  "app_label": "BrickRust 0.44",
+  "native_elf_sha256": "e97fc4a0541b732902180153c9cd0316a654a6f8686cecc53c75c140f1683608",
+  "save_version": 38,
+  "nether_record": "BRKNTH01",
+  "item_id_width": "u16",
+  "nether_combat_features": [
+    "ancient_debris_nether_generation",
+    "netherite_smelting_and_smithing_upgrade",
+    "respawn_anchor_nether_spawn_and_overworld_explosion",
+    "campfire_4slot_cooking_and_3d_smoke_flame",
+    "crossbow_load_and_bolt_projectile",
+    "loyalty_trident_melee_and_return_throw",
+    "mace_fall_smash_bonus_and_fall_negation",
+    "totem_of_undying_fatal_rescue",
+    "looting_enchant",
+    "silk_touch_enchant",
+    "fortune_enchant",
+    "fire_cooked_animal_drops"
+  ],
+  "catalogue_items": 255,
+  "block_keys": 155,
+  "physical_TG4040": "NOT TESTED",
+  "full_Bedrock_parity": false,
+  "art": "Original built-in art including Ancient Debris, Respawn Anchor, Campfire, Netherite tools/ingot/scrap, Crossbow, Totem of Undying, Trident, and Mace sprites + 3D projectile/campfire FX. Local optional sidecars not included.",
+  "status": "READY_FOR_DEVICE_TEST",
+  "report": "reports/v044-final-audit.json",
+  "archive": "E:\\casino-99\\minecraft-trimui-brick-pro\\rust-native\\outputs\\BrickRust-TG4040-0.44.0-ALPHA.zip",
+  "sha256": "ad9857e2cf783941f004fa935e9feb2097bce290c02fe9f5eb4a7cba0d0f1b4d",
+  "checks": 11,
+  "captured_frames": 23,
+  "sd_writes": false,
+  "features": [
+    "Ancient Debris (152/263) Nether ore generation, Netherite Scrap (264), Netherite Ingot (265), and Smithing Table (47) Netherite Sword (266) & Pickaxe (267) upgrades preserving enchantments",
+    "Respawn Anchor (153/269): Glowstone charging 0..4, Nether respawn binding, and Overworld/End warning explosion",
+    "Campfire (154/270): 4-slot raw food cooking (5s), 3D flame & rising smoke column, dynamic light",
+    "Crossbow (268) loaded high-velocity bolts, Loyalty Trident (272) melee + return-throw, Mace (273) fall-smash bonus & fall-damage cancellation, Totem of Undying (271) fatal rescue + golden flash",
+    "Looting I-III, Silk Touch, Fortune I-III enchantments + Fire-cooked animal drops; persisted in BRKNTH01 (save v38)"
+  ],
+  "physical_performance": "NOT TESTED"
+}

@@ -209,7 +209,7 @@ pub fn carry(source: &World, target: &mut World) {
 pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
     let [x, y, z] = p;
     let active = w.bag.active();
-    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262)
+    if !matches!(active.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262|263|269|270)
         || active.count == 0
         || !World::inside(x, y, z)
         || y < 1
@@ -245,6 +245,9 @@ pub fn place(w: &mut World, p: [i32; 3]) -> Result<(), &'static str> {
         255 => crate::transport_env::POWERED_RAIL_OFF,
         256 => crate::transport_env::DETECTOR_RAIL,
         262 => crate::transport_env::GRAVEL,
+        263 => crate::nether_combat::ANCIENT_DEBRIS,
+        269 => crate::nether_combat::RESPAWN_ANCHOR,
+        270 => crate::nether_combat::CAMPFIRE,
         232 | 231 => (active.id - 109) as u8,
         224 => (active.id - 105) as u8,
         214..=217 => (active.id - 103) as u8,

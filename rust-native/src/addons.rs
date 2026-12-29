@@ -15,7 +15,7 @@ pub struct Entry {
     pattern: String,
     pub food: u8,
     out: u16,
-    cost: Vec<(u8, u16)>,
+    cost: Vec<(u16, u16)>,
     grid: Vec<u16>,
 }
 pub struct Herd {
@@ -90,6 +90,7 @@ impl std::ops::Deref for RecipeBook {
             v.extend(crate::alchemy::recipes());
             v.extend(crate::automation::recipes());
             v.extend(crate::transport_env::recipes());
+            v.extend(crate::nether_combat::recipes());
             v
         })
     }
@@ -139,11 +140,11 @@ fn parse(text: &str) -> Option<Pack> {
             return None;
         }
         let mut grid = Vec::new();
-        let mut cost: Vec<(u8, u16)> = Vec::new();
+        let mut cost: Vec<(u16, u16)> = Vec::new();
         for token in v[6].split(',') {
-            let k = token.parse::<u8>().ok()?;
-            let def = crate::registry::item(k as u16)?;
-            if k > 221 || def.max_wear > 0 || grid.len() >= 4 || k as u16 == id {
+            let k = token.parse::<u16>().ok()?;
+            let def = crate::registry::item(k)?;
+            if k > 221 || def.max_wear > 0 || grid.len() >= 4 || k == id {
                 return None;
             }
             if let Some(e) = cost.iter_mut().find(|e| e.0 == k) {
@@ -151,7 +152,7 @@ fn parse(text: &str) -> Option<Pack> {
             } else {
                 cost.push((k, 1))
             }
-            grid.push(k as u16);
+            grid.push(k);
         }
         grid.sort_unstable();
         if (id == 218 && grid != [5, 15, 29, 66])

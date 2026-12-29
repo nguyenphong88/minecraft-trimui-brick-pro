@@ -63,7 +63,11 @@ pub fn repair_material(id: u16) -> Option<u16> {
         // Gold tools
         115..=119 => Some(85), // Gold Ingot
         // Diamond/Gem tools & gem armor
-        120..=124 | 149..=152 => Some(86), // Diamond
+        120..=124 | 149..=152 | 272 => Some(86), // Diamond
+        // Netherite tools & Mace
+        266 | 267 | 273 => Some(265), // Netherite Ingot
+        // Crossbow & Fishing Rod
+        259 | 268 => Some(68), // String
         // Wool armor
         141..=144 => Some(29), // Wool
         _ => None,

@@ -262,6 +262,7 @@ impl Renderer {
         crate::art_pack::paint(&mut pixels);
         crate::automation::paint(&mut pixels);
         crate::transport_env::paint(&mut pixels);
+        crate::nether_combat::paint(&mut pixels);
         (gl.TexImage2D)(
             0x0de1,
             0,
@@ -525,6 +526,12 @@ impl Renderer {
                                 let uv = block_uv(
                                     if id == 61 {
                                         crate::farming::texture(w, [x, y, z])
+                                    } else if id == 154 {
+                                        505
+                                    } else if id == 153 {
+                                        if face == 2 { 504 } else { 503 }
+                                    } else if id == 152 {
+                                        502
                                     } else if (147..=151).contains(&id) {
                                         497 + id as usize - 147
                                     } else if id == 145 {
@@ -1268,7 +1275,7 @@ impl Renderer {
             10.,
             10.,
             &format!(
-                "BRICKRUST 0.43 W{} {} FPS {}",
+                "BRICKRUST 0.44 W{} {} FPS {}",
                 ui.slot % 3 + 1,
                 if w.creative { "CREATIVE" } else { "SURVIVAL" },
                 ui.fps
@@ -1379,6 +1386,33 @@ impl Renderer {
                 self.rect(507., 0., 5., 384., col);
                 self.rect(5., 0., 502., 4., col);
                 self.rect(5., 380., 502., 4., col);
+            }
+            if w.nether.totem_flash > 0. {
+                let col = [1.0, 0.84, 0.22];
+                self.rect(0., 0., 7., 384., col);
+                self.rect(505., 0., 7., 384., col);
+                self.rect(7., 0., 498., 6., col);
+                self.rect(7., 378., 498., 6., col);
+                self.rect(164., 246., 184., 18., [0.22, 0.16, 0.04]);
+                self.text(174., 250., "TOTEM SAVED YOU", [1.0, 0.92, 0.36], 1.15);
+            }
+            if ui.held == crate::nether_combat::ITEM_CROSSBOW {
+                self.rect(172., 219., 168., 18., [0.06, 0.09, 0.14]);
+                self.text(
+                    180.,
+                    223.,
+                    if w.nether.crossbow_loaded {
+                        "CROSSBOW LOADED - B FIRE"
+                    } else {
+                        "CROSSBOW - B LOAD ARROW"
+                    },
+                    if w.nether.crossbow_loaded {
+                        [0.52, 1.0, 0.62]
+                    } else {
+                        [0.96, 0.84, 0.49]
+                    },
+                    0.96,
+                );
             }
             if w.transport.burn_timer > 0. {
                 for i in 0..16 {
@@ -1707,6 +1741,10 @@ impl Renderer {
                     146 => "FIRE - X EXTINGUISH",
                     147..=150 if w.bag.active().id == 257 => "B PLACE MINECART",
                     147..=150 => "RAIL TRACK",
+                    47 if matches!(w.bag.active().id, 120 | 122) => "B UPGRADE TO NETHERITE",
+                    152 => "ANCIENT DEBRIS - DIAMOND PICK",
+                    153 => "B CHARGE GLOWSTONE / SET SPAWN",
+                    154 => "B COOK FOOD ON CAMPFIRE",
                     56 if w.bag.active().id == 222 => "B IGNITE NETHER FRAME",
                     75 | 76 | 78
                         if w.bag.active().count == 0 && crate::gates::kind(w.seed) == 0 =>
@@ -3649,6 +3687,7 @@ impl Renderer {
         crate::art_pack::paint(&mut pixels);
         crate::automation::paint(&mut pixels);
         crate::transport_env::paint(&mut pixels);
+        crate::nether_combat::paint(&mut pixels);
         self.water_frame = usize::MAX;
         (self.gl.BindTexture)(0x0de1, self.texture);
         (self.gl.TexImage2D)(
@@ -3770,7 +3809,7 @@ impl Renderer {
         self.text(405. - name.len() as f32 * 3.55, 285., &name, light, 1.2);
         self.text(26., 21., "BRICKRUST", ink, 4.4);
         self.text(24., 18., "BRICKRUST", light, 4.4);
-        self.text(26., 60., "0.43   /   TRANSPORT", gold, 1.35);
+        self.text(26., 60., "0.44   /   NETHER", gold, 1.35);
         self.rect(18., 86., 297., 239., ink);
         self.rect(18., 86., 297., 3., mint);
         let mut rows: Vec<String> = Vec::new();
@@ -4733,7 +4772,7 @@ impl Renderer {
             let yaw = -0.45f32;
             let size = 0.34 * 1.8;
             let pivot = if item_sprite(held).is_some()
-                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247 | 250..=253 | 262)
+                && !matches!(held, 126..=137 | 155..=170 | 177..=186 | 201..=206 | 214..=217 | 224 | 231 | 232 | 237 | 238 | 247 | 250..=253 | 262 | 263 | 269)
             {
                 [
                     center[0] + 0.22 * size * yaw.cos(),
@@ -5577,6 +5616,58 @@ impl Renderer {
                                 );
                             }
                         }
+                        // Campfire (154): animated 3D flame, rising smoke column, and cooking items
+                        154 if fx_count < 48 => {
+                            let xf = x as f32;
+                            if !planes.box_visible(
+                                [xf, yf + 0.2, zf],
+                                [xf + 1.0, yf + 2.6, zf + 1.0],
+                            ) {
+                                continue;
+                            }
+                            fx_count += 1;
+                            let seed = (x * 17 + z * 31) as f32;
+                            let flick = 0.22 + 0.08 * (t * 14. + seed).sin();
+                            self.actor_cube_sc(
+                                [xf + 0.5, yf + 0.56, zf + 0.5],
+                                [0.34, flick + 0.16, 0.34],
+                                [1.0, 0.54, 0.12],
+                                1.,
+                                0.,
+                            );
+                            self.actor_cube_sc(
+                                [xf + 0.5, yf + 0.52, zf + 0.5],
+                                [0.20, flick, 0.20],
+                                [1.0, 0.90, 0.34],
+                                1.,
+                                0.,
+                            );
+                            for k in 0..3 {
+                                let ph = (t * 0.65 + k as f32 * 0.33 + seed * 0.1).fract();
+                                self.actor_cube_sc(
+                                    [xf + 0.5 + (ph * 5. + seed).sin() * 0.12, yf + 0.8 + ph * 1.6, zf + 0.5],
+                                    [0.14, 0.14, 0.14],
+                                    [0.52, 0.52, 0.56],
+                                    1.,
+                                    0.,
+                                );
+                            }
+                            if let Some(slots) = w.nether.campfires.get(&[x, y, z]) {
+                                let corners = [(0.24, 0.24), (0.76, 0.24), (0.24, 0.76), (0.76, 0.76)];
+                                for (idx, &(fid, _)) in slots.iter().enumerate() {
+                                    if fid != 0 {
+                                        let (ox, oz) = corners[idx];
+                                        self.actor_cube_sc(
+                                            [xf + ox, yf + 0.48, zf + oz],
+                                            [0.20, 0.07, 0.20],
+                                            [0.82, 0.42, 0.24],
+                                            1.,
+                                            0.,
+                                        );
+                                    }
+                                }
+                            }
+                        }
                         // Fire (146): rising glowing flame embers & smoke wisps
                         146 if fx_count < 48 => {
                             let xf = x as f32;
@@ -5708,6 +5799,25 @@ impl Renderer {
                 self.actor_cube_sc(lp, [0.025, 0.025, 0.025], [0.92, 0.94, 0.98], 1., 0.);
             }
         }
+        // Render 3D Crossbow Bolts & Loyalty Tridents
+        for pr in &w.nether.projectiles {
+            let yaw = pr.vel[0].atan2(pr.vel[2]);
+            if pr.kind == crate::nether_combat::PROJ_TRIDENT {
+                self.actor_cube(pr.pos, [0.07, 0.07, 1.05], [0.30, 0.78, 0.72], yaw);
+                let (sn, cs) = yaw.sin_cos();
+                for side in [-0.14f32, 0.0, 0.14] {
+                    self.actor_cube_sc(
+                        [pr.pos[0] + side * cs + 0.56 * sn, pr.pos[1], pr.pos[2] - side * sn + 0.56 * cs],
+                        [0.05, 0.05, 0.28],
+                        [0.54, 0.95, 0.90],
+                        cs,
+                        sn,
+                    );
+                }
+            } else {
+                self.actor_cube(pr.pos, [0.05, 0.05, 0.68], [0.95, 0.85, 0.42], yaw);
+            }
+        }
     }
 }
 
@@ -5769,7 +5879,7 @@ impl Renderer {
             return;
         }
         if item_sprite(id).is_some()
-            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247|250..=253|262)
+            && !matches!(id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231|232|237|238|247|250..=253|262|263|269)
         {
             self.held_sprite(id, center, yaw, scale * 1.8);
             return;
@@ -5840,7 +5950,11 @@ impl Renderer {
                             [-1., -1.]
                         } else {
                             block_uv(
-                                if id == 262 {
+                                if id == 269 {
+                                    if face == 2 { 504 } else { 503 }
+                                } else if id == 263 {
+                                    502
+                                } else if id == 262 {
                                     501
                                 } else if id == 253 {
                                     if face == 2 { 474 } else { 475 }

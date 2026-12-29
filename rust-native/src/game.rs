@@ -234,54 +234,70 @@ impl World {
         }
         let id = if crate::water::is(id) { 23 } else { id };
         self.mining_seconds(id)?;
-        let drop: u16 = match id {
-            62 => 6,
-            63 => 125,
-            64 => 86,
-            65 => 5,
-            66 => 2,
-            69 => 138,
-            72 => 139,
-            67..=78 => id as u16 + 59,
-            79..=93 => id as u16 + 76,
-            94 => 171,
-            95..=104 => id as u16 + 82,
-            105..=110 => id as u16 + 96,
-            111..=114 => id as u16 + 103,
-            119 | 120 => 224,
-            122 => 231,
-            123 => 232,
-            124 | 125 => 233,
-            126 => 234,
-            127 | 128 => 235,
-            129 => 236,
-            130 | 131 => 237,
-            132 => 238,
-            133 => 239,
-            134 => 247,
-            135 | 136 => 248,
-            137 | 138 => 249,
-            139 | 140 => 250,
-            141 | 142 => 251,
-            143 => 0,
-            144 => 252,
-            145 => 253,
-            146 => 0,
-            147 => 254,
-            148 | 149 => 255,
-            150 => 256,
-            151 => {
-                if ((p[0].wrapping_mul(7) + p[2].wrapping_mul(13) + self.transport.tick_counter as i32) % 10) == 0 {
-                    70
-                } else {
-                    262
+        let silk = crate::enchant::has_silk_touch(self);
+        let fortune = if silk { 0 } else { crate::enchant::fortune_level(self) };
+        let drop: u16 = if silk && matches!(id, 1 | 3 | 13 | 64 | 151) {
+            if id == 151 { 262 } else { id as u16 }
+        } else {
+            match id {
+                62 => 6,
+                63 => 125,
+                64 => 86,
+                65 => 5,
+                66 => 2,
+                69 => 138,
+                72 => 139,
+                67..=78 => id as u16 + 59,
+                79..=93 => id as u16 + 76,
+                94 => 171,
+                95..=104 => id as u16 + 82,
+                105..=110 => id as u16 + 96,
+                111..=114 => id as u16 + 103,
+                119 | 120 => 224,
+                122 => 231,
+                123 => 232,
+                124 | 125 => 233,
+                126 => 234,
+                127 | 128 => 235,
+                129 => 236,
+                130 | 131 => 237,
+                132 => 238,
+                133 => 239,
+                134 => 247,
+                135 | 136 => 248,
+                137 | 138 => 249,
+                139 | 140 => 250,
+                141 | 142 => 251,
+                143 => 0,
+                144 => 252,
+                145 => 253,
+                146 => 0,
+                147 => 254,
+                148 | 149 => 255,
+                150 => 256,
+                151 => {
+                    if fortune > 0
+                        || ((p[0].wrapping_mul(7) + p[2].wrapping_mul(13) + self.transport.tick_counter as i32) % 10) == 0
+                    {
+                        70
+                    } else {
+                        262
+                    }
                 }
+                152 => 263,
+                153 => 269,
+                154 => 270,
+                45 | 46 => 38,
+                1 => 2,
+                3 => 12,
+                13 => 14,
+                _ => id as u16,
             }
-            45 | 46 => 38,
-            1 => 2,
-            3 => 12,
-            13 => 14,
-            _ => id as u16,
+        };
+        let qty: u16 = if fortune > 0 && matches!(id, 13 | 64 | 69 | 72 | 151) {
+            1 + fortune
+        } else {
+            1
         };
         if !self.creative && drop >= 64 && !self.bag.enabled {
             return Err("SLOTS REQUIRED");
@@ -295,6 +311,9 @@ impl World {
         if crate::automation::is_automation_block(id) {
             crate::automation::on_remove(self, p, id);
         }
+        if matches!(id, 153 | 154) {
+            crate::nether_combat::on_remove(self, p, id);
+        }
         if crate::redstone::is_component(id) {
             let _ = crate::redstone::update_near(self, p);
         }
@@ -305,7 +324,7 @@ impl World {
             if drop >= 64 {
                 let s = crate::bag::Stack {
                     id: drop,
-                    count: 1,
+                    count: qty,
                     wear: 0,
                 };
                 if self.life.enabled {
@@ -321,7 +340,7 @@ impl World {
                 }
                 return Ok(drop.min(255) as u8);
             }
-            self.inventory[drop as usize] += 1;
+            self.inventory[drop as usize] += qty;
             if !self.bag.enabled {
                 let tool = if matches!(id, 3 | 7 | 11 | 12 | 13 | 44) {
                     if self.tools[1] > 0 {
@@ -613,7 +632,7 @@ impl World {
     pub fn place(&mut self, p: [i32; 3]) -> Result<(), &'static str> {
         if self.bag.enabled {
             let a = self.bag.active();
-            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262) {
+            if a.count > 0 && matches!(a.id,126..=137|155..=170|177..=186|201..=206|214..=217|224|231..=239|247..=256|262|263|269|270) {
                 return crate::realms::place(self, p);
             }
             if a.count == 0 || a.id > 255 || !crate::content::placeable(a.id as u8) {

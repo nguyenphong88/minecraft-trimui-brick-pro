@@ -47,7 +47,7 @@ pub fn recipes() -> [Recipe; 6] {
         },
         Recipe {
             name: "REDSTONE TORCH",
-            cost: &[(15, 1), (ITEM_DUST as u8, 1)],
+            cost: &[(15, 1), (ITEM_DUST, 1)],
             output: Output::Item(ITEM_TORCH, 1),
             bench: false,
         },
@@ -65,7 +65,7 @@ pub fn recipes() -> [Recipe; 6] {
         },
         Recipe {
             name: "REDSTONE LAMP",
-            cost: &[(10, 1), (ITEM_DUST as u8, 4)],
+            cost: &[(10, 1), (ITEM_DUST, 4)],
             output: Output::Item(ITEM_LAMP, 1),
             bench: true,
         },

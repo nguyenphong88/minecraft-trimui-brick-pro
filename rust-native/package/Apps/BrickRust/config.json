@@ -1,8 +1,8 @@
 {
   "package": "local.brickrust.voxel.alpha",
-  "label": "BrickRust 0.43",
+  "label": "BrickRust 0.44",
   "icontop": "icon.png",
   "icon": "",
   "launch": "launch.sh",
-  "description": "Environment & Transport: Gravity, Fire, Rails, Minecarts, Boats & Fishing. Native ARM64."
+  "description": "Deep Nether & Combat Depth: Netherite, Smithing, Anchors, Campfires, Crossbows, Tridents, Maces & Totems. Native ARM64."
 }

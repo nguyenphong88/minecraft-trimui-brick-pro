@@ -86,7 +86,7 @@ impl World {
         for y in 1..Y {
             for z in 0..Z {
                 for x in 0..X {
-                    if matches!(self.get(x, y, z), 10 | 20 | 75 | 76 | 126 | 131 | 146)
+                    if matches!(self.get(x, y, z), 10 | 20 | 75 | 76 | 126 | 131 | 146 | 153 | 154)
                         && self.lights.len() < 2048
                     {
                         self.lights.push([x, y, z]);
